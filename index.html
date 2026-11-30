@@ -1201,11 +1201,7 @@ function renderOutput(res, mode, matched){
 /* ============================================================
    SPEECH (speechSynthesis, th-TH)
    ============================================================ */
-function pickThaiVoice(){
-  if(!("speechSynthesis" in window)) return null;
-  const voices = speechSynthesis.getVoices();
-  return voices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("th")) || null;
-}
+function pickThaiVoice(){ return voiceFor("th-TH"); }
 function speak(text, rate, lang){
   if(!("speechSynthesis" in window)){
     toast("Sorry — speech synthesis is not supported on this device 😢");
@@ -1677,10 +1673,30 @@ function voiceFor(lang){
   const norm = l => String(l || "").toLowerCase().replace("_", "-");
   const voices = speechSynthesis.getVoices();
   const want = norm(lang);
-  return voices.find(v => norm(v.lang).startsWith(want))
-    || voices.find(v => norm(v.lang).startsWith(want.slice(0, 2)))
-    || (want === "fil-ph" ? voices.find(v => /^(tl|tgl)/.test(norm(v.lang))) : null)
-    || null;
+  const isThai = want === "th-th";
+  const isFil = want === "fil-ph";
+  const scored = [];
+  voices.forEach(v=>{
+    const vl = norm(v.lang);
+    const nm = String(v.name || "").toLowerCase();
+    let score = 0;
+    if(vl.startsWith(want)) score = 100;
+    else if(isFil && /^(tl|tgl)(-|$)/.test(vl)) score = 90;
+    else if(isFil && (vl.startsWith("en-ph") || /filipino|tagalog/.test(nm))) score = 85;
+    else if(want.slice(0, 2) && vl.startsWith(want.slice(0, 2))) score = 50;
+    if(!score) return;
+    const hasFemale = /female|woman|babae|achara|narisa|saranya|seevaree|kanya|wanitchaya|wanida|malee/.test(nm)
+      || (isThai && /google/.test(nm));
+    const hasMale = /\bmale\b|prasert|somchai|narong|lalaki/.test(nm) && !/female/.test(nm);
+    if(isThai){
+      if(hasFemale) score += 20;
+      if(hasMale) score -= 25;
+    }
+    if(isFil && hasFemale) score += 8;
+    scored.push({ v, score });
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.length ? scored[0].v : null;
 }
 
 /* ============================================================
