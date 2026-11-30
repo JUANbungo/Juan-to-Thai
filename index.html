@@ -508,9 +508,30 @@
   nav.bottom{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
   nav.bottom::-webkit-scrollbar{display:none}
   nav.bottom button{flex:0 0 auto;min-width:64px;padding-left:8px;padding-right:8px}
+  .tile{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem;cursor:pointer}
+  .tile.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .scramble-row{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border-radius:12px;border:1px dashed var(--line);margin-bottom:10px}
+  .scramble-row.ok{border-style:solid;border-color:#3f8f3f;background:rgba(80,160,80,.14)}
+  .scramble-row.bad{border-style:solid;border-color:#c0392b;background:rgba(200,60,50,.14)}
+  .rp-feed{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .rp-bubble{padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);max-width:92%}
+  .rp-bubble.npc{align-self:flex-start}
+  .rp-bubble.you{align-self:flex-end}
+  .rp-who{font-size:.68rem;font-weight:700;color:var(--ink-soft);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+  .rp-actions{margin-top:6px;display:flex;gap:6px}
+  .rp-feedback{margin-top:6px;font-size:.82rem;border-radius:8px;padding:6px 8px}
+  .rp-feedback.best{background:rgba(80,160,80,.15)}
+  .rp-feedback.ok{background:rgba(230,180,50,.15)}
+  .rp-feedback.bad{background:rgba(200,60,50,.12)}
+  .rp-choice{width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:8px}
+  .rp-card{width:100%;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:10px}
+  .rp-card-head{display:flex;align-items:center;gap:6px}
+  .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
+  .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
 </head>
 <body data-theme="olive">
+<div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
 
 <header>
   <div class="header-row">
@@ -521,7 +542,7 @@
         <div class="tagline">Tagalog · English · Thai translator &amp; phrasebook</div>
       </div>
     </div>
-    <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="apiPill" class="api-pill offline">Offline</span>
+    <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="coinsPill" class="api-pill" style="display:none">🪙 0</span><span id="apiPill" class="api-pill offline">Offline</span>
     <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app">📲</button>
     <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme">🎨</button>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
@@ -652,6 +673,8 @@
       <div style="display:grid;gap:9px">
         <button class="btn btn-ghost" id="startMeaning" style="width:100%">📖 Meaning Quiz — Thai script → pick the meaning</button>
         <button class="btn btn-ghost" id="startListening" style="width:100%">🎧 Listening Quiz — hear Thai, pick the meaning</button>
+        <button class="btn btn-ghost" id="startScramble" style="width:100%">🧩 Sentence Scramble — buuin ang Thai sentence</button>
+        <button class="btn btn-ghost" id="startCloze" style="width:100%">👂 Listening Cloze — pakinggan, punan ang blank</button>
       </div>
     </div>
 
@@ -854,6 +877,10 @@
       <div class="card" id="rpStart">
         <div class="section-label">🎭 NPC Roleplay Quests</div>
         <p class="muted" style="font-size:.85rem">Mag-roleplay kasama ang Thai NPCs. Nakadepende sa gender setting mo ang mga pagpipilian (ครับ / ค่ะ). May XP at 🪙 coins pagkatapos!</p>
+        <div class="seg" id="rpGenderSeg" style="margin:10px 0">
+          <button data-rpg="male">👨 Male (ครับ)</button>
+          <button data-rpg="female">👩 Female (ค่ะ)</button>
+        </div>
         <div id="rpList"></div>
       </div>
       <div class="card" id="rpPlay" style="display:none">
@@ -992,6 +1019,9 @@
         <h2>🎨 Theme</h2>
         <button class="icon-btn" id="closeTheme" style="background:#f1ecfb;color:var(--ink)">✕</button>
       </div>
+      <div class="section-label">🪙 Unlockable Thai backgrounds</div>
+      <div id="bgShop" style="display:grid;gap:8px;margin-bottom:12px"></div>
+      <div class="section-label">🎨 Color themes</div>
       <div class="theme-grid" id="themeGrid">
         <button class="theme-card" data-theme="olive"><span class="swatch" style="background:#6b8e23"></span>🫒 Olive Grove</button>
         <button class="theme-card" data-theme="sakura"><span class="swatch" style="background:#c2557f"></span>🌸 Sakura</button>
@@ -1447,19 +1477,24 @@ function romanizeThai(text){
   const VOWEL_SIGNS = { "\u0e31":"a","\u0e30":"a","\u0e32":"aa","\u0e33":"am","\u0e34":"i","\u0e35":"ii","\u0e36":"ue","\u0e37":"ue","\u0e38":"u","\u0e39":"uu" };
 
   function romanWord(word){
-    if(THAI_ROMAN_EXC[word]) return THAI_ROMAN_EXC[word];
+    if(THAI_ROMAN_EXC[word]){ romanWord._chunks = [word]; return THAI_ROMAN_EXC[word]; }
     let excMatch = null, excRest = null;
     for(let len = word.length; len >= 2; len--){
       const key = word.slice(0, len);
       if(THAI_ROMAN_EXC[key]){ excMatch = THAI_ROMAN_EXC[key]; excRest = word.slice(len); break; }
     }
-    if(excMatch) return excMatch + (excRest ? "-" + romanWord(excRest) : "");
+    if(excMatch){
+      const restRoman = excRest ? romanWord(excRest) : "";
+      romanWord._chunks = [word.slice(0, word.length - (excRest || "").length)].concat(excRest ? (romanWord._chunks || [excRest]) : []);
+      return excMatch + (restRoman ? "-" + restRoman : "");
+    }
 
     const syls = [];
     let i = 0;
     while(i < word.length){
       /* skip silent marks */
       if(word[i] === "\u0e4c" || word[i] === "\u0e47"){ i++; continue; }
+      let start = i;
       let pre = "";
       if(word[i] === "\u0e43" || word[i] === "\u0e44"){ pre = "ai"; i++; }
       else if(word[i] === "\u0e40"){ pre = "e"; i++; }
@@ -1549,9 +1584,10 @@ function romanizeThai(text){
         else if(cls === "M") tone = dead ? "\u0300" : "";
         else tone = !vlong ? "\u0301" : (dead ? "\u0302" : "");
       }
-      syls.push({ base, nucleus, tone, coda });
+      syls.push({ base, nucleus, tone, coda, s: start, e: k > start ? k : i + 1 });
       i = k > i ? k : i + 1;
     }
+    romanWord._chunks = syls.map(sy => word.slice(sy.s, sy.e)).filter(Boolean);
     const hasFollowingVowel = (arr, idx) => arr.slice(idx + 1).some(x => x.nucleus && x.nucleus !== "o");
     return syls.map((sy, idx)=>{
       let n = sy.nucleus || (hasFollowingVowel(syls, idx) ? "a" : "o");
@@ -1561,7 +1597,10 @@ function romanizeThai(text){
   }
 
   const words = s.split(/\s+/).filter(Boolean);
-  return words.map(romanWord).join(" ").replace(/ {2,}/g, " ").trim().normalize("NFC");
+  const romanChunks = [];
+  const out = words.map(w => { const r = romanWord(w); romanChunks.push(romanWord._chunks || []); return r; });
+  romanizeThai.chunks = romanChunks;
+  return out.join(" ").replace(/ {2,}/g, " ").trim().normalize("NFC");
 }
 
 
@@ -1902,6 +1941,7 @@ function renderOutput(res, mode, matched){
   if(isThai){
     html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + (faved ? "⭐ Saved" : "☆ Save to Favorites") + "</button>";
     html += '<button class="chip-btn" data-act="local">📱 Show Local</button>';
+    html += '<button class="chip-btn" data-act="study">💾 Study Deck</button>';
   }
   html += "</div></div>";
 
@@ -1926,6 +1966,7 @@ function renderOutput(res, mode, matched){
       if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0, outLang); }
       else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
       else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
+      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, (res.bridge && res.bridge.text) || ""); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
         if(state.lastResult) renderOutput(state.lastResult, mode, matched);
@@ -2238,6 +2279,8 @@ function quizPool(){
 }
 function startQuiz(type){
   sfxClick();
+  if(type === "scramble") return startScramble();
+  if(type === "cloze") return startCloze();
   const pool = quizPool();
   if(pool.length < 4){
     toast("Need at least 4 phrases for a quiz 😅");
@@ -2297,6 +2340,7 @@ function answerQuiz(i, btn){
     }
     const pts = 10 + (quiz.streak - 1) * 5;
     addXp(pts);
+    addCoins(1);
     sfxSuccess();
     toast("Tama! 🔥 " + quiz.streak + " streak — +" + pts + " XP");
   } else {
@@ -3773,6 +3817,564 @@ function renderDecoder(){
   wrap.querySelectorAll("[data-declocal]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); openShowLocal(b.dataset.declocal, b.dataset.decen); }));
 }
 renderDecoder();
+
+
+/* ============================================================
+   COINS & REWARDS (Batch C)
+   ============================================================ */
+state.coins = parseInt(localStorage.getItem("jt_coins") || "0", 10);
+function persistCoins(){ localStorage.setItem("jt_coins", String(state.coins)); }
+function updateCoinsPill(){
+  const p = document.getElementById("coinsPill");
+  if(p){ p.style.display = ""; p.textContent = "🪙 " + state.coins; }
+}
+function addCoins(n){
+  state.coins = Math.max(0, state.coins + n);
+  persistCoins();
+  updateCoinsPill();
+  if(n > 0) popReward("🪙 +" + n);
+}
+function popReward(text){
+  const el = document.createElement("div");
+  el.className = "xp-pop";
+  el.textContent = text;
+  el.style.left = (50 + (Math.random() * 24 - 12)) + "%";
+  el.style.top = Math.round(window.innerHeight * 0.3) + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+updateCoinsPill();
+
+/* ============================================================
+   SRS STUDY DECK — Leitner boxes, weak words first
+   ============================================================ */
+const DECK_MAX = 200;
+const LEITNER_MS = [2 * 60000, 10 * 60000, 60 * 60000, 6 * 3600000, 86400000, 3 * 86400000, 7 * 86400000];
+function getDeck(){
+  try{ const d = JSON.parse(localStorage.getItem("jt_studydeck") || "[]"); return Array.isArray(d) ? d : []; }
+  catch(e){ return []; }
+}
+function saveDeck(d){
+  localStorage.setItem("jt_studydeck", JSON.stringify(d.slice(0, DECK_MAX)));
+  renderDeckSummary();
+}
+function addToStudyDeck(th, ph, en, tl){
+  if(!th) return;
+  const deck = getDeck();
+  if(deck.some(c => c.th === th)){ toast("Nasa Study Deck na ang phrase na ito 🧠"); return; }
+  deck.push({ th, ph: ph || "", en: en || "", tl: tl || "", box: 0, due: Date.now(), wrong: 0, added: Date.now() });
+  saveDeck(deck);
+  sfxPop();
+  toast("Saved to Study Deck 🧠 — i-review sa 🎮 Play tab");
+}
+let deckSession = null;
+function deckDue(deck){ return deck.filter(c => (c.due || 0) <= Date.now()); }
+function renderDeckSummary(){
+  const el = document.getElementById("deckSummary");
+  if(!el) return;
+  const deck = getDeck();
+  const due = deckDue(deck).length;
+  el.textContent = deck.length
+    ? deck.length + " card" + (deck.length === 1 ? "" : "s") + " · " + due + " due ngayon"
+    : "Wala ka pang cards — mag-translate at i-tap ang 💾 Study Deck";
+}
+function startDeckReview(){
+  sfxClick();
+  const deck = getDeck().filter(c => (c.due || 0) <= Date.now());
+  if(!deck.length){ toast("Walang due cards — balik ka mamaya! ⏰"); return; }
+  deck.sort((a, b) => (b.wrong || 0) - (a.wrong || 0) || (a.due || 0) - (b.due || 0));
+  deckSession = { cards: deck.slice(0, 15), idx: 0 };
+  document.getElementById("deckReview").style.display = "block";
+  renderDeckCard();
+}
+function renderDeckCard(){
+  const wrap = document.getElementById("deckReview");
+  const s = deckSession;
+  if(!s || s.idx >= s.cards.length){ finishDeckReview(); return; }
+  const c = s.cards[s.idx];
+  wrap.innerHTML =
+    '<div class="muted" style="font-size:.8rem;margin-bottom:6px">Card ' + (s.idx + 1) + " / " + s.cards.length + '</div>' +
+    '<div id="deckFlip" style="cursor:pointer;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)">' +
+      '<div class="q-script thai-font" style="font-size:2rem">' + esc(c.th) + '</div>' +
+      (c.ph ? '<div class="q-ph"><i>' + esc(c.ph) + "</i></div>" : "") +
+      '<div id="deckBack" style="display:none;margin-top:10px">' +
+        (c.tl ? "<div>🇵🇭 " + esc(c.tl) + "</div>" : "") +
+        (c.en ? "<div>🇬🇧 " + esc(c.en) + "</div>" : "") +
+      "</div>" +
+    "</div>" +
+    '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button class="chip-btn" id="deckSay">🔊 Hear</button>' +
+      '<button class="chip-btn" id="deckSlow">🐢 Slow</button>' +
+    "</div>" +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
+      '<button class="btn btn-ghost" id="deckAgain">❌ Again</button>' +
+      '<button class="btn btn-primary" id="deckGot">✅ Got it</button>' +
+    "</div>";
+  wrap.querySelector("#deckFlip").addEventListener("click", ()=>{
+    sfxFlip();
+    document.getElementById("deckBack").style.display = "block";
+  });
+  wrap.querySelector("#deckSay").addEventListener("click", ()=>{ sfxClick(); speak(c.th, 1.0, "th-TH"); });
+  wrap.querySelector("#deckSlow").addEventListener("click", ()=>{ sfxClick(); speak(c.th, 0.75, "th-TH"); });
+  wrap.querySelector("#deckAgain").addEventListener("click", ()=>gradeDeckCard(false));
+  wrap.querySelector("#deckGot").addEventListener("click", ()=>gradeDeckCard(true));
+}
+function gradeDeckCard(got){
+  const s = deckSession;
+  const c = s.cards[s.idx];
+  const deck = getDeck();
+  const entry = deck.find(x => x.th === c.th);
+  if(entry){
+    if(got){
+      entry.box = Math.min((entry.box || 0) + 1, LEITNER_MS.length - 1);
+      entry.due = Date.now() + LEITNER_MS[entry.box];
+      addXp(5);
+    } else {
+      entry.box = 0;
+      entry.wrong = (entry.wrong || 0) + 1;
+      entry.due = Date.now() + 2 * 60000;
+    }
+    saveDeck(deck);
+  }
+  if(got) sfxSuccess(); else sfxError();
+  s.idx++;
+  renderDeckCard();
+}
+function finishDeckReview(){
+  const s = deckSession;
+  deckSession = null;
+  document.getElementById("deckReview").style.display = "none";
+  if(s){ sfxSuccess(); toast("Deck review tapos! " + s.cards.length + " cards 💪"); }
+  renderDeckSummary();
+}
+document.getElementById("deckReviewBtn").addEventListener("click", startDeckReview);
+document.getElementById("deckClearBtn").addEventListener("click", ()=>{
+  if(!getDeck().length){ toast("Empty na ang deck 🙈"); return; }
+  localStorage.removeItem("jt_studydeck");
+  renderDeckSummary();
+  toast("Cleared ang Study Deck 🗑️");
+});
+
+/* ============================================================
+   THAI SYLLABLE SEGMENTER — reuses the romanizer walk
+   ============================================================ */
+function splitThaiSyllables(text){
+  const s = String(text || "").trim();
+  if(!s) return [];
+  if(!/[\u0e00-\u0e7f]/.test(s)) return s.split(/\s+/).filter(Boolean);
+  romanizeThai(s);
+  const per = romanizeThai.chunks || [];
+  return per.reduce((a, b) => a.concat(b), []);
+}
+
+/* ============================================================
+   SENTENCE SCRAMBLE QUIZ
+   ============================================================ */
+function scramblePool(){
+  return quizPool()
+    .map(p => ({ p, chunks: splitThaiSyllables(p.th) }))
+    .filter(x => x.chunks.length >= 2 && x.chunks.length <= 5);
+}
+function startScramble(){
+  const pool = scramblePool();
+  if(!pool.length){ toast("Kulang ang phrases para sa scramble 🙈"); return; }
+  const questions = shuffle(pool.slice()).slice(0, Math.min(8, pool.length)).map(x => ({
+    q: x.p, chunks: x.chunks, tiles: shuffle(x.chunks.slice())
+  }));
+  quiz = { type: "scramble", questions, idx: 0, correct: 0, streak: 0, q: null, picked: [] };
+  document.getElementById("quizStartCard").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+  document.getElementById("quizPlay").style.display = "block";
+  renderScrambleQ();
+}
+function renderScrambleQ(){
+  const item = quiz.questions[quiz.idx];
+  quiz.q = item.q;
+  quiz.picked = [];
+  document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
+  const meaning = (item.q.tl ? "🇵🇭 " + item.q.tl : "") + (item.q.tl && item.q.en ? " · " : "") + (item.q.en ? "🇬🇧 " + item.q.en : "");
+  document.getElementById("quizQuestion").innerHTML =
+    '<div class="q-type">🧩 Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — buuin ang Thai sentence</div>' +
+    '<div class="q-ph">' + esc(meaning) + "</div>" +
+    (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
+  renderScrambleTiles();
+  setTimeout(()=>speak(item.q.th, 0.85), 250);
+}
+function renderScrambleTiles(){
+  const item = quiz.questions[quiz.idx];
+  const remaining = item.tiles.map((t, i) => i).filter(i => quiz.picked.indexOf(i) < 0);
+  const wrap = document.getElementById("quizOpts");
+  wrap.innerHTML =
+    '<div class="scramble-row" id="scrambleAnswer">' +
+      (quiz.picked.length
+        ? quiz.picked.map(ti => '<button class="tile thai-font on" data-tile="' + ti + '">' + esc(item.tiles[ti]) + "</button>").join("")
+        : '<span class="muted" style="padding:6px;font-size:.85rem">I-tap ang tiles saibaba para bumuo…</span>') +
+    "</div>" +
+    '<div class="scramble-row" id="scrambleBank">' +
+      remaining.map(ti => '<button class="tile thai-font" data-tile="' + ti + '">' + esc(item.tiles[ti]) + "</button>").join("") +
+    "</div>";
+  wrap.querySelectorAll("[data-tile]").forEach(b=>b.addEventListener("click", ()=>tapTile(parseInt(b.dataset.tile, 10))));
+}
+function tapTile(ti){
+  sfxClick();
+  const item = quiz.questions[quiz.idx];
+  if(quiz.picked.indexOf(ti) >= 0){
+    quiz.picked = quiz.picked.filter(x => x !== ti);
+    renderScrambleTiles();
+    return;
+  }
+  quiz.picked.push(ti);
+  if(quiz.picked.length === item.tiles.length){
+    renderScrambleTiles();
+    gradeScramble();
+    return;
+  }
+  renderScrambleTiles();
+}
+function gradeScramble(){
+  const item = quiz.questions[quiz.idx];
+  const guess = quiz.picked.map(i => item.tiles[i]).join("");
+  const answer = item.chunks.join("");
+  const ok = guess === answer;
+  if(ok){
+    quiz.correct++; quiz.streak++;
+    if(quiz.streak > state.bestStreak){ state.bestStreak = quiz.streak; persistScore(); }
+    const pts = 10 + (quiz.streak - 1) * 5;
+    addXp(pts); addCoins(1);
+    sfxSuccess();
+    toast("Tama! 🧩 +" + pts + " XP");
+    const w = document.getElementById("scrambleAnswer");
+    if(w) w.classList.add("ok");
+  } else {
+    quiz.streak = 0;
+    sfxError();
+    toast("Mali — tama: " + item.chunks.join(" · "));
+    quiz.picked = item.chunks.map(ch => item.tiles.indexOf(ch)).filter(i => i >= 0);
+    renderScrambleTiles();
+    const w = document.getElementById("scrambleAnswer");
+    if(w) w.classList.add("bad");
+  }
+  statRender();
+  setTimeout(()=>{
+    quiz.idx++;
+    if(quiz.idx >= quiz.questions.length) finishQuiz();
+    else renderScrambleQ();
+  }, ok ? 1000 : 2000);
+}
+
+/* ============================================================
+   LISTENING CLOZE QUIZ
+   ============================================================ */
+function startCloze(){
+  const pool = quizPool()
+    .map(p => ({ p, chunks: splitThaiSyllables(p.th) }))
+    .filter(x => x.chunks.length >= 2);
+  if(!pool.length){ toast("Kulang ang phrases para sa cloze 🙈"); return; }
+  const questions = shuffle(pool.slice()).slice(0, Math.min(8, pool.length)).map(x => {
+    const blankIdx = x.chunks.length > 2 ? 1 + Math.floor(Math.random() * (x.chunks.length - 1)) : x.chunks.length - 1;
+    const answer = x.chunks[blankIdx];
+    const distract = [];
+    pool.forEach(y => { if(y.p.id !== x.p.id) y.chunks.forEach(ch => { if(ch !== answer) distract.push(ch); }); });
+    const others = shuffle([...new Set(distract)].slice(0, 40)).slice(0, 3);
+    return { q: x.p, chunks: x.chunks, blankIdx, answer, opts: shuffle([answer].concat(others)) };
+  });
+  quiz = { type: "cloze", questions, idx: 0, correct: 0, streak: 0, q: null };
+  document.getElementById("quizStartCard").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+  document.getElementById("quizPlay").style.display = "block";
+  renderClozeQ();
+}
+function renderClozeQ(){
+  const item = quiz.questions[quiz.idx];
+  quiz.q = item.q;
+  const shown = item.chunks.map((c, i) => i === item.blankIdx ? "﹏﹏﹏" : c).join(" ");
+  document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
+  document.getElementById("quizQuestion").innerHTML =
+    '<div class="q-type">👂 Listening Cloze ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — anong syllable ang kulang?</div>' +
+    '<div class="q-script thai-font" style="font-size:1.8rem">' + esc(shown) + "</div>" +
+    '<div class="q-ph">' + esc(item.q.tl || item.q.en || "") + '</div><div class="q-ph">Tap 🎧 Replay audio</div>';
+  const wrap = document.getElementById("quizOpts");
+  wrap.innerHTML = item.opts.map((o, i) =>
+    '<button class="opt-btn" data-ci="' + i + '"><span class="thai-font" style="font-size:1.35rem">' + esc(o) + "</span></button>"
+  ).join("");
+  wrap.querySelectorAll("[data-ci]").forEach(b=>b.addEventListener("click", ()=>answerCloze(parseInt(b.dataset.ci, 10), b)));
+  setTimeout(()=>speak(item.q.th, 0.85), 250);
+}
+function answerCloze(i, btn){
+  const item = quiz.questions[quiz.idx];
+  const ok = item.opts[i] === item.answer;
+  document.querySelectorAll("#quizOpts .opt-btn").forEach(b=>{
+    b.disabled = true;
+    const oi = parseInt(b.dataset.ci, 10);
+    if(item.opts[oi] === item.answer) b.classList.add("correct");
+  });
+  if(ok){
+    quiz.correct++; quiz.streak++;
+    if(quiz.streak > state.bestStreak){ state.bestStreak = quiz.streak; persistScore(); }
+    const pts = 10 + (quiz.streak - 1) * 5;
+    addXp(pts); addCoins(1);
+    sfxSuccess();
+    toast("Tama! 👂 +" + pts + " XP");
+  } else {
+    btn.classList.add("wrong");
+    quiz.streak = 0;
+    sfxError();
+    toast("Mali — ang tamang syllable ay naka-highlight");
+  }
+  statRender();
+  setTimeout(()=>{
+    quiz.idx++;
+    if(quiz.idx >= quiz.questions.length) finishQuiz();
+    else renderClozeQ();
+  }, ok ? 900 : 1500);
+}
+document.getElementById("startScramble").addEventListener("click", ()=>startQuiz("scramble"));
+document.getElementById("startCloze").addEventListener("click", ()=>startQuiz("cloze"));
+
+/* ============================================================
+   NPC ROLEPLAY QUESTIONS (window.JTT_NPC)
+   ============================================================ */
+let rpState = null;
+function rpGender(){
+  const saved = localStorage.getItem("jt_rp_gender");
+  if(saved === "male" || saved === "female") return saved;
+  return state.politeness === "female" ? "female" : "male";
+}
+function renderRpList(){
+  const wrap = document.getElementById("rpList");
+  if(!wrap) return;
+  if(!window.JTT_NPC || !window.JTT_NPC.length){ wrap.innerHTML = '<p class="muted">Walang scenarios.</p>'; return; }
+  let done = [];
+  try{ done = JSON.parse(localStorage.getItem("jt_npc_done") || "[]"); }catch(e){}
+  const g = rpGender();
+  const seg = document.getElementById("rpGenderSeg");
+  if(seg) seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.rpg === g));
+  wrap.innerHTML = window.JTT_NPC.map(sc =>
+    '<button class="rp-card" data-rp="' + esc(sc.id) + '">' +
+      '<div class="rp-card-head"><b>' + esc(sc.title) + "</b>" + (done.indexOf(sc.id) >= 0 ? " ✅" : "") + "</div>" +
+      '<div class="muted" style="font-size:.8rem">' + esc(sc.title_tl || "") + (sc.title_tl ? " · " : "") + esc(sc.difficulty || "") + " · " + esc((sc.npc && sc.npc.name) || "") + "</div>" +
+      '<div class="rp-rewards">⭐ ' + ((sc.rewards && sc.rewards.xp) || 0) + " XP · 🪙 " + ((sc.rewards && sc.rewards.coins) || 0) + "</div>" +
+    "</button>"
+  ).join("");
+  wrap.querySelectorAll("[data-rp]").forEach(b=>b.addEventListener("click", ()=>startRp(b.dataset.rp)));
+}
+function startRp(id){
+  sfxClick();
+  const sc = (window.JTT_NPC || []).find(x => x.id === id);
+  if(!sc || !sc.steps || !sc.steps.length){ toast("Scenario not found 😅"); return; }
+  rpState = { sc, stepIdx: 0 };
+  document.getElementById("rpStart").style.display = "none";
+  document.getElementById("rpDone").style.display = "none";
+  document.getElementById("rpPlay").style.display = "block";
+  document.getElementById("rpTitle").textContent = sc.title;
+  document.getElementById("rpFeed").innerHTML = "";
+  renderRpStep();
+}
+function renderRpStep(){
+  const st = rpState;
+  const sc = st.sc;
+  const step = sc.steps[st.stepIdx];
+  document.getElementById("rpProgress").style.width = Math.round(st.stepIdx / sc.steps.length * 100) + "%";
+  const line = step.npc_line || {};
+  const feed = document.getElementById("rpFeed");
+  const bubble = document.createElement("div");
+  bubble.className = "rp-bubble npc";
+  bubble.innerHTML =
+    '<div class="rp-who">🧑‍🍳 NPC · ' + esc((sc.npc && sc.npc.name) || "") + "</div>" +
+    '<div class="thai-font" style="font-size:1.25rem">' + esc(line.thai || "") + "</div>" +
+    (line.romanization ? '<div class="muted" style="font-size:.8rem"><i>' + esc(line.romanization) + "</i></div>" : "") +
+    (line.pinoy_phonetics ? '<div class="muted" style="font-size:.8rem">🇵🇭 <i>' + esc(line.pinoy_phonetics) + "</i></div>" : "") +
+    (line.english ? '<div style="font-size:.82rem;margin-top:4px">' + esc(line.english) + "</div>" : "") +
+    '<div class="rp-actions"><button class="chip-btn" data-rpsay="' + esc(line.thai || "") + '">🔊 Hear</button><button class="chip-btn" data-rpslow="' + esc(line.thai || "") + '">🐢 Slow</button></div>';
+  feed.appendChild(bubble);
+  bubble.querySelector("[data-rpsay]").addEventListener("click", ()=>{ sfxClick(); speak(line.thai || "", 1.0, "th-TH"); });
+  bubble.querySelector("[data-rpslow]").addEventListener("click", ()=>{ sfxClick(); speak(line.thai || "", 0.75, "th-TH"); });
+  feed.scrollTop = feed.scrollHeight;
+  const g = rpGender();
+  const wrap = document.getElementById("rpChoices");
+  wrap.innerHTML = (step.choices || []).map((c, i) =>
+    '<button class="rp-choice" data-ri="' + i + '">' +
+      '<div class="thai-font" style="font-size:1.1rem">' + esc((g === "female" ? (c.thai_female || c.thai_male) : (c.thai_male || c.thai_female)) || "") + "</div>" +
+      '<div class="muted" style="font-size:.78rem"><i>' + esc((g === "female" ? (c.romanization_female || c.romanization_male) : (c.romanization_male || c.romanization_female)) || "") + "</i> · " + esc(c.english || c.tagalog || "") + "</div>" +
+    "</button>"
+  ).join("");
+  wrap.querySelectorAll("[data-ri]").forEach(b=>b.addEventListener("click", ()=>rpAnswer(parseInt(b.dataset.ri, 10))));
+}
+function rpAnswer(i){
+  const st = rpState;
+  if(!st) return;
+  const step = st.sc.steps[st.stepIdx];
+  const c = (step.choices || [])[i];
+  if(!c) return;
+  document.querySelectorAll("#rpChoices .rp-choice").forEach(b=>b.disabled = true);
+  const g = rpGender();
+  const youSaid = g === "female" ? (c.thai_female || c.thai_male) : (c.thai_male || c.thai_female);
+  const youRoman = g === "female" ? (c.romanization_female || c.romanization_male) : (c.romanization_male || c.romanization_female);
+  const feed = document.getElementById("rpFeed");
+  const bubble = document.createElement("div");
+  bubble.className = "rp-bubble you" + (c.is_correct ? "" : " miss");
+  bubble.innerHTML =
+    '<div class="rp-who">🧑 Ikaw ' + (g === "female" ? "(ค่ะ)" : "(ครับ)") + "</div>" +
+    '<div class="thai-font" style="font-size:1.1rem">' + esc(youSaid || "") + "</div>" +
+    (youRoman ? '<div class="muted" style="font-size:.8rem"><i>' + esc(youRoman) + "</i></div>" : "") +
+    '<div class="rp-feedback ' + (c.is_correct ? (c.quality === "best" ? "best" : "ok") : "bad") + '">' + esc(c.feedback_tl || c.feedback_en || "") + "</div>" +
+    '<div class="rp-actions"><button class="chip-btn" data-rpreplay>🔊 Replay</button></div>';
+  feed.appendChild(bubble);
+  bubble.querySelector("[data-rpreplay]").addEventListener("click", ()=>{ sfxClick(); speak(youSaid || "", 1.0, "th-TH"); });
+  feed.scrollTop = feed.scrollHeight;
+  if(youSaid) speak(youSaid, 1.0, "th-TH");
+  if(c.is_correct){
+    if(c.quality === "best"){ addXp(8); addCoins(3); sfxSuccess(); }
+    else { addXp(4); addCoins(1); sfxPop(); }
+  } else {
+    sfxError();
+  }
+  setTimeout(()=>{
+    if(!rpState) return;
+    if(c.next_step){
+      const ni = st.sc.steps.findIndex(s2 => s2.step_id === c.next_step);
+      st.stepIdx = ni >= 0 ? ni : st.stepIdx + 1;
+    } else {
+      st.stepIdx++;
+    }
+    if(st.stepIdx >= st.sc.steps.length) completeRp();
+    else renderRpStep();
+  }, 1700);
+}
+function completeRp(){
+  const st = rpState;
+  if(!st) return;
+  const sc = st.sc;
+  rpState = null;
+  let done = [];
+  try{ done = JSON.parse(localStorage.getItem("jt_npc_done") || "[]"); }catch(e){}
+  const firstTime = done.indexOf(sc.id) < 0;
+  if(firstTime){ done.push(sc.id); localStorage.setItem("jt_npc_done", JSON.stringify(done)); }
+  const xp = (sc.rewards && sc.rewards.xp) || 0;
+  const coins = (sc.rewards && sc.rewards.coins) || 0;
+  if(firstTime){ addXp(xp); addCoins(coins); }
+  else { addXp(Math.round(xp / 4)); }
+  touchDaily();
+  document.getElementById("rpPlay").style.display = "none";
+  document.getElementById("rpDone").style.display = "block";
+  document.getElementById("rpDoneEmoji").textContent = firstTime ? "🎉" : "🔁";
+  document.getElementById("rpDoneTitle").textContent = firstTime ? "Quest Complete!" : "Practice ulit!";
+  document.getElementById("rpDoneDetail").textContent = firstTime
+    ? "+" + xp + " XP · +" + coins + " 🪙" + ((sc.rewards && sc.rewards.unlock_hint) ? " · Unlock: " + sc.rewards.unlock_hint : "")
+    : "Repeat run: +" + Math.round(xp / 4) + " XP";
+  const voc = sc.vocab_unlocks || [];
+  const deck = getDeck();
+  let newCount = 0;
+  voc.forEach(v => {
+    if(v.thai && !deck.some(x => x.th === v.thai)){
+      deck.push({ th: v.thai, ph: v.romanization || "", en: v.english || "", tl: v.tagalog || "", box: 0, due: Date.now(), wrong: 0, added: Date.now() });
+      newCount++;
+    }
+  });
+  if(newCount) saveDeck(deck);
+  document.getElementById("rpVocab").innerHTML = voc.length
+    ? '<div class="section-label" style="margin-top:10px">📚 Vocab na-save sa Study Deck</div>' +
+      voc.map(v => '<span class="chip-btn" style="margin:3px;display:inline-block"><span class="thai-font">' + esc(v.thai) + "</span> — " + esc(v.english || v.tagalog || "") + "</span>").join("")
+    : "";
+  if(firstTime) sfxBigSuccess();
+  renderRpList();
+}
+document.getElementById("rpExit").addEventListener("click", ()=>{
+  sfxClick();
+  rpState = null;
+  document.getElementById("rpPlay").style.display = "none";
+  document.getElementById("rpStart").style.display = "block";
+  renderRpList();
+});
+document.getElementById("rpAgain").addEventListener("click", ()=>{
+  const sc = (window.JTT_NPC || [])[0] && document.getElementById("rpTitle").textContent;
+  const found = (window.JTT_NPC || []).find(x => x.title === sc);
+  if(found) startRp(found.id);
+});
+document.getElementById("rpBackList").addEventListener("click", ()=>{
+  sfxClick();
+  document.getElementById("rpDone").style.display = "none";
+  document.getElementById("rpStart").style.display = "block";
+  renderRpList();
+});
+const rpGenderSeg = document.getElementById("rpGenderSeg");
+if(rpGenderSeg){
+  rpGenderSeg.addEventListener("click", e=>{
+    const b = e.target.closest("button[data-rpg]");
+    if(!b) return;
+    sfxClick();
+    localStorage.setItem("jt_rp_gender", b.dataset.rpg);
+    renderRpList();
+    toast(b.dataset.rpg === "female" ? "Female mode (ค่ะ) sa roleplay 👩" : "Male mode (ครับ) sa roleplay 👨");
+  });
+}
+renderRpList();
+renderDeckSummary();
+
+/* ============================================================
+   UNLOCKABLE THAI BACKGROUNDS
+   ============================================================ */
+const BGS = [
+  { id:"market", name:"Floating Market", icon:"🛶", cost:100, bg:"linear-gradient(180deg,#233a24 0%,#3f6b3a 45%,#6b8e23 100%)" },
+  { id:"stall", name:"Street Food Stall", icon:"🍢", cost:150, bg:"linear-gradient(180deg,#33200f 0%,#7c4a1e 55%,#c96f2c 100%)" },
+  { id:"temple", name:"Golden Temple", icon:"🛕", cost:200, bg:"linear-gradient(180deg,#33244a 0%,#8a5a2b 55%,#d4a017 100%)" }
+];
+function bgUnlocked(){
+  try{ const u = JSON.parse(localStorage.getItem("jt_bg_unlocked") || "[]"); return Array.isArray(u) ? u : []; }
+  catch(e){ return []; }
+}
+function applyBg(id){
+  const scene = document.getElementById("bgScene");
+  if(id){
+    const b = BGS.find(x => x.id === id);
+    if(b && scene){ scene.style.display = "block"; scene.style.background = b.bg; }
+    localStorage.setItem("jt_bg_active", id);
+  } else {
+    if(scene) scene.style.display = "none";
+    localStorage.removeItem("jt_bg_active");
+  }
+  renderBgShop();
+}
+function renderBgShop(){
+  const wrap = document.getElementById("bgShop");
+  if(!wrap) return;
+  const unlocked = bgUnlocked();
+  const active = localStorage.getItem("jt_bg_active") || "";
+  wrap.innerHTML = BGS.map(b => {
+    const has = unlocked.indexOf(b.id) >= 0;
+    let action;
+    if(active === b.id) action = '<button class="chip-btn" style="opacity:.7">✓ Active</button>';
+    else if(has) action = '<button class="chip-btn" data-bgapply="' + b.id + '">Apply</button>';
+    else action = '<button class="chip-btn" data-bgbuy="' + b.id + '"' + (state.coins < b.cost ? " disabled" : "") + ">🪙 " + b.cost + "</button>";
+    return '<div class="bg-shop-row"><span>' + b.icon + " <b>" + esc(b.name) + "</b></span>" + action + "</div>";
+  }).join("") +
+  (active ? '<button class="chip-btn" data-bgapply="" style="width:100%">✕ Ibalik ang normal na background</button>' : "");
+  wrap.querySelectorAll("[data-bgbuy]").forEach(x=>x.addEventListener("click", ()=>buyBg(x.dataset.bgbuy)));
+  wrap.querySelectorAll("[data-bgapply]").forEach(x=>x.addEventListener("click", ()=>{ sfxClick(); applyBg(x.dataset.bgapply || ""); }));
+}
+function buyBg(id){
+  const b = BGS.find(x => x.id === id);
+  if(!b) return;
+  const unlocked = bgUnlocked();
+  if(unlocked.indexOf(id) >= 0) return;
+  if(state.coins < b.cost){ toast("Kulang ang coins — " + b.cost + " 🪙 ang kailangan"); return; }
+  addCoins(-b.cost);
+  unlocked.push(id);
+  localStorage.setItem("jt_bg_unlocked", JSON.stringify(unlocked));
+  applyBg(id);
+  sfxBigSuccess();
+  toast("Unlocked: " + b.name + " " + b.icon);
+}
+document.getElementById("themeBtn").addEventListener("click", ()=>setTimeout(renderBgShop, 0));
+(function restoreBg(){
+  const saved = localStorage.getItem("jt_bg_active");
+  if(saved && bgUnlocked().indexOf(saved) >= 0){
+    const b = BGS.find(x => x.id === saved);
+    const scene = document.getElementById("bgScene");
+    if(b && scene){ scene.style.display = "block"; scene.style.background = b.bg; }
+  }
+})();
+
 
 document.querySelectorAll("nav.bottom button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
