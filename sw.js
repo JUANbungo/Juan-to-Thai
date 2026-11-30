@@ -1,13 +1,16 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v2";
+const CACHE_NAME = "juan-to-thai-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./data/culture.js",
+  "./data/npc.js",
+  "./data/extras.js"
 ];
 
 self.addEventListener("install", (event) => {

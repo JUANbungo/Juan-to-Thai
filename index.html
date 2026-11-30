@@ -452,6 +452,59 @@
   .convo-panel.flipped{transform:rotate(180deg)}
   .convo-status{font-size:.8rem;color:var(--ink-soft);margin-top:6px;min-height:1.1em}
 
+  /* --- Learn / Play / Tools --- */
+  .subtabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+  .subtabs::-webkit-scrollbar{display:none}
+  .subtabs button{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.85rem;cursor:pointer}
+  .subtabs button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .tone-card{margin-bottom:12px}
+  .tone-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .tone-name{font-weight:800}
+  .tone-word{font-size:2rem;font-family:'Noto Sans Thai','Inter',sans-serif}
+  .tone-svg{width:100%;height:56px;margin:6px 0}
+  .tone-svg path{stroke:var(--primary);stroke-width:7;fill:none;stroke-linecap:round}
+  .tone-desc{font-size:.82rem;color:var(--ink-soft)}
+  .tone-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .trace-stage{position:relative;margin:12px auto 0;border:2px dashed var(--line);border-radius:14px;background:#fff;aspect-ratio:1/1;max-width:340px;touch-action:none;overflow:hidden}
+  .trace-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+  .trace-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12rem;line-height:1;color:rgba(0,0,0,.07);font-family:'Noto Sans Thai','Inter',sans-serif;pointer-events:none;user-select:none}
+  .culture-card .c-th{font-size:1.6rem;font-family:'Noto Sans Thai','Inter',sans-serif;font-weight:700}
+  .culture-card .c-arrow{font-size:1.4rem;margin:0 4px}
+  .culture-card .c-fil{font-size:1.2rem;font-weight:800;color:var(--primary)}
+  .culture-card .c-example{margin-top:10px;padding:10px;background:var(--primary-soft);border-radius:10px;font-size:.9rem}
+  .rp-quest{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+  .rp-quest .q-ico{font-size:1.8rem}
+  .rp-quest .q-title{font-weight:800}
+  .rp-quest .q-sub{font-size:.78rem;color:var(--ink-soft)}
+  .rp-quest .q-reward{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--primary);white-space:nowrap}
+  .rp-feed{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-height:80px}
+  .rp-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:1rem;line-height:1.45}
+  .rp-msg .m-roman{display:block;font-size:.8rem;font-style:italic;color:var(--ink-soft);margin-top:4px}
+  .rp-msg .m-mean{display:block;font-size:.82rem;margin-top:4px}
+  .rp-msg.npc{align-self:flex-start;background:var(--primary-soft);border:1px solid var(--line)}
+  .rp-msg.you{align-self:flex-end;background:var(--card);border:1px solid var(--line)}
+  .rp-msg .fb-ok{color:var(--good)} .rp-msg .fb-bad{color:var(--bad)}
+  .rp-choice{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:12px}
+  .rp-choice.sel-ok{border-color:var(--good);background:var(--good-soft, #e8f5e9)}
+  .rp-choice.sel-bad{border-color:var(--bad);opacity:.8}
+  .rp-choice .c-en{font-size:.8rem;color:var(--ink-soft)}
+  .rp-vocab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+  .rp-vocab .vocab-chip{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;background:var(--card)}
+  .sound-cat{margin-bottom:14px}
+  .sound-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+  .sound-item .s-th{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.05rem}
+  .sound-item .s-en{font-size:.78rem;color:var(--ink-soft)}
+  .sound-item .s-btns{margin-left:auto;display:flex;gap:6px;flex:none}
+  .decode-card{margin-bottom:12px}
+  .decode-card .d-th{font-size:1.5rem;font-family:'Noto Sans Thai','Inter',sans-serif;font-weight:700}
+  .decode-card .d-row{margin-top:6px;font-size:.88rem}
+  .decode-card .d-lit{color:var(--ink-soft);font-style:italic}
+  .decode-card .d-nat{margin-top:6px;padding:8px 10px;background:var(--primary-soft);border-radius:10px;font-size:.85rem}
+  .deck-card{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;background:var(--card)}
+  .deck-card .dk-word{font-size:1.5rem;font-weight:800;margin:6px 0}
+  .deck-card .dk-th{font-size:2.2rem;font-family:'Noto Sans Thai','Inter',sans-serif}
+  .deck-card .dk-ph{font-style:italic;color:var(--ink-soft)}
+
   nav.bottom{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
   nav.bottom::-webkit-scrollbar{display:none}
   nav.bottom button{flex:0 0 auto;min-width:64px;padding-left:8px;padding-right:8px}
@@ -755,6 +808,99 @@
     </div>
   </section>
 
+  <!-- ==================== LEARN ==================== -->
+  <section id="view-learn" class="view">
+    <div class="subtabs" id="learnTabs">
+      <button data-lt="tones" class="on">🎵 Tones</button>
+      <button data-lt="trace">✍️ Tracing</button>
+      <button data-lt="culture">🌉 Culture</button>
+    </div>
+    <div id="pane-tones">
+      <div class="card"><p style="font-size:.9rem">🎯 <b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
+      <div id="toneCards"></div>
+    </div>
+    <div id="pane-trace" style="display:none">
+      <div class="card">
+        <div class="section-label">✍️ Tracing Pad</div>
+        <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center">
+          <select id="traceChar" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1rem"></select>
+          <button class="chip-btn" id="traceSpeakBtn" title="Hear the letter">🔊</button>
+          <button class="chip-btn on" id="traceGuideBtn" title="Toggle faint guide">👁</button>
+        </div>
+        <div class="trace-stage" id="traceStage">
+          <div class="trace-guide" id="traceGuide">ก</div>
+          <canvas id="traceCanvas" width="600" height="600"></canvas>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <button class="btn btn-ghost btn-sm" id="traceUndo">↩️ Undo</button>
+          <button class="btn btn-danger btn-sm" id="traceClear">🗑️ Clear</button>
+        </div>
+        <p class="muted" style="margin-top:8px;font-size:.78rem">Gumuhit sa loob ng box — gumagana sa daliri (touch) at mouse. Ang 👁 button nagtatago/nagpapakita ng faint guide letter.</p>
+      </div>
+    </div>
+    <div id="pane-culture" style="display:none">
+      <div class="card"><p style="font-size:.9rem">🌉 <b>Culture Bridge</b> — mga Thai concept na may katumbas sa atin. I-tap ang 🔊 para makinig.</p></div>
+      <div id="cultureList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PLAY ==================== -->
+  <section id="view-play" class="view">
+    <div class="subtabs" id="playTabs">
+      <button data-pt="rp" class="on">🎭 Roleplay</button>
+      <button data-pt="deck">🧠 Study Deck</button>
+    </div>
+    <div id="pane-rp">
+      <div class="card" id="rpStart">
+        <div class="section-label">🎭 NPC Roleplay Quests</div>
+        <p class="muted" style="font-size:.85rem">Mag-roleplay kasama ang Thai NPCs. Nakadepende sa gender setting mo ang mga pagpipilian (ครับ / ค่ะ). May XP at 🪙 coins pagkatapos!</p>
+        <div id="rpList"></div>
+      </div>
+      <div class="card" id="rpPlay" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b id="rpTitle"></b>
+          <button class="chip-btn" id="rpExit">✕ Exit</button>
+        </div>
+        <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="rpProgress" style="width:0%"></div></div>
+        <div id="rpFeed" class="rp-feed"></div>
+        <div id="rpChoices"></div>
+      </div>
+      <div class="card" id="rpDone" style="display:none;text-align:center">
+        <div style="font-size:3rem" id="rpDoneEmoji">🎉</div>
+        <h3 id="rpDoneTitle"></h3>
+        <p id="rpDoneDetail" class="muted"></p>
+        <div id="rpVocab"></div>
+        <button class="btn btn-primary" id="rpAgain" style="width:100%;margin-top:8px">🔁 Play again</button>
+        <button class="btn btn-ghost" id="rpBackList" style="width:100%;margin-top:8px">📋 Back to quests</button>
+      </div>
+    </div>
+    <div id="pane-deck" style="display:none">
+      <div class="card">
+        <div class="section-label">🧠 SRS Study Deck</div>
+        <p class="muted" style="font-size:.85rem">I-save ang mga salita mula sa translator (💾 chip) — aalisin dito ang mga mahina mong salita nang mas madalas (spaced repetition).</p>
+        <p class="muted" id="deckSummary" style="font-weight:700;color:var(--ink)"></p>
+        <button class="btn btn-primary" id="deckReviewBtn" style="width:100%">▶ Review due cards</button>
+        <div id="deckReview" style="display:none;margin-top:12px"></div>
+        <button class="btn btn-danger btn-sm" id="deckClearBtn" style="width:100%;margin-top:10px">🗑️ Clear deck</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TOOLS ==================== -->
+  <section id="view-tools" class="view">
+    <div class="subtabs" id="toolsTabs">
+      <button data-tt="sound" class="on">🔊 Soundboard</button>
+      <button data-tt="decode">🔍 Decoder</button>
+    </div>
+    <div id="pane-sound">
+      <div class="card"><p style="font-size:.9rem">📴 <b>Offline Travel Soundboard</b> — i-tap ang 🔊 para magsalita agad, o 📱 Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</p></div>
+      <div id="soundList"></div>
+    </div>
+    <div id="pane-decode" style="display:none">
+      <div id="decoderList"></div>
+    </div>
+  </section>
+
 </main>
 
 
@@ -832,6 +978,9 @@
   <button data-view="quiz"><span class="nicon">🎯</span>Quiz</button>
   <button data-view="convo"><span class="nicon">🗣️</span>Talk</button>
   <button data-view="tutor"><span class="nicon">🧑‍🏫</span>Tutor</button>
+  <button data-view="learn"><span class="nicon">🎓</span>Learn</button>
+  <button data-view="play"><span class="nicon">🎮</span>Play</button>
+  <button data-view="tools"><span class="nicon">🧰</span>Tools</button>
 </nav>
 
 <div id="toast"></div>
@@ -855,6 +1004,9 @@
   </div>
 
 
+<script src="./data/culture.js"></script>
+<script src="./data/npc.js"></script>
+<script src="./data/extras.js"></script>
 <script>
 "use strict";
 
@@ -3355,11 +3507,279 @@ document.querySelectorAll("#tutorSpeedSeg button").forEach(x=>x.classList.toggle
 /* ============================================================
    NAVIGATION
    ============================================================ */
+/* ============================================================
+   LEARN / PLAY / TOOLS — sub-tab navigation
+   ============================================================ */
+function wireSubtabs(barId, keys){
+  const bar = document.getElementById(barId);
+  bar.addEventListener("click", e=>{
+    const b = e.target.closest("button[data-lt],button[data-pt],button[data-tt]");
+    if(!b) return;
+    sfxClick();
+    const key = b.dataset.lt || b.dataset.pt || b.dataset.tt;
+    bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x === b));
+    keys.forEach(k=>{
+      const el = document.getElementById("pane-" + k);
+      if(el) el.style.display = k === key ? "" : "none";
+    });
+    if(key === "trace" && typeof resizeTrace === "function") resizeTrace();
+  });
+}
+wireSubtabs("learnTabs", ["tones", "trace", "culture"]);
+wireSubtabs("playTabs", ["rp", "deck"]);
+wireSubtabs("toolsTabs", ["sound", "decode"]);
+
+/* ============================================================
+   TONE TRAINER (5 tones + record & compare)
+   ============================================================ */
+const TONES = [
+  { name:"Mid (สามัญ)", word:"กา", roman:"kaa", desc:"Flat at steady — neutral, walang emosyon.", path:"M10,30 L90,30" },
+  { name:"Low (เอก)", word:"ก่า", roman:"kàa", desc:"Mababa at flat — parang pabulong.", path:"M10,40 C30,46 70,46 90,40" },
+  { name:"Falling (โท)", word:"ก้า", roman:"kâa", desc:"Mataas na bumababa — parang 'HA?' na galit.", path:"M10,14 C35,16 55,40 90,50" },
+  { name:"High (ตรี)", word:"ก๊า", roman:"káa", desc:"Mataas at tense — HIGH pitch buong time.", path:"M10,36 C40,32 70,20 90,16" },
+  { name:"Rising (จัตวา)", word:"ก๋า", roman:"kǎa", desc:"Mababa na umaangat — parang nagtatanong 'ha?'.", path:"M10,50 C35,52 65,20 90,12" }
+];
+const toneUrls = {};
+let toneRec = null, toneChunks = [], toneActive = null, toneRecBtn = null;
+
+function renderTones(){
+  const wrap = document.getElementById("toneCards");
+  wrap.innerHTML = TONES.map((t, i)=>
+    '<div class="card tone-card">' +
+      '<div class="tone-head"><span class="tone-name">' + (i + 1) + ". " + esc(t.name) + '</span><span class="tone-word thai-font">' + esc(t.word) + ' <i style="font-size:.85rem;color:var(--ink-soft)">(' + esc(t.roman) + ')</i></span></div>' +
+      '<svg class="tone-svg" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="' + t.path + '"/></svg>' +
+      '<div class="tone-desc">' + esc(t.desc) + '</div>' +
+      '<div class="tone-actions">' +
+        '<button class="chip-btn" data-toneplay="' + i + '">🔊 Listen</button>' +
+        '<button class="chip-btn" data-toneslow="' + i + '">🐢 Slow</button>' +
+        '<button class="chip-btn" data-tonerec="' + i + '">🎙️ Record & Compare</button>' +
+        '<span id="toneRec' + i + '" style="display:flex;gap:6px;align-items:center"></span>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+  wrap.querySelectorAll("[data-toneplay]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.toneplay].word, 1.0, "th-TH"); }));
+  wrap.querySelectorAll("[data-toneslow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.toneslow].word, 0.6, "th-TH"); }));
+  wrap.querySelectorAll("[data-tonerec]").forEach(b=>b.addEventListener("click", ()=>toggleToneRec(+b.dataset.tonerec, b)));
+  wrap.querySelectorAll("[data-playrec]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); const a = new Audio(toneUrls[+b.dataset.playrec]); a.play(); }));
+  wrap.querySelectorAll("[data-playthai]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.playthai].word, 1.0, "th-TH"); }));
+}
+function toneStopRec(){
+  if(toneRec && toneRec.state === "recording") toneRec.stop();
+}
+function toggleToneRec(i, btn){
+  sfxClick();
+  if(toneActive === i && toneRec && toneRec.state === "recording"){ toneRec.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast("Hindi supported ang recording sa browser na ito 😢"); return; }
+  navigator.mediaDevices.getUserMedia({ audio:true }).then(stream=>{
+    toneChunks = [];
+    toneRec = new MediaRecorder(stream);
+    toneActive = i;
+    toneRecBtn = btn;
+    toneRec.ondataavailable = e=>{ if(e.data && e.data.size) toneChunks.push(e.data); };
+    toneRec.onstop = ()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      if(toneRecBtn){ toneRecBtn.classList.remove("listening"); toneRecBtn.textContent = "🎙️ Record & Compare"; }
+      const url = URL.createObjectURL(new Blob(toneChunks, { type: toneChunks[0] && toneChunks[0].type ? toneChunks[0].type : "audio/webm" }));
+      toneUrls[i] = url;
+      const slot = document.getElementById("toneRec" + i);
+      if(slot) slot.innerHTML = '<button class="chip-btn" data-playrec="' + i + '">▶️ Ikaw</button><span style="font-size:.75rem;color:var(--ink-soft)">vs</span><button class="chip-btn" data-playthai="' + i + '">🔊 Thai</button>';
+      slot.querySelectorAll("[data-playrec]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); new Audio(toneUrls[+b.dataset.playrec]).play(); }));
+      slot.querySelectorAll("[data-playthai]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.playthai].word, 1.0, "th-TH"); }));
+      toneActive = null;
+      sfxPop();
+      toast("Naka-record! Pakinggan ang dalawa side-by-side 🎧");
+    };
+    toneRec.start();
+    btn.classList.add("listening");
+    btn.textContent = "⏹ Stop";
+    toast("Record na! Sabihin: " + TONES[i].word + " (" + TONES[i].roman + ")");
+  }).catch(()=>{ toast("Hindi na-access ang mic 🎙️ — check permissions"); });
+}
+renderTones();
+
+/* ============================================================
+   TRACING PAD (canvas, mouse + touch)
+   ============================================================ */
+const TRACE_CHARS = ["ก","ข","ค","ง","จ","ฉ","ช","ด","ต","ถ","ท","น","บ","ป","ผ","พ","ฟ","ม","ย","ร","ล","ว","ส","ห","อ","ฮ","า","ิ","ี","ุ","ู","เ","แ","โ","ใ","ไ"];
+const traceCanvas = document.getElementById("traceCanvas");
+const traceCtx = traceCanvas.getContext("2d");
+let traceStrokes = [], traceCur = null, traceGuideOn = true;
+
+function traceInit(){
+  const sel = document.getElementById("traceChar");
+  sel.innerHTML = TRACE_CHARS.map(c=>'<option value="' + c + '">' + c + "</option>").join("");
+  sel.addEventListener("change", ()=>{
+    sfxClick();
+    document.getElementById("traceGuide").textContent = sel.value;
+    traceClearAll();
+  });
+  document.getElementById("traceGuide").textContent = sel.value || "ก";
+}
+function resizeTrace(){
+  const rect = traceCanvas.getBoundingClientRect();
+  if(rect.width === 0) return;
+  traceCanvas.width = Math.round(rect.width * (window.devicePixelRatio || 1));
+  traceCanvas.height = Math.round(rect.height * (window.devicePixelRatio || 1));
+  traceRedraw();
+}
+function tracePos(e){
+  const rect = traceCanvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) / rect.width * traceCanvas.width,
+    y: (e.clientY - rect.top) / rect.height * traceCanvas.height
+  };
+}
+function traceRedraw(){
+  traceCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+  traceCtx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--primary") || "#5f7c28";
+  traceCtx.lineWidth = Math.max(6, traceCanvas.width * 0.014);
+  traceCtx.lineCap = "round";
+  traceCtx.lineJoin = "round";
+  traceStrokes.concat(traceCur ? [traceCur] : []).forEach(st=>{
+    traceCtx.beginPath();
+    st.forEach((p, i)=>{ if(i === 0) traceCtx.moveTo(p.x, p.y); else traceCtx.lineTo(p.x, p.y); });
+    traceCtx.stroke();
+  });
+}
+function traceClearAll(){
+  traceStrokes = [];
+  traceCur = null;
+  traceRedraw();
+}
+traceCanvas.addEventListener("pointerdown", e=>{
+  e.preventDefault();
+  traceCanvas.setPointerCapture && traceCanvas.setPointerCapture(e.pointerId);
+  traceCur = [tracePos(e)];
+  traceRedraw();
+});
+traceCanvas.addEventListener("pointermove", e=>{
+  if(!traceCur) return;
+  e.preventDefault();
+  traceCur.push(tracePos(e));
+  traceRedraw();
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(ev=>{
+  traceCanvas.addEventListener(ev, ()=>{
+    if(traceCur && traceCur.length){ traceStrokes.push(traceCur); }
+    traceCur = null;
+    traceRedraw();
+  });
+});
+document.getElementById("traceUndo").addEventListener("click", ()=>{ sfxClick(); traceStrokes.pop(); traceRedraw(); });
+document.getElementById("traceClear").addEventListener("click", ()=>{ sfxClick(); traceClearAll(); });
+document.getElementById("traceSpeakBtn").addEventListener("click", ()=>{ sfxClick(); speak(document.getElementById("traceChar").value, 1.0, "th-TH"); });
+document.getElementById("traceGuideBtn").addEventListener("click", e=>{
+  sfxClick();
+  traceGuideOn = !traceGuideOn;
+  e.currentTarget.classList.toggle("on", traceGuideOn);
+  document.getElementById("traceGuide").style.display = traceGuideOn ? "" : "none";
+});
+window.addEventListener("resize", ()=>{ if(document.getElementById("pane-trace").style.display !== "none") resizeTrace(); });
+traceInit();
+
+/* ============================================================
+   CULTURE BRIDGE
+   ============================================================ */
+function renderCulture(){
+  const wrap = document.getElementById("cultureList");
+  if(!window.JTT_CULTURE){ wrap.innerHTML = ""; return; }
+  wrap.innerHTML = JTT_CULTURE.map(c=>
+    '<div class="card culture-card">' +
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+        '<span style="font-size:1.6rem">' + c.icon + '</span>' +
+        '<span class="c-th">' + esc(c.th) + '</span>' +
+        '<span class="c-arrow">&#8596;</span>' +
+        '<span class="c-fil">' + esc(c.filipino) + '</span>' +
+      '</div>' +
+      '<div style="font-size:.8rem;color:var(--ink-soft);margin-top:2px"><i>' + esc(c.th_roman) + '</i></div>' +
+      '<div style="font-weight:800;margin-top:6px">' + esc(c.title) + '</div>' +
+      '<p style="font-size:.88rem;margin-top:4px">' + esc(c.body) + '</p>' +
+      '<div class="c-example">' +
+        '<b class="thai-font" style="font-size:1.15rem">' + esc(c.example_th) + '</b> ' +
+        '<button class="chip-btn" data-culSpeak="' + esc(c.example_th) + '">🔊</button>' +
+        '<button class="chip-btn" data-culSlow="' + esc(c.example_th) + '">🐢</button>' +
+        '<div><i>' + esc(c.example_roman) + '</i> — ' + esc(c.example_tl) + '</div>' +
+        (c.example2_th ?
+          '<div style="margin-top:6px"><b class="thai-font" style="font-size:1.15rem">' + esc(c.example2_th) + '</b> ' +
+          '<button class="chip-btn" data-culSpeak="' + esc(c.example2_th) + '">🔊</button>' +
+          '<div><i>' + esc(c.example2_roman) + '</i> — ' + esc(c.example2_tl) + '</div></div>' : "") +
+      '</div>' +
+    '</div>'
+  ).join("");
+  wrap.querySelectorAll("[data-culSpeak]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.culspeak, 1.0, "th-TH"); }));
+  wrap.querySelectorAll("[data-culSlow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.culslow, 0.75, "th-TH"); }));
+}
+renderCulture();
+
+/* ============================================================
+   OFFLINE TRAVEL SOUNDBOARD
+   ============================================================ */
+function renderSoundboard(){
+  const wrap = document.getElementById("soundList");
+  if(!window.JTT_SOUNDBOARD){ wrap.innerHTML = ""; return; }
+  wrap.innerHTML = JTT_SOUNDBOARD.map(cat=>
+    '<div class="card sound-cat">' +
+      '<div class="section-label">' + cat.icon + " " + esc(cat.name) + '</div>' +
+      cat.phrases.map(p=>
+        '<div class="sound-item">' +
+          '<div style="flex:1;min-width:0" data-sndtext="' + esc(p.th) + '">' +
+            '<div class="s-th">' + esc(p.th) + '</div>' +
+            '<div class="s-en"><i>' + esc(p.roman) + '</i> · ' + esc(p.en) + ' · ' + esc(p.tl) + '</div>' +
+          '</div>' +
+          '<div class="s-btns">' +
+            '<button class="chip-btn" data-snd="' + esc(p.th) + '" title="Play">🔊</button>' +
+            '<button class="chip-btn" data-sndslow="' + esc(p.th) + '" title="Slow">🐢</button>' +
+            '<button class="chip-btn" data-sndlocal="' + esc(p.th) + '" data-snden="' + esc(p.en) + '" title="Show Local">📱</button>' +
+          '</div>' +
+        '</div>'
+      ).join("") +
+    '</div>'
+  ).join("");
+  wrap.querySelectorAll("[data-snd]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.snd, 1.0, "th-TH"); }));
+  wrap.querySelectorAll("[data-sndslow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.sndslow, 0.6, "th-TH"); }));
+  wrap.querySelectorAll("[data-sndlocal]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); openShowLocal(b.dataset.sndlocal, b.dataset.snden); }));
+  wrap.querySelectorAll("[data-sndtext]").forEach(el=>el.addEventListener("click", ()=>{ sfxPop(); speak(el.dataset.sndtext, 1.0, "th-TH"); }));
+}
+renderSoundboard();
+
+/* ============================================================
+   MENU / SIGN / DRAMA DECODER
+   ============================================================ */
+function renderDecoder(){
+  const wrap = document.getElementById("decoderList");
+  if(!window.JTT_DECODER){ wrap.innerHTML = ""; return; }
+  wrap.innerHTML = JTT_DECODER.map(pack=>
+    '<div class="card">' +
+      '<div class="section-label">' + pack.icon + " " + esc(pack.name) + '</div>' +
+      '<p class="muted" style="font-size:.82rem;margin-top:-4px">' + esc(pack.desc) + '</p>' +
+      pack.entries.map(e=>
+        '<div class="decode-card" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<span class="d-th">' + esc(e.th) + '</span>' +
+            '<button class="chip-btn" data-dec="' + esc(e.th) + '">🔊</button>' +
+            '<button class="chip-btn" data-decslow="' + esc(e.th) + '">🐢</button>' +
+            '<button class="chip-btn" data-declocal="' + esc(e.th) + '" data-decen="' + esc(e.en) + '">📱</button>' +
+          '</div>' +
+          '<div class="d-row"><i>' + esc(e.roman) + '</i> · 🇵🇭 <i>' + esc(e.pinoy) + '</i></div>' +
+          '<div class="d-row"><b>' + esc(e.en) + '</b> · ' + esc(e.tl) + '</div>' +
+          '<div class="d-row d-lit">Literal: ' + esc(e.literal) + '</div>' +
+          '<div class="d-nat">💡 ' + esc(e.natural) + '</div>' +
+        '</div>'
+      ).join("") +
+    '</div>'
+  ).join("");
+  wrap.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.dec, 1.0, "th-TH"); }));
+  wrap.querySelectorAll("[data-decslow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.decslow, 0.6, "th-TH"); }));
+  wrap.querySelectorAll("[data-declocal]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); openShowLocal(b.dataset.declocal, b.dataset.decen); }));
+}
+renderDecoder();
+
 document.querySelectorAll("nav.bottom button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     sfxClick();
     if(btn.dataset.view !== "scan") stopCamera();
     if(btn.dataset.view !== "convo") convoStopRec();
+    if(btn.dataset.view !== "learn") toneStopRec();
     tutorStopRec();
     const target = btn.dataset.view;
     document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b === btn));
