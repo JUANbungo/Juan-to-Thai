@@ -134,6 +134,7 @@
   .badge{display:inline-block;font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.4px;text-transform:uppercase}
   .badge-offline{background:var(--accent-soft);color:#92400e}
   .badge-live{background:var(--good-soft);color:var(--good)}
+  .badge-mymem{background:var(--accent-soft);color:#92400e}
   .banner{
     border-radius:12px;padding:10px 13px;font-size:.84rem;font-weight:600;
     margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.45;
@@ -395,6 +396,11 @@
   body[data-theme="midnight"] .modal{color:var(--ink)}
   body[data-theme="midnight"] .theme-card{background:#242b1e;border-color:var(--line)}
 
+  /* quiz feedback — ID-scoped so theme overrides never hide it */
+  #quizOpts .opt-btn.correct{background:var(--good);border-color:var(--good);color:#fff}
+  #quizOpts .opt-btn.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+  #quizOpts .opt-btn:disabled:not(.correct):not(.wrong){opacity:.55}
+
   /* mic button */
   #micBtn.listening{
     background:var(--bad-soft);border-color:var(--bad);color:var(--bad);
@@ -402,6 +408,22 @@
   }
   @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 
+  /* ---- Show Local overlay ---- */
+  #showLocal{position:fixed;inset:0;z-index:200;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  #showLocal.show{display:flex}
+  #showLocal .sl-thai{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:clamp(2rem,8vw,5rem);font-weight:700;color:#111;line-height:1.5;word-break:break-word;max-width:100%}
+  #showLocal .sl-src{margin-top:18px;color:#555;font-size:1rem;max-width:90%;word-break:break-word}
+  #showLocal .sl-actions{margin-top:28px;display:flex;flex-direction:column;gap:12px;width:min(320px,80%)}
+  #showLocal .sl-close{position:absolute;top:14px;right:14px;font-size:1.3rem;width:52px;height:52px;border-radius:50%;background:#f0f0f0;border:none;color:#111;cursor:pointer}
+  #showLocal .sl-close-big{font-size:1.1rem;padding:16px;border-radius:14px;border:none;background:#111;color:#fff;font-weight:700;cursor:pointer}
+  /* ---- history ---- */
+  .hist-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+  .hist-item{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer}
+  .hist-main{flex:1;min-width:0}
+  .hist-out{font-family:'Noto Sans Thai','Inter',sans-serif;font-weight:600;word-break:break-word}
+  .hist-src{font-size:.78rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-btns{display:flex;gap:4px;flex:none}
+  .hist-btns .icon-btn{width:38px;height:38px;font-size:1rem}
 </style>
 </head>
 <body data-theme="olive">
@@ -488,6 +510,21 @@
     </div>
 
     <div id="outputArea"></div>
+    <div class="card" id="histCard" style="display:none;margin-top:12px">
+      <div class="hist-head" id="histHead">
+        <h2 style="font-size:1.05rem">🕘 Recent &amp; Saved</h2>
+        <span id="histChevron" class="muted">▸</span>
+      </div>
+      <div id="histBody" style="display:none;margin-top:12px">
+        <div class="seg" id="histTabs" style="margin-bottom:10px">
+          <button data-htab="recent" class="on">🕘 Recent</button>
+          <button data-htab="faves">⭐ Favorites</button>
+        </div>
+        <div id="histList"></div>
+        <button class="btn btn-danger btn-sm" id="clearRecentBtn" style="width:100%;margin-top:6px">🗑️ Clear Recent (keeps ⭐ favorites)</button>
+      </div>
+    </div>
+
   </section>
 
   <!-- ==================== PHRASEBOOK ==================== -->
@@ -591,6 +628,17 @@
 
 
 
+  <!-- ==================== SHOW LOCAL OVERLAY ==================== -->
+  <div id="showLocal">
+    <button class="sl-close" id="slClose" aria-label="Close">✕</button>
+    <div class="sl-thai" id="slThai"></div>
+    <div class="sl-src" id="slSrc"></div>
+    <div class="sl-actions">
+      <button class="btn btn-primary" id="slPlay" style="width:100%">🔊 Play audio</button>
+      <button class="sl-close-big" id="slCloseBig">✕ Close</button>
+    </div>
+  </div>
+
 <!-- ==================== SETTINGS MODAL ==================== -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
@@ -599,16 +647,16 @@
       <button class="icon-btn" id="closeSettings" style="background:#f1ecfb;color:var(--ink)">✕</button>
     </div>
 
-    <div class="section-label">Lingvanex Translation API Key</div>
+    <div class="section-label">Gemini API Key <span class="muted">(optional — best quality)</span></div>
     <div class="key-wrap">
-      <input type="password" id="apiKeyInput" placeholder="Paste your Lingvanex API key…" autocomplete="off" spellcheck="false">
+      <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key…" autocomplete="off" spellcheck="false">
       <button class="eye-btn" id="eyeBtn" aria-label="Show key">👁️</button>
     </div>
-    <p class="muted" style="margin-top:6px;font-size:.76rem">Stored only in this device's <b>localStorage</b> — never sent anywhere except directly to Lingvanex.</p>
+    <p class="muted" style="margin-top:6px;font-size:.76rem">Get a <b>free key</b> at <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> (no credit card required). Stored only in this device's <b>localStorage</b> — never sent anywhere except directly to Google.</p>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
       <button class="btn btn-primary" id="saveKeyBtn" style="margin-top:10px">💾 Save key</button>
-      <button class="btn btn-ghost" id="testKeyBtn" style="margin-top:10px">🔌 Test connection</button>
+      <button class="btn btn-ghost" id="testKeyBtn" style="margin-top:10px">🧪 Test key</button>
     </div>
     <div class="test-status" id="testStatus"></div>
 
@@ -618,11 +666,10 @@
     </div>
 
     <div class="howto">
-      <b>How to get a free key:</b> sign up at
-      <a href="https://lingvanex.com/demo-request/" target="_blank" rel="noopener">lingvanex.com</a>
-      (B2B API demo). Without a key the app still works fully <b>offline</b> with its built-in 70-phrase
-      Tagalog · English · Thai dictionary — translations come from the offline dictionary when your text
-      matches a phrase, and everything else (phrasebook, flashcards, quiz, audio) works 100% offline.
+      <b>3-tier translation engine:</b> ① <b>✨ Gemini AI</b> (if you saved a key — natural Thai with romanization,
+      Pinoy phonetics and politeness style) → ② <b>🌐 MyMemory</b> (automatic fallback, free, no key needed)
+      → ③ <b>📴 Offline dictionary</b> (works with no internet). Without any key the app translates online for free —
+      no setup required.
     </div>
   </div>
 </div>
@@ -778,7 +825,9 @@ const state = {
 };
 
 const LANG_NAMES = {th_TH:"Thai", tl_PH:"Tagalog", en_US:"English", auto:"Auto"};
-const ENDPOINT = "https://api-b2b.backenster.com/b1/api/v3/translate";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
+const SHORT_LANG = { tl_PH:"tl", en_US:"en", th_TH:"th", auto:"auto" };
 
 function persistFaves(){ localStorage.setItem(LS.faves, JSON.stringify([...state.faves])); }
 function persistSaved(){ localStorage.setItem(LS.saved, JSON.stringify(state.saved)); }
@@ -848,14 +897,17 @@ function esc(s){
 }
 function updateApiPill(){
   const pill = document.getElementById("apiPill");
-  if(state.apiKey && state.online){
-    pill.textContent = "Live API"; pill.className = "api-pill online";
-  } else if(state.apiKey){
-    pill.textContent = "Key set"; pill.className = "api-pill online";
+  const online = navigator.onLine !== false;
+  if(online && state.apiKey){
+    pill.textContent = "✨ Gemini"; pill.className = "api-pill online";
+  } else if(online){
+    pill.textContent = "🌐 Online (Free)"; pill.className = "api-pill online";
   } else {
-    pill.textContent = "Offline"; pill.className = "api-pill offline";
+    pill.textContent = "📴 Offline"; pill.className = "api-pill offline";
   }
 }
+window.addEventListener("online", updateApiPill);
+window.addEventListener("offline", updateApiPill);
 function setModeBanner(kind, msg){
   const el = document.getElementById("modeBanner");
   if(!kind){ el.innerHTML = ""; return; }
@@ -867,42 +919,143 @@ function setModeBanner(kind, msg){
 /* ============================================================
    LINGVANEX API
    ============================================================ */
-async function apiTranslate(text, from, to){
-  const body = { to, data: text, enableTransliteration: true, platform: "api" };
-  if(from && from !== "auto") body.from = from;
+function politenessDirective(){
+  if(state.politeness === "male") return "polite male style: use ผม for 'I' and end polite sentences with ครับ (khráp)";
+  if(state.politeness === "female") return "polite female style: use ฉัน for 'I' and end polite sentences with ค่ะ (khâ) or คะ (khá, questions)";
+  return "casual style: natural everyday speech, no polite particles";
+}
+
+async function geminiTranslate(text, from, to, bridgeLang){
+  const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
+  const tgtName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[to]] || "Thai";
+  const isThaiOut = to === "th_TH";
+  const bridgeName = bridgeLang ? ({ tl_PH:"Tagalog", en_US:"English" }[bridgeLang] || "") : "";
+  const prompt =
+    "You are a translator for Filipino and English speakers learning Thai.\n" +
+    "Translate the given text. Source language: " + srcName + (from === "auto" ? " (auto-detect the language)" : "") +
+    ". Target language: " + tgtName + ".\n" +
+    "Thai politeness style: " + politenessDirective() + ".\n" +
+    (bridgeName ? "Also translate the SAME input into " + bridgeName + " and return it as 'bridge'.\n" : "") +
+    (isThaiOut
+      ? "'romanization' = standard Thai romanization with tone hints (e.g. 'sà-wàt-dii khráp'). 'pinoy_phonetics' = a Tagalog-friendly way to read it (e.g. 'sa-wat-di krap'). 'note' = ONE short cultural or politeness tip written in Tagalog, empty string if none.\n"
+      : "'romanization' = empty string. 'pinoy_phonetics' = empty string. 'note' = empty string.\n") +
+    'Respond with ONLY a JSON object with keys "translation", "romanization", "pinoy_phonetics", "note"' + (bridgeLang ? ', "bridge"' : "") + ".";
+  const body = {
+    contents: [{ parts: [{ text: "Text to translate:\n" + text + "\n\n" + prompt }] }],
+    generationConfig: {
+      temperature: 0.3,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          translation: { type: "STRING" },
+          romanization: { type: "STRING" },
+          pinoy_phonetics: { type: "STRING" },
+          note: { type: "STRING" }
+        },
+        required: ["translation"]
+      }
+    }
+  };
+  if(bridgeLang) body.generationConfig.responseSchema.properties.bridge = { type: "STRING" };
   let res;
   try{
-    res = await fetch(ENDPOINT, {
+    res = await fetch(GEMINI_URL + "?key=" + encodeURIComponent(state.apiKey), {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + state.apiKey,
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     });
-  }catch(netErr){
-    const e = new Error("network"); e.kind = "network"; throw e;
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(res.status === 400 || res.status === 401 || res.status === 403){
+    let detail = "";
+    try{ const j = await res.json(); detail = (j.error && j.error.message) || ""; }catch(_){}
+    if(/api key|api_key|invalid/i.test(detail)){
+      const e = new Error("Invalid Gemini API key"); e.kind = "auth"; throw e;
+    }
+    const e = new Error("Gemini error " + res.status); e.kind = "http"; e.status = res.status; throw e;
   }
-  if(res.status === 401 || res.status === 403){
-    const e = new Error("auth"); e.kind = "auth"; throw e;
-  }
-  if(!res.ok){
-    const e = new Error("http " + res.status); e.kind = "http"; e.status = res.status; throw e;
-  }
+  if(!res.ok){ const e = new Error("Gemini error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
   let json;
   try{ json = await res.json(); }
   catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
-  if(json && (json.err === 1 || json.err === true)){
-    const e = new Error(json.errMessage || json.errDesc || "API error"); e.kind = "api"; throw e;
+  let raw = "";
+  try{ raw = json.candidates[0].content.parts[0].text || ""; }catch(_){}
+  let parsed = {};
+  try{ parsed = JSON.parse(raw); }
+  catch(_){
+    const mt = raw.match(/\{[\s\S]*\}/);
+    if(mt){ try{ parsed = JSON.parse(mt[0]); }catch(__){} }
   }
-  const outText = (json && (json.result || json.translation)) || "";
-  if(!outText){ const e = new Error("no result"); e.kind = "api"; throw e; }
+  if(!parsed || !parsed.translation){ const e = new Error("empty translation"); e.kind = "api"; throw e; }
   return {
-    text: outText,
-    translit: (json && (json.targetTransliteration || json.sourceTransliteration)) || ""
+    text: parsed.translation,
+    translit: parsed.romanization || "",
+    pinoy: parsed.pinoy_phonetics || "",
+    note: parsed.note || "",
+    bridge: bridgeLang ? (parsed.bridge || "") : "",
+    bridgeLang: bridgeLang || null
   };
 }
 
+async function myMemoryTranslate(text, from, to){
+  const s = SHORT_LANG[from === "auto" ? guessSourceLang(text) : from];
+  const t = SHORT_LANG[to];
+  if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
+  let res;
+  try{
+    res = await fetch(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t);
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  const out = (json && json.responseData && json.responseData.translatedText) || "";
+  if(!out || /^MYMEMORY WARNING|^QUERY LENGTH LIMIT|^INVALID/i.test(out)){
+    const e = new Error("MyMemory unavailable or quota reached"); e.kind = "api"; throw e;
+  }
+  return { text: out, translit: "" };
+}
+
+function guessSourceLang(text){
+  if(THAI_RE.test(text)) return "th_TH";
+  const n = " " + norm(text) + " ";
+  const tlMarkers = [" ng "," ang "," mga "," ako "," ikaw "," ka "," ko "," po "," opo "," ba "," si "," namin "," ninyo "," yung "," hindi "," salamat "," kumusta "," kamusta "," magandang "," ito "," ano "," saan "," kailan "," bakit "," magkano "];
+  return tlMarkers.some(m => n.includes(m)) ? "tl_PH" : "en_US";
+}
+
+async function translateHybrid(text, from, to, bridgeLang){
+  const online = navigator.onLine !== false;
+  let lastErr = null;
+  if(online && state.apiKey){
+    try{
+      const g = await geminiTranslate(text, from, to, bridgeLang);
+      g.engine = "gemini";
+      return g;
+    }catch(err){ lastErr = err; }
+  }
+  if(online){
+    try{
+      const m = await myMemoryTranslate(text, from, to);
+      m.engine = "mymemory";
+      if(bridgeLang){
+        try{
+          const b = await myMemoryTranslate(text, from, bridgeLang);
+          if(b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
+        }catch(_){}
+      }
+      return m;
+    }catch(err){ lastErr = err; }
+  }
+  if(!lastErr){ lastErr = new Error("offline"); lastErr.kind = "network"; }
+  throw lastErr;
+}
+
+function engineNotice(err){
+  if(err && err.kind === "network") return "No internet connection — using the built-in offline dictionary. The phrasebook, flashcards, quiz and audio all work fully offline.";
+  if(err && err.kind === "auth") return "Gemini rejected the API key — check it in ⚙️ Settings. Translations fell back to the offline dictionary.";
+  if(err && err.kind === "http") return "Online translation failed (" + ((err && err.status) || "error") + ") — used the offline dictionary instead.";
+  return "Translation services are unavailable right now — used the offline dictionary instead.";
+}
 /* ============================================================
    OFFLINE DICTIONARY LOOKUP (fallback)
    ============================================================ */
@@ -910,6 +1063,7 @@ function norm(s){
   return String(s || "").toLowerCase()
     .replace(/[.,!?;:¿¡"'’“”…()\-–]/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/kamusta/g, "kumusta")
     .trim();
 }
 const THAI_RE = /[\u0E00-\u0E7F]/;
@@ -1037,30 +1191,19 @@ async function doTranslate(){
   setBusy(true);
   setModeBanner(null);
 
-  if(!state.apiKey){
-    renderOfflineResult(text, from, to, "No API key set — using the built-in offline dictionary. Add your Lingvanex key in ⚙️ Settings for unlimited live translation.");
-    setBusy(false);
-    return;
-  }
+  const bridgeTarget = to === "th_TH"
+    ? (from === "tl_PH" ? "en_US" : from === "en_US" ? "tl_PH" : guessBridge(text))
+    : null;
 
   try{
-    const bridgeTarget = to === "th_TH"
-      ? (from === "tl_PH" ? "en_US" : from === "en_US" ? "tl_PH" : guessBridge(text))
-      : null;
-
-    const mainPromise = apiTranslate(text, from, to);
-    const bridgePromise = (bridgeTarget && from !== bridgeTarget)
-      ? apiTranslate(text, from, bridgeTarget).catch(()=>null)
-      : Promise.resolve(null);
-
-    const main = await mainPromise;
+    const main = await translateHybrid(text, from, to, bridgeTarget);
     state.online = true; updateApiPill();
 
     let outText = main.text;
     let outTranslit = main.translit || "";
     let usedPoly = null;
 
-    if(to === "th_TH"){
+    if(to === "th_TH" && main.engine !== "gemini"){
       const applied = applyPoliteness(outText);
       outText = applied.text;
       usedPoly = applied.appended;
@@ -1073,23 +1216,25 @@ async function doTranslate(){
       }
     }
 
-    const bridge = await bridgePromise;
+    const bridge = (main.bridge && main.bridgeLang)
+      ? { lang: main.bridgeLang, text: main.bridge, translit: "" }
+      : null;
+
     state.lastResult = {
       primary: { lang: to, text: outText, translit: outTranslit },
-      bridge: bridge ? { lang: bridgeTarget, text: bridge.text, translit: bridge.translit || "" } : null,
+      bridge: bridge,
       poly: usedPoly,
+      pinoy: main.pinoy || "",
+      note: main.note || "",
+      engine: main.engine,
       matched: null
     };
     renderOutput(state.lastResult, "live", null);
+    pushHistory(state.lastResult, text, from, to);
     sfxPop();
   }catch(err){
     state.online = false; updateApiPill();
-    let msg;
-    if(err.kind === "network") msg = "No internet connection (or the request was blocked). Falling back to the offline dictionary.";
-    else if(err.kind === "auth") msg = "API key rejected by Lingvanex (401/403). Check your key in ⚙️ Settings.";
-    else if(err.kind === "http") msg = "Lingvanex API error " + (err.status || "") + ". Falling back to offline mode.";
-    else msg = "Translation service problem: " + esc(err.message) + ". Falling back to offline mode.";
-    renderOfflineResult(text, from, to, msg);
+    renderOfflineResult(text, from, to, engineNotice(err));
   }finally{
     setBusy(false);
   }
@@ -1120,7 +1265,7 @@ function renderOfflineResult(text, from, to, notice){
       '<div class="card"><div class="empty-state"><div class="big">📴</div>' +
       '<p><b>Offline mode — no dictionary match.</b></p>' +
       '<p class="muted" style="margin-top:6px">The built-in 70-phrase dictionary only covers common travel phrases while offline. ' +
-      'Connect to the internet with a Lingvanex API key (⚙️ Settings) for unlimited translation, or pick a phrase from the 📖 Phrasebook.</p></div></div>';
+      'Reconnect to the internet for free online translation (MyMemory — no key needed), or pick a phrase from the 📖 Phrasebook.</p></div></div>';
     state.lastResult = null;
     return;
   }
@@ -1128,6 +1273,7 @@ function renderOfflineResult(text, from, to, notice){
     primary: { lang: to, text: pickOffline(match, to), translit: to === "th_TH" ? match.ph : "" },
     bridge: null,
     poly: null,
+    engine: "offline",
     matched: match
   };
   if(to === "th_TH"){
@@ -1142,6 +1288,7 @@ function renderOfflineResult(text, from, to, notice){
   }
   state.lastResult = result;
   renderOutput(result, "offline", match);
+  pushHistory(result, text, from, to);
   setModeBanner("warn", notice);
 }
 
@@ -1150,15 +1297,22 @@ function renderOutput(res, mode, matched){
   const langName = LANG_NAMES[res.primary.lang] || res.primary.lang;
   const isThai = res.primary.lang === "th_TH";
   const faved = isThai ? isFaved(res.primary.text) : false;
-  const badge = mode === "live"
-    ? '<span class="badge badge-live">Lingvanex API</span>'
-    : '<span class="badge badge-offline">Offline dictionary</span>';
+  const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
+  const badge = engine === "gemini"
+    ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
+    : engine === "history"
+      ? '<span class="badge badge-mymem">🕘 History</span>'
+      : engine === "mymemory"
+      ? '<span class="badge badge-mymem">\ud83c\udf10 Online (Free)</span>'
+      : '<span class="badge badge-offline">\ud83d\udcf4 Offline dictionary</span>';
 
   let html = '<div class="card">';
   html += '<div class="out-card' + (isThai ? " thai" : "") + '">';
   html += '<div class="out-head"><span class="out-lang">' + (isThai ? "🇹🇭 " : "") + esc(langName) + " " + badge + "</span></div>";
   html += '<div class="out-text' + (isThai ? " thai-font" : "") + '">' + esc(res.primary.text) + "</div>";
   if(res.primary.translit) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + "</i></div>";
+  if(res.pinoy) html += '<div class="out-translit">🇵🇭 <i>' + esc(res.pinoy) + "</i></div>";
+  if(res.note) html += '<div class="p-note" style="margin-top:8px">💡 ' + esc(res.note) + "</div>";
   if(res.poly) html += '<div class="p-note">🙏 Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
   const outLang = outLangCode(res.primary.lang);
   html += '<div class="out-actions">';
@@ -1166,6 +1320,7 @@ function renderOutput(res, mode, matched){
   if(isThai) html += '<button class="chip-btn" data-act="slow">🐢 Slow</button>';
   if(isThai){
     html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + (faved ? "⭐ Saved" : "☆ Save to Favorites") + "</button>";
+    html += '<button class="chip-btn" data-act="local">📱 Show Local</button>';
   }
   html += "</div></div>";
 
@@ -1188,7 +1343,8 @@ function renderOutput(res, mode, matched){
     btn.addEventListener("click", ()=>{
       const act = btn.dataset.act;
       if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0, outLang); }
-      else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.65, "th-TH"); }
+      else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
+      else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
         if(state.lastResult) renderOutput(state.lastResult, mode, matched);
@@ -1309,7 +1465,7 @@ function renderPhrasebook(){
 
   list.querySelectorAll("[data-fave]").forEach(b=>b.addEventListener("click", ()=>toggleFaveById(b.dataset.fave)));
   list.querySelectorAll("[data-speak]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.speak, 1.0); }));
-  list.querySelectorAll("[data-slow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.slow, 0.65); }));
+  list.querySelectorAll("[data-slow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.slow, 0.75); }));
 }
 
 /* ============================================================
@@ -1600,11 +1756,11 @@ document.getElementById("saveKeyBtn").addEventListener("click", ()=>{
   if(val){
     localStorage.setItem(LS.key, val);
     toast("API key saved 💾");
-    document.getElementById("testStatus").innerHTML = '<span style="color:var(--good)">✅ Key saved. Tap “Test connection” to verify it works.</span>';
+    document.getElementById("testStatus").innerHTML = '<span style="color:var(--good)">✅ Key saved. Translations now use ✨ Gemini. Tap “Test key” to verify it.</span>';
   } else {
     localStorage.removeItem(LS.key);
-    toast("API key removed — offline mode");
-    document.getElementById("testStatus").innerHTML = '<span style="color:#92400e">📴 No key — the app will use the offline dictionary.</span>';
+  toast("Gemini key removed — back to free online translation");
+    document.getElementById("testStatus").innerHTML = '<span style="color:#92400e">🌐 No key — the app will use the free online translator (MyMemory), with the offline dictionary as fallback.</span>';
   }
   updateApiPill();
 });
@@ -1615,33 +1771,33 @@ document.getElementById("clearKeyBtn").addEventListener("click", ()=>{
   document.getElementById("apiKeyInput").value = "";
   updateApiPill();
   document.getElementById("testStatus").innerHTML = '<span style="color:var(--bad)">🗑️ Key removed from this device.</span>';
-  toast("API key removed — offline mode");
+  toast("Gemini key removed — back to free online translation");
 });
 document.getElementById("testKeyBtn").addEventListener("click", async ()=>{
   const status = document.getElementById("testStatus");
   const key = document.getElementById("apiKeyInput").value.trim();
   if(!key){
-    status.innerHTML = '<span style="color:var(--bad)">⚠️ Paste your API key first.</span>';
+    status.innerHTML = '<span style="color:var(--bad)">⚠️ Paste your Gemini API key first.</span>';
     sfxError();
     return;
   }
-  status.innerHTML = '<span class="muted">⏳ Testing connection to Lingvanex…</span>';
+  status.innerHTML = '<span class="muted">⏳ Testing Gemini…</span>';
   const savedKey = state.apiKey;
   state.apiKey = key;
   try{
-    const r = await apiTranslate("Hello", "en_US", "th_TH");
+    const r = await geminiTranslate("Hello", "en_US", "th_TH", null);
     state.online = true; updateApiPill();
     sfxSuccess();
-    status.innerHTML = '<span style="color:var(--good)">✅ Connected! Lingvanex replied: <b class="thai-font">' +
+    status.innerHTML = '<span style="color:var(--good)">✅ Gemini works! It replied: <b class="thai-font">' +
       esc(r.text) + '</b> <i>(' + esc(r.translit || "sawatdi") + ")</i></span>";
-    toast("API connection successful 🎉");
+    toast("Gemini API key verified 🎉");
   }catch(err){
     state.apiKey = savedKey;
     state.online = false; updateApiPill();
     sfxError();
     let why;
-    if(err.kind === "auth") why = "key was rejected (401/403 — check that it is active)";
-    else if(err.kind === "network") why = "network request failed (no internet, or CORS blocked on this device)";
+    if(err.kind === "auth") why = "key was rejected — check that you copied the full key from aistudio.google.com";
+    else if(err.kind === "network") why = "network request failed (no internet, or blocked on this device)";
     else if(err.kind === "http") why = "server error " + err.status;
     else why = "unexpected response: " + esc(err.message);
     status.innerHTML = '<span style="color:var(--bad)">❌ Test failed — ' + why + ".</span>";
@@ -1860,12 +2016,9 @@ async function scanTranslate(){
   const results = [];
   for(const to of targets){
     try{
-      if(!state.apiKey){
-        const e = new Error("no key"); e.kind = "network"; throw e;
-      }
-      const r = await apiTranslate(text, scanSource, to);
+      const r = await translateHybrid(text, scanSource, to, null);
       state.online = true; updateApiPill();
-      results.push({ lang: to, text: r.text, translit: r.translit || "", mode: "live", matched: null });
+      results.push({ lang: to, text: r.text, translit: r.translit || "", pinoy: r.pinoy || "", mode: "live", engine: r.engine, matched: null });
     }catch(err){
       state.online = false; updateApiPill();
       const match = offlineLookup(text);
@@ -1874,7 +2027,7 @@ async function scanTranslate(){
       } else if(err.kind === "auth"){
         results.push({ lang: to, error: "Tinanggihan ang API key (401/403) — i-check ang ⚙️ Settings." });
       } else {
-        results.push({ lang: to, error: "Offline mode: walang tugma sa offline dictionary para sa tekstong ito. Maglagay ng API key sa ⚙️ Settings para sa buong translation." });
+        results.push({ lang: to, error: "Offline: walang internet at walang tugma sa offline dictionary para sa tekstong ito." });
       }
     }
   }
@@ -1890,14 +2043,21 @@ function renderScanOutput(original, results){
       return;
     }
     const langName = LANG_NAMES[r.lang] || r.lang;
-    const badge = r.mode === "live"
-      ? '<span class="badge badge-live">Lingvanex API</span>'
-      : '<span class="badge badge-offline">Offline dictionary</span>';
+    const badge = r.engine === "gemini"
+      ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
+      : r.mode === "live"
+        ? '<span class="badge badge-mymem">\U0001F310 Online (Free)</span>'
+        : '<span class="badge badge-offline">\U0001F4F4 Offline dictionary</span>';
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
       '<div class="out-text' + (r.lang === "th_TH" ? " thai-font" : "") + '">' + esc(r.text) + "</div>" +
       (r.translit ? '<div class="out-translit">🔈 <i>' + esc(r.translit) + "</i></div>" : "") +
-      '<div class="out-actions"><button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🔊 Hear it</button></div>' +
+      (r.pinoy ? '<div class="out-translit">🇵🇭 <i>' + esc(r.pinoy) + "</i></div>" : "") +
+      '<div class="out-actions">' +
+        '<button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🔊 Hear it</button>' +
+        '<button class="chip-btn" data-scanslow="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🐢 Slow</button>' +
+        (r.lang === "th_TH" ? '<button class="chip-btn" data-showlocal="' + esc(r.text) + '" data-srctext="' + esc(original) + '">📱 Show Local</button>' : "") +
+      "</div>" +
       "</div>";
     if(r.matched && r.matched.note){
       html += '<div class="p-note" style="margin-top:8px">📝 ' + esc(r.matched.note) + "</div>";
@@ -1909,6 +2069,14 @@ function renderScanOutput(original, results){
   area.querySelectorAll("[data-scanspeak]").forEach(b=>b.addEventListener("click", ()=>{
     sfxClick();
     speak(b.dataset.scanspeak, 1.0, outLangCode(b.dataset.scanlang));
+  }));
+  area.querySelectorAll("[data-scanslow]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    speak(b.dataset.scanslow, 0.75, outLangCode(b.dataset.scanlang));
+  }));
+  area.querySelectorAll("[data-showlocal]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    openShowLocal(b.dataset.showlocal, b.dataset.srctext);
   }));
   document.getElementById("sendToTranslator").addEventListener("click", ()=>{
     sfxClick();
@@ -2041,6 +2209,121 @@ document.getElementById("themeGrid").addEventListener("click", e=>{
 applyTheme(localStorage.getItem("jt_theme") || "olive");
 
 /* ============================================================
+   TRANSLATION HISTORY & SHOW LOCAL
+   ============================================================ */
+let history = [];
+try{ history = JSON.parse(localStorage.getItem("juanToThai_history") || "[]"); }catch(_){ history = []; }
+function persistHistory(){ localStorage.setItem("juanToThai_history", JSON.stringify(history.slice(0, 200))); }
+function pushHistory(res, srcText, from, to){
+  try{
+    if(!res || !res.primary || !res.primary.text) return;
+    const entry = {
+      id: "h" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      src: srcText, from: from, to: to,
+      out: res.primary.text, outLang: res.primary.lang,
+      roman: res.primary.translit || "",
+      pinoy: res.pinoy || "",
+      bridge: res.bridge ? res.bridge.text : "",
+      t: Date.now(),
+      pinned: false
+    };
+    history = history.filter(h => !(h.src === entry.src && h.out === entry.out && h.to === entry.to));
+    history.unshift(entry);
+    const pinned = history.filter(h => h.pinned);
+    const recent = history.filter(h => !h.pinned).slice(0, 20);
+    history = pinned.concat(recent);
+    persistHistory();
+    renderHistory();
+  }catch(_){}
+}
+let histTab = "recent";
+let histOpen = false;
+function renderHistory(){
+  const card = document.getElementById("histCard");
+  const list = document.getElementById("histList");
+  if(!card || !list) return;
+  if(!history.length){ card.style.display = "none"; return; }
+  card.style.display = "block";
+  document.getElementById("histBody").style.display = histOpen ? "block" : "none";
+  document.getElementById("histChevron").textContent = histOpen ? "▾" : "▸";
+  document.querySelectorAll("#histTabs button").forEach(b=>b.classList.toggle("on", b.dataset.htab === histTab));
+  const items = history.filter(h => histTab === "faves" ? h.pinned : true);
+  if(!items.length){
+    list.innerHTML = '<p class="muted" style="text-align:center;padding:10px">Walang naka-star pa — i-tap ang ★ sa item.</p>';
+    return;
+  }
+  list.innerHTML = items.map(h=>
+    '<div class="hist-item" data-hid="' + h.id + '">' +
+      '<div class="hist-main">' +
+        '<div class="hist-out' + (h.outLang === "th_TH" ? " thai-font" : "") + '">' + esc(h.out) + "</div>" +
+        '<div class="hist-src">' + esc(h.src) + (h.roman ? " · " + esc(h.roman) : "") + "</div>" +
+      "</div>" +
+      '<div class="hist-btns">' +
+        '<button class="icon-btn" data-hspeak="' + esc(h.out) + '" data-hlang="' + h.outLang + '" title="Play">🔊</button>' +
+        '<button class="icon-btn" data-hpin="' + h.id + '" title="Favorite">' + (h.pinned ? "⭐" : "★") + "</button>" +
+        '<button class="icon-btn" data-hdel="' + h.id + '" title="Delete">🗑️</button>' +
+      "</div>" +
+    "</div>"
+  ).join("");
+  list.querySelectorAll(".hist-item").forEach(el=>{
+    el.addEventListener("click", e=>{
+      if(e.target.closest("[data-hspeak],[data-hpin],[data-hdel]")) return;
+      const h = history.find(x => x.id === el.dataset.hid);
+      if(!h) return;
+      sfxClick();
+      state.lastResult = {
+        primary: { lang: h.outLang, text: h.out, translit: h.roman },
+        bridge: h.bridge ? { lang: h.from === "tl_PH" ? "en_US" : "tl_PH", text: h.bridge, translit: "" } : null,
+        poly: null, pinoy: h.pinoy, note: "", engine: "history", matched: null
+      };
+      srcInput.value = h.src;
+      if(h.from && srcSel.querySelector('option[value="' + h.from + '"]')) srcSel.value = h.from;
+      if(h.to && tgtSel.querySelector('option[value="' + h.to + '"]')) tgtSel.value = h.to;
+      renderOutput(state.lastResult, "history", null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  list.querySelectorAll("[data-hspeak]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.hspeak, 1.0, outLangCode(b.dataset.hlang)); }));
+  list.querySelectorAll("[data-hpin]").forEach(b=>b.addEventListener("click", ()=>{
+    const h = history.find(x => x.id === b.dataset.hpin);
+    if(h){ h.pinned = !h.pinned; persistHistory(); renderHistory(); toast(h.pinned ? "Naka-star ⭐" : "Na-unstar"); }
+  }));
+  list.querySelectorAll("[data-hdel]").forEach(b=>b.addEventListener("click", ()=>{
+    history = history.filter(x => x.id !== b.dataset.hdel);
+    persistHistory(); renderHistory();
+  }));
+}
+document.getElementById("histHead").addEventListener("click", ()=>{
+  histOpen = !histOpen; sfxClick(); renderHistory();
+});
+document.getElementById("histTabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-htab]");
+  if(!b) return;
+  histTab = b.dataset.htab; sfxClick(); renderHistory();
+});
+document.getElementById("clearRecentBtn").addEventListener("click", ()=>{
+  history = history.filter(h => h.pinned);
+  persistHistory(); renderHistory(); toast("Na-clear ang recent 🗑️");
+});
+
+/* ---- Show Local ---- */
+function openShowLocal(thaiText, srcText){
+  document.getElementById("slThai").textContent = thaiText;
+  document.getElementById("slSrc").textContent = srcText ? "Original: " + srcText : "";
+  document.getElementById("showLocal").classList.add("show");
+  document.getElementById("slPlay").onclick = ()=>{ speak(thaiText, 1.0, "th-TH"); };
+}
+function closeShowLocal(){
+  document.getElementById("showLocal").classList.remove("show");
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+}
+document.getElementById("slClose").addEventListener("click", closeShowLocal);
+document.getElementById("slCloseBig").addEventListener("click", closeShowLocal);
+document.getElementById("showLocal").addEventListener("click", e=>{ if(e.target.id === "showLocal") closeShowLocal(); });
+document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeShowLocal(); });
+renderHistory();
+
+/* ============================================================
    NAVIGATION
    ============================================================ */
 document.querySelectorAll("nav.bottom button").forEach(btn=>{
@@ -2068,9 +2351,6 @@ document.querySelectorAll("nav.bottom button").forEach(btn=>{
   renderPhrasebook();
   buildDeck();
   statRender();
-  if(!state.apiKey){
-    setModeBanner("warn", "<b>Offline mode.</b> Add your Lingvanex API key in ⚙️ Settings to unlock unlimited live translation. The 70-phrase dictionary, phrasebook, flashcards, quiz and Thai audio all work without it.");
-  }
   if("speechSynthesis" in window){
     speechSynthesis.getVoices();
   }
