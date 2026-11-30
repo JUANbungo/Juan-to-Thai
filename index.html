@@ -675,6 +675,12 @@
         <button class="btn btn-ghost" id="startListening" style="width:100%">🎧 Listening Quiz — hear Thai, pick the meaning</button>
         <button class="btn btn-ghost" id="startScramble" style="width:100%">🧩 Sentence Scramble — buuin ang Thai sentence</button>
         <button class="btn btn-ghost" id="startCloze" style="width:100%">👂 Listening Cloze — pakinggan, punan ang blank</button>
+        <button class="btn btn-primary" id="startMarathon" style="width:100%">🏃 Marathon Quiz — 1,000 tanong! · 🏆 best: <span id="marathonBestLabel">0</span></button>
+      </div>
+      <div class="quiz-stats" style="margin-top:12px">
+        <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl">🏆 Marathon best</div></div>
+        <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl">🎮 Games played</div></div>
+        <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl">🪙 Coins</div></div>
       </div>
     </div>
 
@@ -951,22 +957,8 @@
       <button class="icon-btn" id="closeSettings" style="background:#f1ecfb;color:var(--ink)">✕</button>
     </div>
 
-    <div class="section-label">Gemini API Key <span class="muted">(optional — best quality)</span></div>
-    <div class="key-wrap">
-      <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key…" autocomplete="off" spellcheck="false">
-      <button class="eye-btn" id="eyeBtn" aria-label="Show key">👁️</button>
-    </div>
-    <p class="muted" style="margin-top:6px;font-size:.76rem">Get a <b>free key</b> at <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> (no credit card required). Stored only in this device's <b>localStorage</b> — never sent anywhere except directly to Google.</p>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
-      <button class="btn btn-primary" id="saveKeyBtn" style="margin-top:10px">💾 Save key</button>
-      <button class="btn btn-ghost" id="testKeyBtn" style="margin-top:10px">🧪 Test key</button>
-    </div>
-    <div class="test-status" id="testStatus"></div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div>
       <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px">📤 Copy favorites backup</button>
-      <button class="btn btn-danger btn-sm" id="clearKeyBtn" style="margin-top:6px">🗑️ Remove key</button>
     </div>
 
     <div class="section-label">Speaker voice <span class="muted">(Thai audio)</span></div>
@@ -989,10 +981,9 @@
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> &#129331; Street Talk register (casual spoken Thai)</label>
 
     <div class="howto">
-      <b>3-tier translation engine:</b> ① <b>✨ Gemini AI</b> (if you saved a key — natural Thai with romanization,
-      Pinoy phonetics and politeness style) → ② <b>🌐 MyMemory</b> (automatic fallback, free, no key needed)
-      → ③ <b>📴 Offline dictionary</b> (works with no internet). Without any key the app translates online for free —
-      no setup required.
+      <b>Translation engine:</b> ① <b>✨ Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
+      → ② <b>🌐 MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>📴 Offline dictionary</b> (works with no internet).
+      Thai audio uses <b>ElevenLabs (Mali voice)</b> via the same proxy, with your browser voice as automatic fallback.
     </div>
   </div>
 </div>
@@ -1161,6 +1152,7 @@ const state = {
 const LANG_NAMES = {th_TH:"Thai", tl_PH:"Tagalog", en_US:"English", auto:"Auto"};
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
+const API_PROXY_URL = "https://juan-to-thai-api.datudaisy11.workers.dev";
 const SHORT_LANG = { tl_PH:"tl", en_US:"en", th_TH:"th", auto:"auto" };
 
 function persistFaves(){ localStorage.setItem(LS.faves, JSON.stringify([...state.faves])); }
@@ -1232,10 +1224,8 @@ function esc(s){
 function updateApiPill(){
   const pill = document.getElementById("apiPill");
   const online = navigator.onLine !== false;
-  if(online && state.apiKey){
-    pill.textContent = "✨ Gemini"; pill.className = "api-pill online";
-  } else if(online){
-    pill.textContent = "🌐 Online (Free)"; pill.className = "api-pill online";
+  if(online){
+    pill.textContent = "✨ AI (Cloud)"; pill.className = "api-pill online";
   } else {
     pill.textContent = "📴 Offline"; pill.className = "api-pill offline";
   }
@@ -1295,7 +1285,7 @@ async function geminiTranslate(text, from, to, bridgeLang){
   if(bridgeLang) body.generationConfig.responseSchema.properties.bridge = { type: "STRING" };
   let res;
   try{
-    res = await fetch(GEMINI_URL + "?key=" + encodeURIComponent(state.apiKey), {
+    res = await fetch(API_PROXY_URL + "/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -1361,7 +1351,7 @@ function guessSourceLang(text){
 async function translateHybrid(text, from, to, bridgeLang){
   const online = navigator.onLine !== false;
   let lastErr = null;
-  if(online && state.apiKey){
+  if(online){
     try{
       const g = await geminiTranslate(text, from, to, bridgeLang);
       g.engine = "gemini";
@@ -1387,7 +1377,7 @@ async function translateHybrid(text, from, to, bridgeLang){
 
 function engineNotice(err){
   if(err && err.kind === "network") return "No internet connection — using the built-in offline dictionary. The phrasebook, flashcards, quiz and audio all work fully offline.";
-  if(err && err.kind === "auth") return "Gemini rejected the API key — check it in ⚙️ Settings. Translations fell back to the offline dictionary.";
+  if(err && err.kind === "auth") return "The AI service rejected the request — fell back to the free translator/offline dictionary.";
   if(err && err.kind === "http") return "Online translation failed (" + ((err && err.status) || "error") + ") — used the offline dictionary instead.";
   return "Translation services are unavailable right now — used the offline dictionary instead.";
 }
@@ -1980,7 +1970,46 @@ function renderOutput(res, mode, matched){
    SPEECH (speechSynthesis, th-TH)
    ============================================================ */
 function pickThaiVoice(){ return voiceFor("th-TH"); }
+const ttsBlobCache = new Map();
+let ttsAudioEl = null;
 function speak(text, rate, lang){
+  const target = lang || (THAI_RE.test(text) ? "th-TH" : "en-US");
+  if(target === "th-TH") return speakThai(text, rate);
+  return speakLocal(text, rate, lang);
+}
+function speakThai(text, rate){
+  if(!text) return;
+  const key = (rate || 1) + "|" + text;
+  const hit = ttsBlobCache.get(key);
+  if(hit){ playTtsBlob(hit, rate); return; }
+  if(navigator.onLine === false){ speakLocal(text, rate, "th-TH"); return; }
+  fetch(API_PROXY_URL + "/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text })
+  }).then(r => {
+    if(!r.ok) throw new Error("tts " + r.status);
+    return r.blob();
+  }).then(blob => {
+    const url = URL.createObjectURL(blob);
+    if(ttsBlobCache.size > 40){
+      const first = ttsBlobCache.keys().next().value;
+      const oldUrl = ttsBlobCache.get(first);
+      if(oldUrl) URL.revokeObjectURL(oldUrl);
+      ttsBlobCache.delete(first);
+    }
+    ttsBlobCache.set(key, url);
+    playTtsBlob(url, rate);
+  }).catch(()=> speakLocal(text, rate, "th-TH"));
+}
+function playTtsBlob(url, rate){
+  try{ if(ttsAudioEl){ ttsAudioEl.pause(); } }catch(_){}
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  ttsAudioEl = new Audio(url);
+  ttsAudioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1));
+  ttsAudioEl.play().catch(()=>{});
+}
+function speakLocal(text, rate, lang){
   if(!("speechSynthesis" in window)){
     toast("Sorry — speech synthesis is not supported on this device 😢");
     return;
@@ -2230,6 +2259,7 @@ function statRender(){
   document.getElementById("statXp").textContent = state.xp;
   document.getElementById("statStreak").textContent = quiz ? quiz.streak : 0;
   document.getElementById("statBest").textContent = state.bestStreak;
+  renderMarathonStats();
 }
 function touchDaily(){
   const today = new Date().toDateString();
@@ -2280,6 +2310,7 @@ function quizPool(){
 function startQuiz(type){
   sfxClick();
   if(type === "scramble") return startScramble();
+  if(type === "marathon") return startMarathon();
   if(type === "cloze") return startCloze();
   const pool = quizPool();
   if(pool.length < 4){
@@ -2298,6 +2329,7 @@ function startQuiz(type){
   renderQuizQ();
 }
 function renderQuizQ(){
+  if(quiz.type === "marathon") return renderMarathonQ();
   const item = quiz.questions[quiz.idx];
   quiz.currentOpts = item.opts;
   quiz.q = item.q;
@@ -2359,22 +2391,37 @@ function answerQuiz(i, btn){
 function finishQuiz(){
   const total = quiz.questions.length;
   const pct = Math.round(quiz.correct / total * 100);
+  let newRecord = false;
+  if(quiz.type === "marathon"){
+    const ms = marathonStats();
+    ms.games = (ms.games || 0) + 1;
+    if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; newRecord = true; }
+    localStorage.setItem("jt_marathon", JSON.stringify(ms));
+    renderMarathonStats();
+  }
   const emoji = pct === 100 ? "🏆" : pct >= 70 ? "🎉" : pct >= 40 ? "💪" : "📚";
   document.getElementById("quizPlay").style.display = "none";
   document.getElementById("quizResult").style.display = "block";
   document.getElementById("resultEmoji").textContent = emoji;
-  document.getElementById("resultTitle").textContent = quiz.correct + " / " + total + " correct";
+  document.getElementById("resultTitle").textContent = (newRecord ? "🏆 New High Score! " : "") + quiz.correct + " / " + total + " correct";
   let detail = "";
   if(pct === 100) detail = "Perpekto! Ang galing mo — parang native na! ";
   else if(pct >= 70) detail = "Ang galing! Keep the streak going. ";
   else if(pct >= 40) detail = "Ayos lang yan — practice pa more. ";
   else detail = "Kaya mo yan! Review the phrasebook and try again. ";
-  detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp;
+  detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp + (quiz.type === "marathon" ? " · Marathon best: " + marathonStats().best : "");
   document.getElementById("resultDetail").textContent = detail;
   if(pct >= 70) sfxBigSuccess(); else sfxSuccess();
 }
 function endQuizEarly(){
   sfxClick();
+  if(quiz && quiz.type === "marathon" && quiz.idx > 0){
+    const ms = marathonStats();
+    ms.games = (ms.games || 0) + 1;
+    if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; toast("🏆 Bagong high score: " + quiz.correct + "!"); }
+    localStorage.setItem("jt_marathon", JSON.stringify(ms));
+    renderMarathonStats();
+  }
   quiz = null;
   document.getElementById("quizPlay").style.display = "none";
   document.getElementById("quizStartCard").style.display = "block";
@@ -2386,8 +2433,6 @@ function endQuizEarly(){
 const settingsModal = document.getElementById("settingsModal");
 document.getElementById("settingsBtn").addEventListener("click", ()=>{
   sfxClick();
-  document.getElementById("apiKeyInput").value = state.apiKey;
-  document.getElementById("testStatus").innerHTML = "";
   settingsModal.classList.add("show");
 });
 document.getElementById("closeSettings").addEventListener("click", ()=>{
@@ -2474,64 +2519,6 @@ function refreshLearningUI(){
 }
 refreshLearningUI();
 
-document.getElementById("eyeBtn").addEventListener("click", ()=>{
-  const inp = document.getElementById("apiKeyInput");
-  inp.type = inp.type === "password" ? "text" : "password";
-});
-document.getElementById("saveKeyBtn").addEventListener("click", ()=>{
-  sfxPop();
-  const val = document.getElementById("apiKeyInput").value.trim();
-  state.apiKey = val;
-  if(val){
-    localStorage.setItem(LS.key, val);
-    toast("API key saved 💾");
-    document.getElementById("testStatus").innerHTML = '<span style="color:var(--good)">✅ Key saved. Translations now use ✨ Gemini. Tap “Test key” to verify it.</span>';
-  } else {
-    localStorage.removeItem(LS.key);
-  toast("Gemini key removed — back to free online translation");
-    document.getElementById("testStatus").innerHTML = '<span style="color:#92400e">🌐 No key — the app will use the free online translator (MyMemory), with the offline dictionary as fallback.</span>';
-  }
-  updateApiPill();
-});
-document.getElementById("clearKeyBtn").addEventListener("click", ()=>{
-  sfxError();
-  state.apiKey = "";
-  localStorage.removeItem(LS.key);
-  document.getElementById("apiKeyInput").value = "";
-  updateApiPill();
-  document.getElementById("testStatus").innerHTML = '<span style="color:var(--bad)">🗑️ Key removed from this device.</span>';
-  toast("Gemini key removed — back to free online translation");
-});
-document.getElementById("testKeyBtn").addEventListener("click", async ()=>{
-  const status = document.getElementById("testStatus");
-  const key = document.getElementById("apiKeyInput").value.trim();
-  if(!key){
-    status.innerHTML = '<span style="color:var(--bad)">⚠️ Paste your Gemini API key first.</span>';
-    sfxError();
-    return;
-  }
-  status.innerHTML = '<span class="muted">⏳ Testing Gemini…</span>';
-  const savedKey = state.apiKey;
-  state.apiKey = key;
-  try{
-    const r = await geminiTranslate("Hello", "en_US", "th_TH", null);
-    state.online = true; updateApiPill();
-    sfxSuccess();
-    status.innerHTML = '<span style="color:var(--good)">✅ Gemini works! It replied: <b class="thai-font">' +
-      esc(r.text) + '</b> <i>(' + esc(r.translit || "sawatdi") + ")</i></span>";
-    toast("Gemini API key verified 🎉");
-  }catch(err){
-    state.apiKey = savedKey;
-    state.online = false; updateApiPill();
-    sfxError();
-    let why;
-    if(err.kind === "auth") why = "key was rejected — check that you copied the full key from aistudio.google.com";
-    else if(err.kind === "network") why = "network request failed (no internet, or blocked on this device)";
-    else if(err.kind === "http") why = "server error " + err.status;
-    else why = "unexpected response: " + esc(err.message);
-    status.innerHTML = '<span style="color:var(--bad)">❌ Test failed — ' + why + ".</span>";
-  }
-});
 document.getElementById("exportFavesBtn").addEventListener("click", ()=>{
   const data = {
     favorites: [...state.faves],
@@ -3299,7 +3286,7 @@ try{
 function persistTutor(){
   localStorage.setItem(TUTOR_LS, JSON.stringify({ persona: tutorPersona, level: tutorLevel, speed: tutorSpeed }));
 }
-function tutorKeyOk(){ return !!(state.apiKey && state.apiKey.length > 10); }
+function tutorKeyOk(){ return true; }
 function tutorCheckKey(){
   const ok = tutorKeyOk();
   document.getElementById("tutorNoKey").style.display = ok ? "none" : "block";
@@ -3365,7 +3352,7 @@ async function tutorSend(userText){
     }
   };
   try{
-    const res = await fetch(GEMINI_URL + "?key=" + encodeURIComponent(state.apiKey), {
+    const res = await fetch(API_PROXY_URL + "/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -3387,7 +3374,7 @@ async function tutorSend(userText){
     speak(parsed.thai_reply, tutorRate(), "th-TH");
     status.textContent = "";
   }catch(err){
-    status.textContent = "❌ Hindi nakasagot ang tutor (" + (err.message || "error") + "). I-check ang internet o API key.";
+    status.textContent = "❌ Hindi nakasagot ang tutor (" + (err.message || "error") + "). I-check ang internet.";
     sfxError();
   }finally{
     tutorBusy = false;
@@ -4374,6 +4361,100 @@ document.getElementById("themeBtn").addEventListener("click", ()=>setTimeout(ren
     if(b && scene){ scene.style.display = "block"; scene.style.background = b.bg; }
   }
 })();
+
+
+
+/* ============================================================
+   MARATHON QUIZ — 1,000 questions + high score
+   ============================================================ */
+const MARATHON_LEN = 1000;
+function marathonStats(){
+  try{
+    const s = JSON.parse(localStorage.getItem("jt_marathon") || "");
+    return { best: (s && s.best) || 0, games: (s && s.games) || 0 };
+  }catch(e){ return { best: 0, games: 0 }; }
+}
+function renderMarathonStats(){
+  const s = marathonStats();
+  const el = document.getElementById("statMarathon");
+  if(el) el.textContent = s.best;
+  const g = document.getElementById("statGames");
+  if(g) g.textContent = s.games;
+  const c = document.getElementById("statCoins");
+  if(c) c.textContent = state.coins || 0;
+  const lbl = document.getElementById("marathonBestLabel");
+  if(lbl) lbl.textContent = s.best;
+}
+function buildMarathonQuestions(){
+  const pool = quizPool();
+  const types = ["meaning", "listening", "rev", "lrev", "roman"];
+  const questions = [];
+  let cycle = 0;
+  while(questions.length < MARATHON_LEN && cycle < 60){
+    const shuffled = shuffle(pool.slice());
+    for(let i = 0; i < shuffled.length && questions.length < MARATHON_LEN; i++){
+      const p = shuffled[i];
+      const mode = types[(i + cycle) % types.length];
+      const others = shuffle(pool.filter(x => x.id !== p.id)).slice(0, 3);
+      questions.push({ mode, q: p, opts: shuffle([p].concat(others)) });
+    }
+    cycle++;
+  }
+  return questions;
+}
+function startMarathon(){
+  const pool = quizPool();
+  if(pool.length < 4){ toast("Need at least 4 phrases for a quiz 😅"); return; }
+  quiz = { type: "marathon", questions: buildMarathonQuestions(), idx: 0, correct: 0, streak: 0, q: null, currentOpts: [] };
+  document.getElementById("quizStartCard").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+  document.getElementById("quizPlay").style.display = "block";
+  statRender();
+  renderMarathonQ();
+}
+function renderMarathonQ(){
+  const item = quiz.questions[quiz.idx];
+  quiz.currentOpts = item.opts;
+  quiz.q = item.q;
+  const labels = {
+    meaning: "📖 Ano ang ibig sabihin?",
+    listening: "🎧 Makinig — ano ang ibig sabihin?",
+    rev: "🔁 Paano ito sabihin sa Thai?",
+    lrev: "🎧 Makinig — alin ang tamang Thai script?",
+    roman: "🔤 Basahin ang romanization — alin ang Thai script?"
+  };
+  let html = '<div class="q-type">🏃 Marathon · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✅ ' + quiz.correct + '</div>' +
+    '<div class="q-type">' + labels[item.mode] + "</div>";
+  if(item.mode === "meaning"){
+    html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
+      (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
+  } else if(item.mode === "listening"){
+    html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">Tap “🎧 Replay audio” kung na-miss mo</div>';
+  } else if(item.mode === "rev"){
+    html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
+      (item.q.en && item.q.tl ? '<div class="q-ph">🇵🇭 ' + esc(item.q.tl) + "</div>" : "");
+  } else if(item.mode === "lrev"){
+    html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">' + esc(item.q.tl || item.q.en || "") + "</div>";
+  } else {
+    const rom = item.q.ph || romanizeThai(item.q.th);
+    html += '<div class="q-script" style="font-size:1.4rem"><i>' + esc(rom) + "</i></div>";
+  }
+  document.getElementById("quizQuestion").innerHTML = html;
+  document.getElementById("quizProgress").style.width = Math.min(100, Math.round(quiz.idx / quiz.questions.length * 100)) + "%";
+  const showThai = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
+  const wrap = document.getElementById("quizOpts");
+  wrap.innerHTML = item.opts.map((o, i)=>
+    '<button class="opt-btn" data-qi="' + i + '">' +
+      (showThai
+        ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>"
+        : (o.en ? "🇬🇧 " + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "🇵🇭 " + esc(o.tl) : "")) +
+    "</button>"
+  ).join("");
+  wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
+  if(item.mode === "listening" || item.mode === "lrev") setTimeout(()=>speak(item.q.th, 0.85), 250);
+}
+document.getElementById("startMarathon").addEventListener("click", ()=>startQuiz("marathon"));
+renderMarathonStats();
 
 
 document.querySelectorAll("nav.bottom button").forEach(btn=>{

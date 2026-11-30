@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v4";
+const CACHE_NAME = "juan-to-thai-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,7 +34,8 @@ self.addEventListener("activate", (event) => {
 const NEVER_CACHE_HOSTS = [
   "generativelanguage.googleapis.com",
   "api.mymemory.translated.net",
-  "api-b2b.backenster.com"
+  "api-b2b.backenster.com",
+  "juan-to-thai-api.datudaisy11.workers.dev"
 ];
 
 self.addEventListener("fetch", (event) => {
