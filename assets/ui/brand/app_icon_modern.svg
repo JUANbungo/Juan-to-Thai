@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#65A859"/>
+      <stop offset="100%" stop-color="#3F7A3E"/>
+    </linearGradient>
+    <linearGradient id="bubbleBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7F0D3"/>
+      <stop offset="100%" stop-color="#B7E2B1"/>
+    </linearGradient>
+    <linearGradient id="bubbleFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F2F8F1"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bgGrad)"/>
+  <!-- Back Speech Bubble -->
+  <path d="M54 30 H92 A14 14 0 0 1 106 44 V66 A14 14 0 0 1 92 80 H84 L92 90 L76 80 H54 A14 14 0 0 1 40 66 V44 A14 14 0 0 1 54 30 Z" fill="url(#bubbleBack)" opacity="0.92"/>
+  <!-- Front Speech Bubble (Cute Minimalist Face) -->
+  <path d="M36 44 H76 A16 16 0 0 1 92 60 V82 A16 16 0 0 1 76 98 H46 L32 108 L36 98 A16 16 0 0 1 20 82 V60 A16 16 0 0 1 36 44 Z" fill="url(#bubbleFront)"/>
+  <!-- Cute Minimalist Eyes & Smile -->
+  <circle cx="44" cy="69" r="4" fill="#2B522A"/>
+  <circle cx="68" cy="69" r="4" fill="#2B522A"/>
+  <circle cx="38" cy="76" r="3.5" fill="#FFADAD" opacity="0.55"/>
+  <circle cx="74" cy="76" r="3.5" fill="#FFADAD" opacity="0.55"/>
+  <path d="M49 77 Q56 84 63 77" fill="none" stroke="#2B522A" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

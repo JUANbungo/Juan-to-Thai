@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v6";
+const CACHE_NAME = "juan-to-thai-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,32 @@ const APP_SHELL = [
   "./icons/icon-512.png",
   "./data/culture.js",
   "./data/npc.js",
-  "./data/extras.js"
+  "./data/extras.js",
+  "./assets/ui/css/modern_theme.css",
+  "./assets/ui/brand/app_icon_modern.svg",
+  "./assets/ui/icons/badge_tl.svg",
+  "./assets/ui/icons/badge_th.svg",
+  "./assets/ui/icons/badge_en.svg",
+  "./assets/ui/icons/ic_swap.svg",
+  "./assets/ui/icons/ic_mic.svg",
+  "./assets/ui/icons/ic_speaker.svg",
+  "./assets/ui/icons/ic_copy.svg",
+  "./assets/ui/icons/ic_bookmark.svg",
+  "./assets/ui/icons/ic_sparkle.svg",
+  "./assets/ui/icons/ic_casual.svg",
+  "./assets/ui/icons/ic_male.svg",
+  "./assets/ui/icons/ic_female.svg",
+  "./assets/ui/nav/nav_translate.svg",
+  "./assets/ui/nav/nav_phrasebook.svg",
+  "./assets/ui/nav/nav_cards.svg",
+  "./assets/ui/nav/nav_quiz.svg",
+  "./assets/ui/nav/nav_profile.svg",
+  "./assets/ui/buttons/btn_primary_modern.svg",
+  "./assets/ui/buttons/btn_secondary_modern.svg",
+  "./assets/ui/buttons/pill_idle.png",
+  "./assets/ui/buttons/pill_active.png",
+  "./assets/ui/buttons/btn_primary_modern.png",
+  "./assets/ui/buttons/btn_secondary_modern.png"
 ];
 
 self.addEventListener("install", (event) => {

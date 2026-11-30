@@ -1,0 +1,179 @@
+/* Juan to Thai — Modern Cute Mobile UI Theme (iOS / Android / PWA) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+
+:root {
+  --brand-primary: #4F8A4B;
+  --brand-hover: #3F7A3E;
+  --brand-soft: #EBF5EC;
+  --bg-page: #F6F8F6;
+  --surface: #FFFFFF;
+  --surface-warm: #FAF9F4;
+  --border-subtle: #E5ECE5;
+  --text-main: #1A241A;
+  --text-muted: #647464;
+  --shadow-card: 0 8px 24px rgba(26, 56, 26, 0.06);
+  --shadow-btn: 0 6px 16px rgba(79, 138, 75, 0.25);
+  --radius-card: 22px;
+  --radius-btn: 16px;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding-bottom: 96px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.jtt-header {
+  background: var(--surface);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.jtt-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  margin: 14px 16px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.jtt-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #F4F7F4;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.jtt-btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #5CA357 0%, #3F7A3E 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.jtt-btn-primary:active {
+  transform: scale(0.98);
+  opacity: 0.92;
+}
+
+.jtt-btn-secondary {
+  background: #F2F7F2;
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 14px;
+  border: 1px solid #D8E8D8;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.jtt-btn-secondary:active {
+  transform: scale(0.97);
+  background: #E5F1E5;
+}
+
+.jtt-pill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.jtt-pill-chip.active {
+  background: var(--brand-soft);
+  border-color: var(--brand-primary);
+  color: var(--brand-hover);
+}
+
+/* Sleek Floating Bottom Navigation Bar */
+.jtt-bottom-nav {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(20, 40, 20, 0.1);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+}
+
+.jtt-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jtt-nav-item.active {
+  color: var(--brand-primary);
+}
+
+
+/* ---- Integration with existing app views ---- */
+.card{ border-radius:22px; box-shadow:var(--shadow-card); border:1px solid var(--border-subtle); }
+#outputArea .out-card{ background:var(--surface-warm); }
+nav.bottom{
+  left:16px; right:16px; width:auto; height:64px; padding:6px 8px;
+  border-radius:22px; background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--border-subtle);
+  box-shadow:0 10px 30px rgba(20,40,20,.12);
+  bottom:max(12px, env(safe-area-inset-bottom));
+}
+nav.bottom button{ flex:1; background:transparent; border:none; box-shadow:none; color:var(--text-muted); font-weight:600; font-size:11px; border-radius:14px; padding:6px 4px; }
+nav.bottom button .nicon svg{ width:24px; height:24px; display:block; margin:0 auto 2px; }
+nav.bottom button.on{ color:var(--brand-primary); background:var(--brand-soft); }
+.seg button.jtt-pill-chip.on{ background:var(--brand-soft); border-color:var(--brand-primary); color:var(--brand-hover); }
+.chip-btn img{ width:15px; height:15px; vertical-align:-3px; }
+.jtt-btn-secondary img, .jtt-pill-chip img{ width:17px; height:17px; }
+.swap-btn img{ width:22px; height:22px; display:block; }
+.more-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:4px 0 10px; }
+.more-grid button{ padding:16px 6px; border-radius:16px; border:1px solid var(--border-subtle); background:#F4F7F4; font-weight:700; font-size:.85rem; color:var(--text-main); cursor:pointer; }
+.more-grid button:active{ transform:scale(.97); }

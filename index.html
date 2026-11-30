@@ -529,17 +529,18 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
 
-<header>
+<header class="jtt-header">
   <div class="header-row">
     <div class="logo">
-      <span class="logo-flag">🇵🇭➜🇹🇭</span>
+      <img src="./assets/ui/brand/app_icon_modern.svg" alt="Juan to Thai" style="width:42px;height:42px;border-radius:12px;flex:0 0 auto">
       <div>
         <h1>Juan to Thai</h1>
-        <div class="tagline">Tagalog · English · Thai translator &amp; phrasebook</div>
+        <div class="tagline">Tagalog • English • Thai</div>
       </div>
     </div>
     <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="coinsPill" class="api-pill" style="display:none">🪙 0</span><span id="apiPill" class="api-pill offline">Offline</span>
@@ -557,22 +558,22 @@
 
     <div class="card">
       <div class="lang-row">
-        <div>
-          <div class="section-label">From</div>
-          <select id="srcLang">
-            <option value="auto">🔍 Auto-detect</option>
-            <option value="tl_PH" selected>🇵🇭 Filipino / Tagalog</option>
-            <option value="en_US">🇬🇧 English</option>
-            <option value="th_TH">🇹🇭 Thai</option>
+        <div class="jtt-lang-pill" style="width:100%">
+          <img id="srcBadge" src="./assets/ui/icons/badge_tl.svg" alt="" style="width:30px;height:22px;flex:0 0 auto">
+          <select id="srcLang" style="flex:1;min-width:0;border:none;background:transparent;font:inherit;font-weight:600;color:inherit;outline:none;padding:0">
+            <option value="auto">Auto-detect</option>
+            <option value="tl_PH" selected>Filipino / Tagalog</option>
+            <option value="en_US">English</option>
+            <option value="th_TH">Thai</option>
           </select>
         </div>
-        <button class="swap-btn" id="swapBtn" title="Swap languages">⇄</button>
-        <div>
-          <div class="section-label">To</div>
-          <select id="tgtLang">
-            <option value="th_TH" selected>🇹🇭 Thai</option>
-            <option value="tl_PH">🇵🇭 Filipino / Tagalog</option>
-            <option value="en_US">🇬🇧 English</option>
+        <button class="swap-btn" id="swapBtn" title="Swap languages"><img src="./assets/ui/icons/ic_swap.svg" alt="Swap"></button>
+        <div class="jtt-lang-pill" style="width:100%">
+          <img id="tgtBadge" src="./assets/ui/icons/badge_th.svg" alt="" style="width:30px;height:22px;flex:0 0 auto">
+          <select id="tgtLang" style="flex:1;min-width:0;border:none;background:transparent;font:inherit;font-weight:600;color:inherit;outline:none;padding:0">
+            <option value="th_TH" selected>Thai</option>
+            <option value="tl_PH">Filipino / Tagalog</option>
+            <option value="en_US">English</option>
           </select>
         </div>
       </div>
@@ -582,23 +583,23 @@
         <span class="muted" id="charCount">0 / 500</span>
         <span class="muted">Ctrl + Enter to translate</span>
       </div>
-      <button class="btn btn-primary" id="translateBtn">🌐 Translate</button>
+      <button class="btn btn-primary jtt-btn-primary" id="translateBtn">Translate</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px">
-        <button class="btn btn-ghost" id="micBtn">🎙️ Speak (voice input)</button>
-        <button class="btn btn-ghost" id="hearSrcBtn">👂 Hear my text</button>
+        <button class="btn btn-ghost jtt-btn-secondary" id="micBtn"><img src="./assets/ui/icons/ic_mic.svg" alt="">Speak</button>
+        <button class="btn btn-ghost jtt-btn-secondary" id="hearSrcBtn"><img src="./assets/ui/icons/ic_speaker.svg" alt="">Listen</button>
       </div>
       <div class="muted" id="micStatus" style="margin-top:8px;text-align:center;min-height:1.2em"></div>
     </div>
 
     <div class="card" id="politenessCard">
-      <h2>🙏 Politeness &amp; Speaker Gender Helper
+      <h2><img src="./assets/ui/icons/ic_sparkle.svg" alt="" style="width:18px;height:18px;vertical-align:-3px"> Politeness &amp; Speaker Gender Helper
         <button class="info-btn" id="polyInfoBtn" title="Cultural note">i</button>
       </h2>
       <div class="poly-row">
         <div class="seg" id="polySeg">
-          <button data-poly="casual" class="on">😎 Casual</button>
-          <button data-poly="male">👨 Male · ครับ</button>
-          <button data-poly="female">👩 Female · ค่ะ</button>
+          <button data-poly="casual" class="on jtt-pill-chip"><img src="./assets/ui/icons/ic_casual.svg" alt="">Casual</button>
+          <button data-poly="male" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_male.svg" alt="">Male • ครับ</button>
+          <button data-poly="female" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_female.svg" alt="">Female • ค่ะ</button>
         </div>
         <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">
           <input type="checkbox" id="polyAppend" checked style="width:17px;height:17px;accent-color:var(--primary)">
@@ -618,12 +619,12 @@
     <div id="outputArea"></div>
     <div class="card" id="histCard" style="display:none;margin-top:12px">
       <div class="hist-head" id="histHead">
-        <h2 style="font-size:1.05rem">🕘 Recent &amp; Saved</h2>
+        <h2 style="font-size:1.05rem"><img src="./assets/ui/icons/ic_bookmark.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"> Recent &amp; Saved</h2>
         <span id="histChevron" class="muted">▸</span>
       </div>
       <div id="histBody" style="display:none;margin-top:12px">
         <div class="seg" id="histTabs" style="margin-bottom:10px">
-          <button data-htab="recent" class="on">🕘 Recent</button>
+          <button data-htab="recent" class="on">Recent</button>
           <button data-htab="faves">⭐ Favorites</button>
         </div>
         <div id="histList"></div>
@@ -704,7 +705,7 @@
   <section id="view-convo" class="view">
     <div class="convo-wrap">
       <div class="convo-panel thai-side" id="convoTop">
-        <div class="convo-badge">🇹🇭 Thai partner — คนไทย</div>
+        <div class="convo-badge">Thai partner — คนไทย</div>
         <div class="convo-text thai-font" id="topThai">แตะไมค์แล้วพูดคุยกัน</div>
         <div class="convo-roman" id="topRoman"></div>
         <div class="convo-controls">
@@ -718,8 +719,8 @@
 
       <div class="convo-divider">
         <div class="seg" id="convoLangSeg">
-          <button data-clang="tl_PH" class="on">🇵🇭 Tagalog</button>
-          <button data-clang="en_US">🇬🇧 English</button>
+          <button data-clang="tl_PH" class="on">Tagalog</button>
+          <button data-clang="en_US">English</button>
         </div>
         <button class="chip-btn" id="convoFlip">🔄 Flip</button>
         <button class="chip-btn" id="convoAutoSpeak">🔊 Auto-Speak: ON</button>
@@ -728,7 +729,7 @@
       </div>
 
       <div class="convo-panel user-side" id="convoBottom">
-        <div class="convo-badge" id="bottomBadge">🇵🇭 Ikaw — Tagalog</div>
+        <div class="convo-badge" id="bottomBadge">Ikaw — Tagalog</div>
         <div class="convo-text" id="bottomText">Tap the mic and speak…</div>
         <div class="convo-roman" id="bottomRoman"></div>
         <div class="convo-controls">
@@ -765,13 +766,13 @@
       <h2>🌐 Translate the scanned text</h2>
       <div class="section-label">Text is in…</div>
       <div class="seg" id="scanLangSeg" style="margin-bottom:10px">
-        <button data-lang="th" class="on">🇹🇭 Thai (TH + EN)</button>
-        <button data-lang="eng">🇬🇧 English</button>
+        <button data-lang="th" class="on">Thai (TH + EN)</button>
+        <button data-lang="eng">English</button>
       </div>
       <div class="section-label">Translate to…</div>
       <div class="seg" id="scanTargetSeg" style="margin-bottom:10px">
-        <button data-tgt="tl_PH" class="on">🇵🇭 Tagalog</button>
-        <button data-tgt="en_US">🇬🇧 English</button>
+        <button data-tgt="tl_PH" class="on">Tagalog</button>
+        <button data-tgt="en_US">English</button>
         <button data-tgt="both">↔ Both</button>
       </div>
       <textarea id="scanText" placeholder="Lalabas dito ang nabasang Thai text — o i-type/i-paste nang manual…" style="min-height:80px"></textarea>
@@ -823,9 +824,9 @@
 
       <div class="card" style="margin-top:12px">
         <div class="seg" id="tutorMicLangSeg" style="width:100%;margin-bottom:10px">
-          <button data-tlang="th-TH" class="on">🇹🇭 Speak Thai</button>
-          <button data-tlang="fil-PH">🇵🇭 Tagalog</button>
-          <button data-tlang="en-US">🇬🇧 English</button>
+          <button data-tlang="th-TH" class="on">Speak Thai</button>
+          <button data-tlang="fil-PH">Tagalog</button>
+          <button data-tlang="en-US">English</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
           <button class="convo-mic" id="tutorMic" title="Tap to speak">🎙️</button>
@@ -988,18 +989,47 @@
   </div>
 </div>
 
-<nav class="bottom">
-  <button data-view="translate" class="on"><span class="nicon">🌐</span>Translate</button>
-  <button data-view="scan"><span class="nicon">📷</span>Scan</button>
-  <button data-view="phrasebook"><span class="nicon">📖</span>Phrasebook</button>
-  <button data-view="flashcards"><span class="nicon">🃏</span>Cards</button>
-  <button data-view="quiz"><span class="nicon">🎯</span>Quiz</button>
-  <button data-view="convo"><span class="nicon">🗣️</span>Talk</button>
-  <button data-view="tutor"><span class="nicon">🧑‍🏫</span>Tutor</button>
-  <button data-view="learn"><span class="nicon">🎓</span>Learn</button>
-  <button data-view="play"><span class="nicon">🎮</span>Play</button>
-  <button data-view="tools"><span class="nicon">🧰</span>Tools</button>
+<nav class="bottom jtt-bottom-nav">
+  <button data-view="translate" class="on"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path d="M5 7 H16 M10.5 5 V7 M13.5 7 C12.5 12 9.5 15.5 6 17.5 M8 10.5 C9.5 13 11.5 15 14 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 23 L19 13 L23 23 M16.4 19.8 H21.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Translate</button>
+  <button data-view="phrasebook"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <rect x="6" y="4" width="16" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  <line x1="10" y1="4" x2="10" y2="24" stroke="currentColor" stroke-width="2"/>
+  <line x1="13.5" y1="10" x2="18.5" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <line x1="13.5" y1="14.5" x2="18.5" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg></span>Book</button>
+  <button data-view="flashcards"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <rect x="5" y="8" width="14" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M10 8 V6 A2 2 0 0 1 12 4 H21 A2 2 0 0 1 23 6 V18 A2 2 0 0 1 21 20 H19" fill="none" stroke="currentColor" stroke-width="2"/>
+</svg></span>Cards</button>
+  <button data-view="quiz"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <rect x="5" y="5" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M10 14.5 L12.8 17.2 L18.5 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>Quiz</button>
+  <button data-view="more"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <circle cx="14" cy="10" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M6.5 23 C6.5 18.8 9.8 16.5 14 16.5 C18.2 16.5 21.5 18.8 21.5 23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg></span>More</button>
 </nav>
+
+<div class="modal-backdrop" id="moreSheet">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>✨ Explore</h2>
+      <button class="icon-btn" id="closeMore" style="background:#f1ecfb;color:var(--ink)">✕</button>
+    </div>
+    <div class="more-grid">
+      <button data-mv="convo">🗣️<br>Talk</button>
+      <button data-mv="tutor">🧑‍🏫<br>Tutor</button>
+      <button data-mv="scan">📷<br>Scan</button>
+      <button data-mv="learn">🎓<br>Learn</button>
+      <button data-mv="play">🎮<br>Play</button>
+      <button data-mv="tools">🧰<br>Tools</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast"></div>
 
@@ -1746,7 +1776,7 @@ function renderPoliteness(){
   });
   const prev = document.getElementById("polyPreview");
   if(tgtSel.value !== "th_TH"){
-    prev.innerHTML = '<span class="muted">Politeness endings apply when translating <b>into Thai</b> 🇹🇭</span>';
+    prev.innerHTML = '<span class="muted">Politeness endings apply when translating <b>into Thai</b> </span>';
     return;
   }
   prev.innerHTML = [
@@ -1917,16 +1947,16 @@ function renderOutput(res, mode, matched){
 
   let html = '<div class="card">';
   html += '<div class="out-card' + (isThai ? " thai" : "") + '">';
-  html += '<div class="out-head"><span class="out-lang">' + (isThai ? "🇹🇭 " : "") + esc(langName) + " " + badge + "</span></div>";
+  html += '<div class="out-head"><span class="out-lang">' + (isThai ? "" : "") + esc(langName) + " " + badge + "</span></div>";
   html += '<div class="out-text' + (isThai ? " thai-font" : "") + '">' + esc(res.primary.text) + "</div>";
   if(res.primary.translit && !state.hideRoman) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + (res.primary.auto ? ' <span style="font-size:.75em;opacity:.65">(≈ auto)</span>' : "") + "</i></div>";
   const pinoyLine = res.pinoy || (state.pinoy && res.primary.translit && !state.hideRoman ? pinoyRomanize(res.primary.translit) : "");
-  if(pinoyLine && !state.hideRoman) html += '<div class="out-translit">🇵🇭 <i>' + esc(pinoyLine) + "</i></div>";
+  if(pinoyLine && !state.hideRoman) html += '<div class="out-translit"><i>' + esc(pinoyLine) + "</i></div>";
   if(res.note) html += '<div class="p-note" style="margin-top:8px">💡 ' + esc(res.note) + "</div>";
   if(res.poly) html += '<div class="p-note">🙏 Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
   const outLang = outLangCode(res.primary.lang);
   html += '<div class="out-actions">';
-  html += '<button class="chip-btn" data-act="speak">🔊 ' + (isThai ? "Normal" : "Hear it") + "</button>";
+  html += '<button class="chip-btn" data-act="speak"><img src="./assets/ui/icons/ic_speaker.svg" alt="" style="width:15px;height:15px;vertical-align:-3px">  ' + (isThai ? "Normal" : "Hear it") + '</button><button class="chip-btn" data-act="copy"><img src="./assets/ui/icons/ic_copy.svg" alt="" style="width:15px;height:15px;vertical-align:-3px"> Copy</button>';
   if(isThai) html += '<button class="chip-btn" data-act="slow">🐢 Slow</button>';
   if(isThai){
     html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + (faved ? "⭐ Saved" : "☆ Save to Favorites") + "</button>";
@@ -1957,6 +1987,7 @@ function renderOutput(res, mode, matched){
       else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
       else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
       else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, (res.bridge && res.bridge.text) || ""); }
+      else if(act === "copy"){ copyToClipboard(res.primary.text); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
         if(state.lastResult) renderOutput(state.lastResult, mode, matched);
@@ -2109,11 +2140,11 @@ function renderPhrasebook(){
     return '<div class="card phrase-card">' +
       '<button class="star-btn' + (faved ? " faved" : "") + '" data-fave="' + esc(p.id) + '" title="Save to favorites">' + (faved ? "⭐" : "☆") + "</button>" +
       '<div class="phrase-grid">' +
-        '<div class="phrase-row"><span class="p-lang">🇬🇧 EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
-        '<div class="phrase-row"><span class="p-lang">🇵🇭 TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
-        '<div class="phrase-row"><span class="p-lang">🇹🇭 TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
+        '<div class="phrase-row"><span class="p-lang">EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
+        '<div class="phrase-row"><span class="p-lang">TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
+        '<div class="phrase-row"><span class="p-lang">TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
         (sayPh && !state.hideRoman ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
-        (state.pinoy && sayPh ? '<div class="phrase-row"><span class="p-lang">🇵🇭 PIN</span><span class="p-ph">' + esc(pinoyRomanize(sayPh)) + "</span></div>" : "") +
+        (state.pinoy && sayPh ? '<div class="phrase-row"><span class="p-lang">PIN</span><span class="p-ph">' + esc(pinoyRomanize(sayPh)) + "</span></div>" : "") +
         (state.street && window.JTT_CASUAL && JTT_CASUAL[p.th] ? '<div class="phrase-row"><span class="p-lang">🧑‍🎤 SLANG</span><span class="p-th thai-font">' + esc(JTT_CASUAL[p.th]) + "</span></div>" : "") +
       "</div>" +
       (p.note ? '<div class="p-note">📝 ' + esc(p.note) + "</div>" : "") +
@@ -2194,18 +2225,18 @@ function renderFlashDeck(){
   stage.innerHTML =
     '<div class="flash-card' + (flipped ? " flipped" : "") + '" id="flashCard">' +
       '<div class="flash-face flash-front">' +
-        '<div class="flash-kicker">🇬🇧🇵🇭 · card ' + (deckIndex + 1) + " / " + deck.length + "</div>" +
+        '<div class="flash-kicker">· card ' + (deckIndex + 1) + " / " + deck.length + "</div>" +
         '<div class="flash-word">' + esc(card.en || card.tl || card.th) + "</div>" +
-        (card.en && card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
+        (card.en && card.tl ? '<div class="flash-sub">' + esc(card.tl) + "</div>" : "") +
         '<div class="flash-hint">👆 Tap the card to flip</div>' +
       "</div>" +
       '<div class="flash-face flash-back">' +
-        '<div class="flash-kicker">🇹🇭 Thai</div>' +
+        '<div class="flash-kicker">Thai</div>' +
         '<div class="flash-word thai">' + esc(card.th) + "</div>" +
         (cardPh && !state.hideRoman ? '<div class="flash-sub"><i>' + esc(cardPh) + "</i></div>" : "") +
-        (state.pinoy && cardPh ? '<div class="flash-sub"><i>🇵🇭 ' + esc(pinoyRomanize(cardPh)) + "</i></div>" : "") +
-        (card.en ? '<div class="flash-sub" style="margin-top:6px">🇬🇧 ' + esc(card.en) + "</div>" : "") +
-        (card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
+        (state.pinoy && cardPh ? '<div class="flash-sub"><i>' + esc(pinoyRomanize(cardPh)) + "</i></div>" : "") +
+        (card.en ? '<div class="flash-sub" style="margin-top:6px">' + esc(card.en) + "</div>" : "") +
+        (card.tl ? '<div class="flash-sub">' + esc(card.tl) + "</div>" : "") +
         '<button class="chip-btn" data-cardspeak style="margin-top:10px">🔊 Hear it</button>' +
         '<div class="flash-hint">👉 “Got it” or “Again” below</div>' +
       "</div>" +
@@ -2349,7 +2380,7 @@ function renderQuizQ(){
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i)=>
     '<button class="opt-btn" data-qi="' + i + '">' +
-      (o.en ? "🇬🇧 " + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "🇵🇭 " + esc(o.tl) : "") +
+      (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "") +
     "</button>"
   ).join("");
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
@@ -2774,7 +2805,7 @@ function renderScanOutput(original, results){
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
       '<div class="out-text' + (r.lang === "th_TH" ? " thai-font" : "") + '">' + esc(r.text) + "</div>" +
       (r.translit && !state.hideRoman ? '<div class="out-translit">🔈 <i>' + esc(r.translit) + "</i></div>" : "") +
-      (r.pinoy ? '<div class="out-translit">🇵🇭 <i>' + esc(r.pinoy) + "</i></div>" : "") +
+      (r.pinoy ? '<div class="out-translit"><i>' + esc(r.pinoy) + "</i></div>" : "") +
       '<div class="out-actions">' +
         '<button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🔊 Hear it</button>' +
         '<button class="chip-btn" data-scanslow="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🐢 Slow</button>' +
@@ -3206,7 +3237,7 @@ document.getElementById("convoLangSeg").addEventListener("click", e=>{
   convoLang = b.dataset.clang;
   sfxClick();
   document.querySelectorAll("#convoLangSeg button").forEach(x=>x.classList.toggle("on", x === b));
-  document.getElementById("bottomBadge").textContent = convoLang === "tl_PH" ? "🇵🇭 Ikaw — Tagalog" : "🇬🇧 Ikaw — English";
+  document.getElementById("bottomBadge").textContent = convoLang === "tl_PH" ? "Ikaw — Tagalog" : "Ikaw — English";
 });
 document.getElementById("convoFlip").addEventListener("click", ()=>{
   sfxClick();
@@ -3396,7 +3427,7 @@ function tutorAddBubble(data){
         '<div class="thai-font" style="font-size:1.25rem;font-weight:600;word-break:break-word">' + esc(data.thai_reply) + "</div>" +
         '<div class="tutor-peek" id="' + id + '-peek" style="display:none;margin-top:8px;font-size:.9rem">' +
           (data.romanization ? '<div>🔊 <i>' + esc(data.romanization) + "</i></div>" : "") +
-          (data.pinoy_phonetics ? '<div>🇵🇭 <i>' + esc(data.pinoy_phonetics) + "</i></div>" : "") +
+          (data.pinoy_phonetics ? '<div><i>' + esc(data.pinoy_phonetics) + "</i></div>" : "") +
           (data.translation_tl_en ? '<div>💬 ' + esc(data.translation_tl_en) + "</div>" : "") +
           (data.gentle_tip ? '<div class="p-note" style="margin-top:6px">💡 ' + esc(data.gentle_tip) + "</div>" : "") +
         "</div>" +
@@ -3791,7 +3822,7 @@ function renderDecoder(){
             '<button class="chip-btn" data-decslow="' + esc(e.th) + '">🐢</button>' +
             '<button class="chip-btn" data-declocal="' + esc(e.th) + '" data-decen="' + esc(e.en) + '">📱</button>' +
           '</div>' +
-          '<div class="d-row"><i>' + esc(e.roman) + '</i> · 🇵🇭 <i>' + esc(e.pinoy) + '</i></div>' +
+          '<div class="d-row"><i>' + esc(e.roman) + '</i> · <i>' + esc(e.pinoy) + '</i></div>' +
           '<div class="d-row"><b>' + esc(e.en) + '</b> · ' + esc(e.tl) + '</div>' +
           '<div class="d-row d-lit">Literal: ' + esc(e.literal) + '</div>' +
           '<div class="d-nat">💡 ' + esc(e.natural) + '</div>' +
@@ -3885,8 +3916,8 @@ function renderDeckCard(){
       '<div class="q-script thai-font" style="font-size:2rem">' + esc(c.th) + '</div>' +
       (c.ph ? '<div class="q-ph"><i>' + esc(c.ph) + "</i></div>" : "") +
       '<div id="deckBack" style="display:none;margin-top:10px">' +
-        (c.tl ? "<div>🇵🇭 " + esc(c.tl) + "</div>" : "") +
-        (c.en ? "<div>🇬🇧 " + esc(c.en) + "</div>" : "") +
+        (c.tl ? "<div>" + esc(c.tl) + "</div>" : "") +
+        (c.en ? "<div>" + esc(c.en) + "</div>" : "") +
       "</div>" +
     "</div>" +
     '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -3979,7 +4010,7 @@ function renderScrambleQ(){
   quiz.q = item.q;
   quiz.picked = [];
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
-  const meaning = (item.q.tl ? "🇵🇭 " + item.q.tl : "") + (item.q.tl && item.q.en ? " · " : "") + (item.q.en ? "🇬🇧 " + item.q.en : "");
+  const meaning = (item.q.tl ? "" + item.q.tl : "") + (item.q.tl && item.q.en ? " · " : "") + (item.q.en ? "" + item.q.en : "");
   document.getElementById("quizQuestion").innerHTML =
     '<div class="q-type">🧩 Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — buuin ang Thai sentence</div>' +
     '<div class="q-ph">' + esc(meaning) + "</div>" +
@@ -4170,7 +4201,7 @@ function renderRpStep(){
     '<div class="rp-who">🧑‍🍳 NPC · ' + esc((sc.npc && sc.npc.name) || "") + "</div>" +
     '<div class="thai-font" style="font-size:1.25rem">' + esc(line.thai || "") + "</div>" +
     (line.romanization ? '<div class="muted" style="font-size:.8rem"><i>' + esc(line.romanization) + "</i></div>" : "") +
-    (line.pinoy_phonetics ? '<div class="muted" style="font-size:.8rem">🇵🇭 <i>' + esc(line.pinoy_phonetics) + "</i></div>" : "") +
+    (line.pinoy_phonetics ? '<div class="muted" style="font-size:.8rem"><i>' + esc(line.pinoy_phonetics) + "</i></div>" : "") +
     (line.english ? '<div style="font-size:.82rem;margin-top:4px">' + esc(line.english) + "</div>" : "") +
     '<div class="rp-actions"><button class="chip-btn" data-rpsay="' + esc(line.thai || "") + '">🔊 Hear</button><button class="chip-btn" data-rpslow="' + esc(line.thai || "") + '">🐢 Slow</button></div>';
   feed.appendChild(bubble);
@@ -4432,7 +4463,7 @@ function renderMarathonQ(){
     html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">Tap “🎧 Replay audio” kung na-miss mo</div>';
   } else if(item.mode === "rev"){
     html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
-      (item.q.en && item.q.tl ? '<div class="q-ph">🇵🇭 ' + esc(item.q.tl) + "</div>" : "");
+      (item.q.en && item.q.tl ? '<div class="q-ph">' + esc(item.q.tl) + "</div>" : "");
   } else if(item.mode === "lrev"){
     html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">' + esc(item.q.tl || item.q.en || "") + "</div>";
   } else {
@@ -4447,7 +4478,7 @@ function renderMarathonQ(){
     '<button class="opt-btn" data-qi="' + i + '">' +
       (showThai
         ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>"
-        : (o.en ? "🇬🇧 " + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "🇵🇭 " + esc(o.tl) : "")) +
+        : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
     "</button>"
   ).join("");
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
@@ -4457,23 +4488,62 @@ document.getElementById("startMarathon").addEventListener("click", ()=>startQuiz
 renderMarathonStats();
 
 
-document.querySelectorAll("nav.bottom button").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
+function goToView(target){
+  if(target === "more"){
     sfxClick();
-    if(btn.dataset.view !== "scan") stopCamera();
-    if(btn.dataset.view !== "convo") convoStopRec();
-    if(btn.dataset.view !== "learn") toneStopRec();
-    tutorStopRec();
-    const target = btn.dataset.view;
-    document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b === btn));
-    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
-    if(target === "scan") scanViewOpened();
-    if(target === "phrasebook") renderPhrasebook();
-    if(target === "flashcards") buildDeck();
-    if(target === "quiz") statRender();
-    window.scrollTo({ top: 0 });
-  });
+    document.getElementById("moreSheet").classList.add("show");
+    return;
+  }
+  sfxClick();
+  if(target !== "scan") stopCamera();
+  if(target !== "convo") convoStopRec();
+  if(target !== "learn") toneStopRec();
+  tutorStopRec();
+  document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b.dataset.view === target));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
+  if(target === "scan") scanViewOpened();
+  if(target === "phrasebook") renderPhrasebook();
+  if(target === "flashcards") buildDeck();
+  if(target === "quiz") statRender();
+  const ms = document.getElementById("moreSheet");
+  if(ms) ms.classList.remove("show");
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("nav.bottom button").forEach(btn=>{
+  btn.addEventListener("click", ()=>goToView(btn.dataset.view));
 });
+document.getElementById("closeMore").addEventListener("click", ()=>{ sfxClick(); document.getElementById("moreSheet").classList.remove("show"); });
+document.getElementById("moreSheet").addEventListener("click", e=>{
+  if(e.target === document.getElementById("moreSheet")) document.getElementById("moreSheet").classList.remove("show");
+});
+document.querySelectorAll("#moreSheet [data-mv]").forEach(btn=>{
+  btn.addEventListener("click", ()=>goToView(btn.dataset.mv));
+});
+
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Nakopya na 📋"), ()=>toast("Hindi nakopya 😅"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); toast("Nakopya na 📋"); }catch(e){ toast("Hindi nakopya 😅"); }
+    ta.remove();
+  }
+}
+const LANG_BADGE = { auto:"./assets/ui/icons/badge_tl.svg", tl_PH:"./assets/ui/icons/badge_tl.svg", en_US:"./assets/ui/icons/badge_en.svg", th_TH:"./assets/ui/icons/badge_th.svg" };
+function updateLangBadges(){
+  const sv = document.getElementById("srcLang"), tv = document.getElementById("tgtLang");
+  const s = document.getElementById("srcBadge"), t = document.getElementById("tgtBadge");
+  if(s && sv) s.src = LANG_BADGE[sv.value] || LANG_BADGE.auto;
+  if(t && tv) t.src = LANG_BADGE[tv.value] || LANG_BADGE.th_TH;
+}
+["srcLang","tgtLang"].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener("change", updateLangBadges);
+});
+updateLangBadges();
 
 
 /* ============================================================
