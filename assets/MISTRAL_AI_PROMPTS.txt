@@ -1,0 +1,17 @@
+=== PROMPT PARA SA MISTRAL AI (EQUIP SYSTEM PARA SA JUAN-TO-THAI) ===
+
+I am building a 2D 16-bit SNES / Stardew Valley-style character creator for my app "Juan-to-Thai" using layered transparent PNG sprites.
+I have `assets_manifest.json` with these categories:
+- `base_characters.male` / `base_characters.female`
+- `skirts`, `tops`, `uniforms_and_dresses`, `hoodies_and_jackets`
+- `hairstyles.male` / `hairstyles.female`
+- `glasses`, `hats_and_ribbons`, `backpacks`
+- `equip_layers` (with zIndex, defaultScale, offsetX, offsetY)
+
+Please build a clean character dress-up & equip system in my app that:
+1. Loads sprites from `assets_manifest.json` and renders them with `image-rendering: pixelated` (crisp 16-bit look).
+2. Uses strict z-index layering:
+   backpack (10) -> base (20) -> skirt (30) -> top (40) -> uniform/dress (45) -> outerwear (50) -> hair (60) -> glasses (70) -> hat (80) -> front crossbody/messenger bag (90).
+3. Auto-unequips `top` and `skirt` when a full `uniform_or_dress` item is equipped (and vice versa).
+4. Saves the equipped outfit state in `localStorage` and allows buying/unlocking items with quiz coins.
+5. Supports per-item `{ offsetX, offsetY, scale }` overrides so every outfit aligns cleanly on both male and female bases.

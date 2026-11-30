@@ -304,6 +304,36 @@
   }
   @keyframes xpUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-44px)}}
 
+  /* ---------- Character creator ---------- */
+  .char-stage-wrap{display:flex;justify-content:center}
+  .char-stage{
+    width:100%;max-width:340px;aspect-ratio:360/460;border-radius:16px;
+    background:repeating-conic-gradient(#efecf7 0% 25%, #e6e2f3 0% 50%) 50% / 20px 20px;
+    border:1.5px solid var(--line);image-rendering:pixelated;touch-action:manipulation;
+  }
+  .chip-scroller{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+  .chip-scroller::-webkit-scrollbar{display:none}
+  .item-chip{
+    position:relative;flex-shrink:0;width:76px;border-radius:12px;border:1.5px solid var(--line);
+    background:#fff;cursor:pointer;padding:6px 4px 4px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .15s;
+  }
+  .item-chip img{height:44px;image-rendering:pixelated;pointer-events:none}
+  .item-chip .item-name{font-size:.58rem;font-weight:700;color:var(--ink-soft);text-align:center;line-height:1.15;height:2.3em;overflow:hidden}
+  .item-chip.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 2px rgba(109,40,217,.25)}
+  .item-chip.locked img{filter:grayscale(1);opacity:.45}
+  .item-chip .price-tag{
+    position:absolute;top:2px;right:2px;font-size:.56rem;font-weight:800;
+    background:var(--accent-soft);color:#92400e;border-radius:999px;padding:1px 5px;
+  }
+  .slot-label{display:flex;align-items:center;justify-content:space-between;margin:8px 0 2px}
+  .buy-bar{
+    display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-soft);
+    border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-top:10px;
+  }
+  .buy-bar.show{display:flex}
+  .coin-pop{color:#b45309}
+
   @media(min-width:640px){
     main{padding:20px 20px 0}
     .flash-card{min-height:320px}
@@ -450,7 +480,41 @@
     </div>
   </section>
 
+  <!-- ==================== CHARACTER CREATOR ==================== -->
+  <section id="view-character" class="view">
+    <div class="quiz-stats">
+      <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl">🪙 Coins</div></div>
+      <div class="stat-box"><div class="stat-num" id="statOwned">0</div><div class="stat-lbl">👕 Owned</div></div>
+      <div class="stat-box"><div class="stat-num" id="statGender">👩</div><div class="stat-lbl">Character</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🧍 Character Creator</h2>
+      <div class="seg" id="genderSeg" style="margin-bottom:12px">
+        <button data-gender="female" class="on">👩 Female</button>
+        <button data-gender="male">👨 Male</button>
+      </div>
+      <div class="char-stage-wrap"><canvas id="charStage" width="360" height="460" class="char-stage"></canvas></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+        <button class="btn btn-ghost btn-sm" id="charRandom">🎲 Random outfit</button>
+        <button class="btn btn-ghost btn-sm" id="charReset">🧹 Strip outfit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛍️ Wardrobe <span class="muted" id="coinNote" style="margin-left:auto;font-size:.75rem"></span></h2>
+      <div class="banner banner-warn" style="margin-bottom:10px"><span>🪙</span><span>Earn coins from the 🎯 Quiz (+2 per correct) and 🃏 Flashcards (+1 per card, +10 for a perfect deck) to unlock more items. You start with 150 🪙.</span></div>
+      <div id="wardrobe"></div>
+      <div class="buy-bar" id="buyBar">
+        <span id="buyInfo" style="flex:1;font-size:.83rem;font-weight:700;color:#92400e"></span>
+        <button class="btn btn-sm" id="buyBtn" style="background:#92400e;color:#fff;border:none">Buy</button>
+        <button class="btn btn-sm btn-ghost" id="buyCancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
 </main>
+
 
 <!-- ==================== SETTINGS MODAL ==================== -->
 <div class="modal-backdrop" id="settingsModal">
@@ -493,6 +557,7 @@
   <button data-view="phrasebook"><span class="nicon">📖</span>Phrasebook</button>
   <button data-view="flashcards"><span class="nicon">🃏</span>Cards</button>
   <button data-view="quiz"><span class="nicon">🎯</span>Quiz</button>
+  <button data-view="character"><span class="nicon">🧍</span>Character</button>
 </nav>
 
 <div id="toast"></div>
@@ -1254,6 +1319,7 @@ function gradeCard(known){
   if(known){
     deckStats.known++;
     addXp(10);
+    addCoins(1);
     sfxSuccess();
   } else {
     deckStats.again++;
@@ -1267,7 +1333,8 @@ function gradeCard(known){
     if(total > 0 && deckStats.known === total){
       sfxBigSuccess();
       addXp(25);
-      toast("Perfect deck! +25 bonus XP 🎉");
+      addCoins(10);
+      toast("Perfect deck! +25 XP · +10 🪙 🎉");
     }
     deckIndex = 0;
     deck = shuffle(deck);
@@ -1376,8 +1443,9 @@ function answerQuiz(i, btn){
     }
     const pts = 10 + (quiz.streak - 1) * 5;
     addXp(pts);
+    addCoins(2);
     sfxSuccess();
-    toast("Tama! 🔥 " + quiz.streak + " streak — +" + pts + " XP");
+    toast("Tama! 🔥 " + quiz.streak + " streak — +" + pts + " XP · +2 🪙");
   } else {
     btn.classList.add("wrong");
     quiz.streak = 0;
@@ -1518,11 +1586,477 @@ document.querySelectorAll("nav.bottom button").forEach(btn=>{
     document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b === btn));
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
     if(target === "phrasebook") renderPhrasebook();
+    if(target === "character") updateCoinUI();
     if(target === "flashcards") buildDeck();
     if(target === "quiz") statRender();
     window.scrollTo({ top: 0 });
   });
 });
+
+
+/* ============================================================
+   CHARACTER CREATOR — layered equip system (16-bit sprites)
+   ============================================================ */
+const CHAR_ASSET_BASE = "assets/";
+const CHAR_MANIFEST_FALLBACK = {
+  "project": "Juan-to-Thai Character Creator Assets",
+  "style": "16-bit SNES / Stardew Valley Pixel Art (Transparent PNG)",
+  "base_characters": {
+    "male": [
+      "base_characters/male/male_base_underwear_idle.png"
+    ],
+    "female": [
+      "base_characters/female/female_base_bra_panties_idle.png"
+    ]
+  },
+  "reference_poses": {
+    "male": [
+      "reference_poses/male/male_clothed_front.png",
+      "reference_poses/male/male_clothed_back.png",
+      "reference_poses/male/male_clothed_side.png"
+    ],
+    "female": [
+      "reference_poses/female/female_clothed_sample.png"
+    ]
+  },
+  "hairstyles": {
+    "female": [
+      "hairstyles/female/hair_long_straight_brown.png",
+      "hairstyles/female/hair_ponytail_red_ribbon.png",
+      "hairstyles/female/hair_short_bob_dark.png",
+      "hairstyles/female/hair_twin_tails_pink_ribbons_a.png",
+      "hairstyles/female/hair_twin_tails_pink_ribbons_b.png",
+      "hairstyles/female/hair_long_wavy_brown.png"
+    ],
+    "male": [
+      "hairstyles/male/hair_spiky_dark.png",
+      "hairstyles/male/hair_messy_brown.png",
+      "hairstyles/male/hair_side_part_dark.png",
+      "hairstyles/male/hair_short_buzz_dark.png"
+    ]
+  },
+  "tops": [
+    "outfits/tops/polo_red_female.png",
+    "outfits/tops/polo_blue_red_bow.png",
+    "outfits/tops/longsleeve_blue_polo.png",
+    "outfits/tops/polo_green_white_trim.png",
+    "outfits/tops/polo_white_collar.png",
+    "outfits/tops/tank_red.png",
+    "outfits/tops/tank_green.png",
+    "outfits/tops/tshirt_grey.png",
+    "outfits/tops/tshirt_white_navy_trim.png",
+    "outfits/tops/polo_red_male.png",
+    "outfits/tops/polo_grey_male.png",
+    "outfits/tops/polo_navy_male.png",
+    "outfits/tops/polo_skyblue_male.png"
+  ],
+  "hoodies_and_jackets": [
+    "outfits/hoodies_and_jackets/jacket_grey_zip.png",
+    "outfits/hoodies_and_jackets/jacket_denim_female.png",
+    "outfits/hoodies_and_jackets/cardigan_cream.png",
+    "outfits/hoodies_and_jackets/cardigan_charcoal.png",
+    "outfits/hoodies_and_jackets/jacket_blue_track.png",
+    "outfits/hoodies_and_jackets/hoodie_red.png",
+    "outfits/hoodies_and_jackets/hoodie_grey.png",
+    "outfits/hoodies_and_jackets/hoodie_navy.png",
+    "outfits/hoodies_and_jackets/hoodie_skyblue.png",
+    "outfits/hoodies_and_jackets/jacket_denim_male.png",
+    "outfits/hoodies_and_jackets/jacket_brown_leather.png",
+    "outfits/hoodies_and_jackets/jacket_red_bomber.png"
+  ],
+  "uniforms_and_dresses": [
+    "outfits/uniforms_and_dresses/uniform_pinafore_navy_a.png",
+    "outfits/uniforms_and_dresses/uniform_pinafore_navy_b.png",
+    "outfits/uniforms_and_dresses/uniform_vest_red_tie.png",
+    "outfits/uniforms_and_dresses/uniform_blazer_navy_socks.png",
+    "outfits/uniforms_and_dresses/uniform_blazer_white_socks.png",
+    "outfits/uniforms_and_dresses/dress_long_black.png",
+    "outfits/uniforms_and_dresses/uniform_male_blazer_red_tie.png",
+    "outfits/uniforms_and_dresses/uniform_male_sweater_vest.png",
+    "outfits/uniforms_and_dresses/uniform_sailor_top.png"
+  ],
+  "skirts": [
+    "outfits/skirts/skirt_red_pleated_short.png",
+    "outfits/skirts/skirt_long_forest_green.png",
+    "outfits/skirts/skirt_long_terracotta_pleated.png",
+    "outfits/skirts/skirt_long_plaid_navy.png",
+    "outfits/skirts/skirt_long_floral_black.png"
+  ],
+  "glasses": [
+    "accessories/glasses/glasses_black_rect.png",
+    "accessories/glasses/glasses_blue_tint.png",
+    "accessories/glasses/glasses_pink_cateye.png",
+    "accessories/glasses/glasses_brown_cateye.png",
+    "accessories/glasses/sunglasses_round_dark.png",
+    "accessories/glasses/sunglasses_round_mini.png",
+    "accessories/glasses/glasses_black_clear_male.png",
+    "accessories/glasses/sunglasses_black_wayfarer.png",
+    "accessories/glasses/sunglasses_aviator.png",
+    "accessories/glasses/glasses_red_frame.png"
+  ],
+  "hats_and_accessories": [
+    "accessories/hats_and_ribbons/hat_navy_beret.png",
+    "accessories/hats_and_ribbons/hat_red_cap.png",
+    "accessories/hats_and_ribbons/ribbon_blue_bow.png",
+    "accessories/hats_and_ribbons/hat_straw_sunhat.png",
+    "accessories/hats_and_ribbons/cap_navy_logo.png",
+    "accessories/hats_and_ribbons/cap_red_plain.png",
+    "accessories/hats_and_ribbons/beanie_grey.png",
+    "accessories/hats_and_ribbons/headphones_black_red.png",
+    "accessories/hats_and_ribbons/headset_white_mic.png"
+  ],
+  "backpacks": [
+    "accessories/backpacks/bag_brown_satchel.png",
+    "accessories/backpacks/backpack_red_classic.png",
+    "accessories/backpacks/bag_black_crossbody.png",
+    "accessories/backpacks/backpack_red_mini.png",
+    "accessories/backpacks/bag_blue_messenger.png",
+    "accessories/backpacks/backpack_olive_hiking.png"
+  ],
+  "equip_layers": {
+    "backpack": {
+      "zIndex": 10,
+      "defaultScale": 0.45,
+      "offsetX": 0,
+      "offsetY": 10
+    },
+    "base": {
+      "zIndex": 20,
+      "defaultScale": 1.0,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "skirt": {
+      "zIndex": 30,
+      "defaultScale": 0.42,
+      "offsetX": 0,
+      "offsetY": 55
+    },
+    "top": {
+      "zIndex": 40,
+      "defaultScale": 0.44,
+      "offsetX": 0,
+      "offsetY": 12
+    },
+    "uniform_or_dress": {
+      "zIndex": 45,
+      "defaultScale": 0.46,
+      "offsetX": 0,
+      "offsetY": 28,
+      "replaces": [
+        "top",
+        "skirt"
+      ]
+    },
+    "outerwear": {
+      "zIndex": 50,
+      "defaultScale": 0.46,
+      "offsetX": 0,
+      "offsetY": 14
+    },
+    "hair": {
+      "zIndex": 60,
+      "defaultScale": 0.52,
+      "offsetX": 0,
+      "offsetY": -68
+    },
+    "glasses": {
+      "zIndex": 70,
+      "defaultScale": 0.36,
+      "offsetX": 2,
+      "offsetY": -72
+    },
+    "hat": {
+      "zIndex": 80,
+      "defaultScale": 0.48,
+      "offsetX": 0,
+      "offsetY": -110
+    },
+    "front_bag": {
+      "zIndex": 90,
+      "defaultScale": 0.35,
+      "offsetX": 18,
+      "offsetY": 35
+    }
+  }
+};
+const CHAR_EXPORTED_OFFSETS = {
+  base:             { x: 0,  y: 0,    scale: 1.15 },
+  backpack:         { x: 0,  y: 15,   scale: 0.45 },
+  skirt:            { x: 0,  y: 78,   scale: 0.44 },
+  top:              { x: 0,  y: 20,   scale: 0.46 },
+  uniform_or_dress: { x: 0,  y: 45,   scale: 0.50 },
+  outerwear:        { x: 0,  y: 22,   scale: 0.48 },
+  hair:             { x: 0,  y: -78,  scale: 0.52 },
+  glasses:          { x: 2,  y: -82,  scale: 0.36 },
+  hat:              { x: 0,  y: -128, scale: 0.48 },
+  front_bag:        { x: 18, y: 35,   scale: 0.35 }
+};
+const CHAR_ITEM_OVERRIDES = {
+};
+const CHAR_SLOTS = [
+  { key: "skirt",            label: "👗 Skirt / Bottom",      list: "skirts" },
+  { key: "top",              label: "👚 Tops",                list: "tops" },
+  { key: "uniform_or_dress", label: "🏫 Uniforms & Dresses",  list: "uniforms_and_dresses" },
+  { key: "outerwear",        label: "🧥 Hoodies & Jackets",   list: "hoodies_and_jackets" },
+  { key: "hair",             label: "💇 Hairstyles",          list: null },
+  { key: "glasses",          label: "👓 Glasses & Sunglasses",list: "glasses" },
+  { key: "hat",              label: "🧢 Hats & Ribbons",      list: "hats_and_accessories" },
+  { key: "bag",              label: "🎒 Bags & Backpacks",    list: "backpacks" }
+];
+const CHAR_PRICES = {
+  hair: 30, glasses: 25, hat: 25, bag: 40,
+  top: 40, skirt: 40, uniform_or_dress: 80, outerwear: 60
+};
+(function initCoins(){
+  const raw = localStorage.getItem("jt_coins");
+  state.coins = raw === null ? 150 : (parseInt(raw, 10) || 0);
+})();
+const charState = {
+  manifest: null,
+  gender: localStorage.getItem("jt_gender") || "female",
+  equipped: {},
+  owned: new Set(JSON.parse(localStorage.getItem("jt_owned") || "[]")),
+  pending: null,
+  imgCache: {}
+};
+
+function charOutfitKey(){ return "jt_outfit_" + (charState.gender === "male" ? "m" : "f"); }
+function loadOutfit(){ charState.equipped = JSON.parse(localStorage.getItem(charOutfitKey()) || "{}"); }
+function saveOutfit(){ localStorage.setItem(charOutfitKey(), JSON.stringify(charState.equipped)); }
+function persistCharOwned(){ localStorage.setItem("jt_owned", JSON.stringify([...charState.owned])); }
+
+function addCoins(n){
+  state.coins += n;
+  localStorage.setItem("jt_coins", String(state.coins));
+  updateCoinUI();
+  if(n > 0) popCoin(n);
+}
+function popCoin(n){
+  const el = document.createElement("div");
+  el.className = "xp-pop coin-pop";
+  el.textContent = "+" + n + " 🪙";
+  el.style.left = (50 + (Math.random() * 24 - 12)) + "%";
+  el.style.top = Math.round(window.innerHeight * 0.4) + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+function updateCoinUI(){
+  const c = document.getElementById("statCoins");
+  if(c) c.textContent = state.coins;
+  const n = document.getElementById("coinNote");
+  if(n) n.textContent = "🪙 " + state.coins + " coins";
+  const o = document.getElementById("statOwned");
+  if(o) o.textContent = charState.owned.size;
+  const g = document.getElementById("statGender");
+  if(g) g.textContent = charState.gender === "male" ? "👨" : "👩";
+}
+
+function charLayerTransform(layerKey, itemPath){
+  const m = (charState.manifest.equip_layers && charState.manifest.equip_layers[layerKey]) || {};
+  const t = CHAR_EXPORTED_OFFSETS[layerKey] || {};
+  const ov = (itemPath && CHAR_ITEM_OVERRIDES[itemPath]) || {};
+  return {
+    x: ov.offsetX !== undefined ? ov.offsetX : (t.x !== undefined ? t.x : (m.offsetX || 0)),
+    y: ov.offsetY !== undefined ? ov.offsetY : (t.y !== undefined ? t.y : (m.offsetY || 0)),
+    scale: ov.scale !== undefined ? ov.scale : (t.scale !== undefined ? t.scale : (m.defaultScale || 1)),
+    z: m.zIndex !== undefined ? m.zIndex : (t.z || 0)
+  };
+}
+function charSlotItems(slot){
+  if(slot.key === "hair"){
+    return (charState.manifest.hairstyles && charState.manifest.hairstyles[charState.gender]) || [];
+  }
+  return charState.manifest[slot.list] || [];
+}
+function charBasePath(){
+  const b = charState.manifest.base_characters[charState.gender];
+  return (b && b[0]) || "";
+}
+function charSlotLayer(slotKey, path){
+  if(slotKey === "bag"){
+    return path && path.indexOf("backpack") !== -1 ? "backpack" : "front_bag";
+  }
+  return slotKey;
+}
+function priceFor(slotKey){ return CHAR_PRICES[slotKey] || 0; }
+function isOwned(path, slotKey){ return priceFor(slotKey) === 0 || charState.owned.has(path); }
+function prettyName(path){
+  return path.split("/").pop().replace(/\.png$/, "").replace(/_/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function charLoadImg(src){
+  return new Promise(resolve=>{
+    if(charState.imgCache[src]) return resolve(charState.imgCache[src]);
+    const img = new Image();
+    img.onload = ()=>{ charState.imgCache[src] = img; resolve(img); };
+    img.onerror = ()=>resolve(null);
+    img.src = src;
+  });
+}
+async function renderCharacter(){
+  const canvas = document.getElementById("charStage");
+  if(!canvas || !charState.manifest) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const drawables = [["base", charBasePath()]];
+  CHAR_SLOTS.forEach(slot=>{
+    const path = charState.equipped[slot.key];
+    if(path) drawables.push([charSlotLayer(slot.key, path), path]);
+  });
+  const resolved = drawables
+    .map(d=>({ key: d[0], path: d[1], t: charLayerTransform(d[0], d[1]) }))
+    .sort((a, b)=>a.t.z - b.t.z);
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 20;
+  for(const d of resolved){
+    const img = await charLoadImg(CHAR_ASSET_BASE + d.path);
+    if(!img) continue;
+    const w = img.width * d.t.scale;
+    const h = img.height * d.t.scale;
+    ctx.drawImage(img, cx - w / 2 + d.t.x, cy - h / 2 + d.t.y, w, h);
+  }
+}
+
+function renderWardrobe(){
+  const wrap = document.getElementById("wardrobe");
+  if(!charState.manifest) return;
+  wrap.innerHTML = CHAR_SLOTS.map(slot=>{
+    const items = charSlotItems(slot);
+    return '<div class="slot-label"><span class="section-label" style="margin:0">' + slot.label + '</span>' +
+      '<span class="muted" style="font-size:.68rem">' + items.length + ' items</span></div>' +
+      '<div class="chip-scroller">' + items.map(p=>{
+        const sel = charState.equipped[slot.key] === p;
+        const owned = isOwned(p, slot.key);
+        return '<button class="item-chip' + (sel ? " sel" : "") + (owned ? "" : " locked") +
+          '" data-slot="' + esc(slot.key) + '" data-path="' + esc(p) + '">' +
+          (owned ? "" : '<span class="price-tag">🪙' + priceFor(slot.key) + '</span>') +
+          '<img loading="lazy" src="' + CHAR_ASSET_BASE + esc(p) + '" alt="">' +
+          '<span class="item-name">' + esc(prettyName(p)) + '</span>' +
+          '</button>';
+      }).join("") + '</div>';
+  }).join("");
+  wrap.querySelectorAll(".item-chip").forEach(ch=>{
+    ch.addEventListener("click", ()=>{
+      const slot = ch.dataset.slot;
+      const path = ch.dataset.path;
+      if(charState.equipped[slot] === path){
+        charState.equipped[slot] = "";
+        sfxClick();
+        saveOutfit();
+        renderCharacter();
+        renderWardrobe();
+        return;
+      }
+      if(!isOwned(path, slot)){ askBuy(slot, path); return; }
+      equipChar(slot, path);
+    });
+  });
+}
+function equipChar(slot, path){
+  const uni = charState.manifest.equip_layers.uniform_or_dress || {};
+  const replaces = uni.replaces || ["top", "skirt"];
+  if(slot === "uniform_or_dress"){
+    replaces.forEach(r=>{ charState.equipped[r] = ""; });
+  } else if(replaces.indexOf(slot) !== -1){
+    charState.equipped.uniform_or_dress = "";
+  }
+  charState.equipped[slot] = path;
+  sfxPop();
+  saveOutfit();
+  renderCharacter();
+  renderWardrobe();
+}
+function askBuy(slot, path){
+  charState.pending = { slot, path };
+  document.getElementById("buyInfo").innerHTML =
+    "🔒 <b>" + esc(prettyName(path)) + "</b> — " + priceFor(slot) + " 🪙 · mayroon kang " + state.coins;
+  document.getElementById("buyBar").classList.add("show");
+}
+function closeBuy(){
+  charState.pending = null;
+  document.getElementById("buyBar").classList.remove("show");
+}
+document.getElementById("buyBtn").addEventListener("click", ()=>{
+  const pend = charState.pending;
+  if(!pend) return;
+  const price = priceFor(pend.slot);
+  if(state.coins < price){
+    sfxError();
+    toast("Kulang ang coins (" + state.coins + "/" + price + ") — mag-quiz o flashcards muna! 🎯");
+    return;
+  }
+  addCoins(-price);
+  charState.owned.add(pend.path);
+  persistCharOwned();
+  sfxSuccess();
+  toast("Bili! " + prettyName(pend.path) + " unlocked 🎉");
+  equipChar(pend.slot, pend.path);
+  closeBuy();
+});
+document.getElementById("buyCancel").addEventListener("click", ()=>{ sfxClick(); closeBuy(); });
+
+document.getElementById("genderSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-gender]");
+  if(!b) return;
+  charState.gender = b.dataset.gender;
+  localStorage.setItem("jt_gender", charState.gender);
+  sfxClick();
+  document.querySelectorAll("#genderSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  loadOutfit();
+  const hairList = (charState.manifest.hairstyles || {})[charState.gender] || [];
+  if(charState.equipped.hair && hairList.indexOf(charState.equipped.hair) === -1){
+    charState.equipped.hair = "";
+  }
+  saveOutfit();
+  updateCoinUI();
+  renderCharacter();
+  renderWardrobe();
+});
+document.getElementById("charRandom").addEventListener("click", ()=>{
+  let any = false;
+  CHAR_SLOTS.forEach(slot=>{
+    const items = charSlotItems(slot).filter(p=>isOwned(p, slot.key));
+    if(items.length){
+      charState.equipped[slot.key] = items[Math.floor(Math.random() * items.length)];
+      any = true;
+    }
+  });
+  if(!any){
+    sfxError();
+    toast("Wala ka pang items — bili muna sa wardrobe sa baba 🛍️");
+    return;
+  }
+  sfxBigSuccess();
+  saveOutfit();
+  renderCharacter();
+  renderWardrobe();
+});
+document.getElementById("charReset").addEventListener("click", ()=>{
+  charState.equipped = {};
+  sfxClick();
+  saveOutfit();
+  renderCharacter();
+  renderWardrobe();
+});
+
+async function loadCharManifest(){
+  try{
+    const r = await fetch(CHAR_ASSET_BASE + "assets_manifest.json");
+    if(r.ok) return await r.json();
+  }catch(e){}
+  return CHAR_MANIFEST_FALLBACK;
+}
+async function initCharacter(){
+  charState.manifest = await loadCharManifest();
+  loadOutfit();
+  updateCoinUI();
+  document.querySelectorAll("#genderSeg button").forEach(x=>x.classList.toggle("on", x.dataset.gender === charState.gender));
+  renderCharacter();
+  renderWardrobe();
+}
 
 /* ============================================================
    INIT
@@ -1533,6 +2067,7 @@ document.querySelectorAll("nav.bottom button").forEach(btn=>{
   renderPhrasebook();
   buildDeck();
   statRender();
+  initCharacter();
   if(!state.apiKey){
     setModeBanner("warn", "<b>Offline mode.</b> Add your Lingvanex API key in ⚙️ Settings to unlock unlimited live translation. The 70-phrase dictionary, phrasebook, flashcards, quiz and Thai audio all work without it.");
   }
