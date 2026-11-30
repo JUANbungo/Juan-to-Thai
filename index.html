@@ -1201,6 +1201,167 @@ function norm(s){
 }
 const THAI_RE = /[\u0E00-\u0E7F]/;
 
+/* ============================================================
+   THAI ROMANIZER (rule-based RTGS-style reading guide)
+   ============================================================ */
+const THAI_INITIAL = {
+  "\u0e01":"k","\u0e02":"kh","\u0e03":"kh","\u0e04":"kh","\u0e05":"kh","\u0e06":"kh","\u0e07":"ng",
+  "\u0e08":"ch","\u0e09":"ch","\u0e0a":"ch","\u0e0b":"s","\u0e0c":"ch","\u0e0d":"n",
+  "\u0e0e":"d","\u0e0f":"t","\u0e10":"th","\u0e11":"th","\u0e12":"th","\u0e13":"n",
+  "\u0e14":"d","\u0e15":"t","\u0e16":"th","\u0e17":"th","\u0e18":"th","\u0e19":"n",
+  "\u0e1a":"b","\u0e1b":"p","\u0e1c":"ph","\u0e1d":"ph","\u0e1e":"ph","\u0e1f":"ph","\u0e20":"ph","\u0e21":"m",
+  "\u0e22":"y","\u0e23":"r","\u0e25":"l","\u0e27":"w","\u0e28":"s","\u0e29":"s","\u0e2a":"s",
+  "\u0e2b":"h","\u0e2d":"","\u0e2e":"h"
+};
+const THAI_FINAL = {
+  "\u0e07":"ng","\u0e19":"n","\u0e13":"n","\u0e0d":"n","\u0e21":"m","\u0e22":"i","\u0e27":"o",
+  "\u0e01":"k","\u0e02":"k","\u0e04":"k","\u0e17":"k","\u0e18":"k","\u0e1e":"k","\u0e1b":"k","\u0e1f":"k","\u0e20":"k",
+  "\u0e08":"t","\u0e0a":"t","\u0e0b":"t","\u0e10":"t","\u0e14":"t","\u0e15":"t","\u0e16":"t","\u0e1a":"p","\u0e23":"n","\u0e25":"n"
+};
+const THAI_TONE = { "\u0e48":"\u0300", "\u0e49":"\u0302", "\u0e4a":"\u0301", "\u0e4b":"\u030c" };
+const THAI_ROMAN_EXC = {
+  "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35":"sawatdi",
+  "\u0e2a\u0e1a\u0e32\u0e22":"sabai",
+  "\u0e02\u0e2d\u0e1a\u0e04\u0e38\u0e13":"khopkhun",
+  "\u0e2d\u0e23\u0e48\u0e2d\u0e22":"aroi",
+  "\u0e44\u0e21\u0e48":"mai",
+  "\u0e40\u0e1c\u0e47\u0e14":"phet",
+  "\u0e2b\u0e34\u0e27":"hiu",
+  "\u0e02\u0e49\u0e32\u0e27":"khao",
+  "\u0e19\u0e49\u0e33":"nam",
+  "\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48":"thaorai",
+  "\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e49\u0e33":"hongnam",
+  "\u0e25\u0e32\u0e01\u0e48\u0e2d\u0e19":"laagon",
+  "\u0e02\u0e2d\u0e42\u0e17\u0e29":"khothot",
+  "\u0e1c\u0e21":"phom",
+  "\u0e09\u0e31\u0e19":"chan",
+  "\u0e14\u0e34\u0e0a\u0e31\u0e48\u0e19":"dichan",
+  "\u0e04\u0e23\u0e31\u0e1a":"khrap",
+  "\u0e04\u0e48\u0e30":"kha",
+  "\u0e04\u0e30":"kha",
+  "\u0e44\u0e17\u0e22":"thai",
+  "\u0e01\u0e23\u0e38\u0e07\u0e40\u0e17\u0e1e":"krungthep",
+  "\u0e2d\u0e22\u0e39\u0e48":"yuu",
+  "\u0e2d\u0e30\u0e44\u0e23":"arai",
+  "\u0e2a\u0e19\u0e43\u0e08":"sonthai",
+  "\u0e21\u0e32\u0e01":"maak",
+  "\u0e2b\u0e19\u0e48\u0e2d\u0e22":"noi",
+  "\u0e40\u0e17\u0e35\u0e48\u0e22\u0e27":"thiao",
+  "\u0e15\u0e25\u0e32\u0e14":"talat",
+  "\u0e40\u0e2d\u0e32":"ao",
+  "\u0e43\u0e2b\u0e49":"hai",
+  "\u0e44\u0e1b":"pai",
+  "\u0e21\u0e32":"maa",
+  "\u0e0a\u0e2d\u0e1a":"chop",
+  "\u0e40\u0e17\u0e48\u0e32":"thao"
+};
+
+function romanizeThai(text){
+  const s = String(text || "");
+  if(!s) return "";
+  const isC = ch => Object.prototype.hasOwnProperty.call(THAI_INITIAL, ch);
+  const isV = ch => "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e30\u0e32\u0e33\u0e47".includes(ch);
+  const isPre = ch => "\u0e40\u0e41\u0e42\u0e43\u0e44".includes(ch);
+  const VOWEL_SIGNS = { "\u0e31":"a","\u0e30":"a","\u0e32":"aa","\u0e33":"am","\u0e34":"i","\u0e35":"ii","\u0e36":"ue","\u0e37":"ue","\u0e38":"u","\u0e39":"uu" };
+
+  function romanWord(word){
+    if(THAI_ROMAN_EXC[word]) return THAI_ROMAN_EXC[word];
+    let excMatch = null, excRest = null;
+    for(let len = word.length; len >= 2; len--){
+      const key = word.slice(0, len);
+      if(THAI_ROMAN_EXC[key]){ excMatch = THAI_ROMAN_EXC[key]; excRest = word.slice(len); break; }
+    }
+    if(excMatch) return excMatch + (excRest ? "-" + romanWord(excRest) : "");
+
+    const syls = [];
+    let i = 0;
+    while(i < word.length){
+      /* skip silent marks */
+      if(word[i] === "\u0e4c" || word[i] === "\u0e47"){ i++; continue; }
+      let pre = "";
+      if(word[i] === "\u0e43" || word[i] === "\u0e44"){ pre = "ai"; i++; }
+      else if(word[i] === "\u0e40"){ pre = "e"; i++; }
+      else if(word[i] === "\u0e41"){ pre = "ae"; i++; }
+      else if(word[i] === "\u0e42"){ pre = "o"; i++; }
+
+      if(!isC(word[i])){
+        if(pre){ syls.push({ base: "", nucleus: pre, tone: "", coda: "" }); }
+        i++; continue;
+      }
+      /* ห silent class-changer: ห + consonant (tone marks may sit between) */
+      let j = i;
+      if(word[j] === "\u0e2b"){
+        let k2 = j + 1;
+        while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
+        if(k2 < word.length && isC(word[k2])){ j = k2; }
+      }
+      let base = THAI_INITIAL[word[j]];
+      let k = j + 1;
+      /* medials ร ล ว */
+      if(k < word.length && (word[k] === "\u0e23" || word[k] === "\u0e25")){
+        let k2 = k + 1;
+        while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
+        if(k2 < word.length && (isV(word[k2]) || isPre(word[k2]) || word[k2] === "\u0e2d")){
+          base += word[k] === "\u0e23" ? "r" : "l";
+          k++;
+        }
+      } else if(k < word.length && word[k] === "\u0e27"){
+        let k2 = k + 1;
+        while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
+        if(k2 < word.length && (isV(word[k2]) || isPre(word[k2])) && word[k2] !== "\u0e31"){
+          base += "w"; k++;
+        }
+      }
+      let tone = "";
+      while(k < word.length && THAI_TONE[word[k]]){ tone = tone || THAI_TONE[word[k]]; k++; }
+      let nucleus = pre;
+      while(k < word.length && isV(word[k])){
+        const v = word[k];
+        if(v === "\u0e31" && k + 1 < word.length && word[k + 1] === "\u0e27"){ nucleus += "ua"; k += 2; continue; }
+        nucleus += VOWEL_SIGNS[v] || "";
+        k++;
+      }
+      if(k < word.length && word[k] === "\u0e2d" && !nucleus){ nucleus += "o"; k++; }
+      while(k < word.length && THAI_TONE[word[k]]){ tone = tone || THAI_TONE[word[k]]; k++; }
+      /* coda: consonant that is NOT the onset of the next syllable */
+      let coda = "";
+      if(k < word.length && isC(word[k])){
+        let k2 = k + 1;
+        while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
+        const nextCh = k2 < word.length ? word[k2] : "";
+        const nextIsSign = nextCh && isV(nextCh) && nextCh !== "\u0e47";
+        const nextIsPre = nextCh && isPre(nextCh);
+        const nextIsO = nextCh === "\u0e2d";
+        const shortVowel = /[\u0e31\u0e34\u0e36\u0e38\u0e30\u0e47]/.test(nucleus);
+        const fin = THAI_FINAL[word[k]];
+        const deadStop = fin === "k" || fin === "t" || fin === "p";
+        let take = false;
+        if(!nextIsSign && !nextIsPre && !nextIsO) take = true;
+        else if(nextIsSign) take = false;
+        else if(nextIsPre) take = true;
+        else if(nextIsO) take = shortVowel && deadStop;
+        if(take){
+          if(fin && !(nucleus === "ai" && (word[k] === "\u0e25" || word[k] === "\u0e23"))){ coda = fin; }
+          k++;
+        }
+      }
+      if(!nucleus) nucleus = syls.length > 0 ? "a" : "o";
+      syls.push({ base, nucleus, tone, coda });
+      i = k > i ? k : i + 1;
+    }
+    const hasFollowingVowel = (arr, idx) => arr.slice(idx + 1).some(x => x.nucleus && x.nucleus !== "o");
+    return syls.map((sy, idx)=>{
+      let n = sy.nucleus || (hasFollowingVowel(syls, idx) ? "a" : "o");
+      let piece = sy.base + (sy.tone && n ? n.slice(0, 1) + sy.tone + n.slice(1) : n) + sy.coda;
+      return piece || "";
+    }).filter(Boolean).join("-");
+  }
+
+  const words = s.split(/\s+/).filter(Boolean);
+  return words.map(romanWord).join(" ").replace(/ {2,}/g, " ").trim().normalize("NFC");
+}
+
+
 function allPhrases(){
   return PHRASES.concat(state.saved);
 }
@@ -1348,6 +1509,7 @@ async function doTranslate(){
         }
       }
     }
+    if(to === "th_TH" && !outTranslit) outTranslit = romanizeThai(outText);
 
     const bridge = (main.bridge && main.bridgeLang)
       ? { lang: main.bridgeLang, text: main.bridge, translit: "" }
@@ -1403,7 +1565,7 @@ function renderOfflineResult(text, from, to, notice){
     return;
   }
   const result = {
-    primary: { lang: to, text: pickOffline(match, to), translit: to === "th_TH" ? match.ph : "" },
+    primary: { lang: to, text: pickOffline(match, to), translit: to === "th_TH" ? (match.ph || romanizeThai(pickOffline(match, to))) : "" },
     bridge: null,
     poly: null,
     engine: "offline",
@@ -1504,7 +1666,13 @@ function speak(text, rate, lang){
   const v = voiceFor(target);
   if(v) u.voice = v;
   u.rate = rate || 1.0;
-  u.pitch = 1.0;
+  if(target === "th-TH"){
+    const nm = ((v && v.name) || "").toLowerCase();
+    const maleVoice = /\bmale\b|prasert|somchai|narong/.test(nm) && !/female/.test(nm);
+    u.pitch = maleVoice ? 1.3 : 1.12;
+  } else {
+    u.pitch = 1.0;
+  }
   speechSynthesis.speak(u);
 }
 if("speechSynthesis" in window){
@@ -1581,13 +1749,14 @@ function renderPhrasebook(){
   }
   list.innerHTML = items.map(p=>{
     const faved = state.faves.has(p.id);
+    const sayPh = p.ph || (THAI_RE.test(p.th) ? romanizeThai(p.th) : "");
     return '<div class="card phrase-card">' +
       '<button class="star-btn' + (faved ? " faved" : "") + '" data-fave="' + esc(p.id) + '" title="Save to favorites">' + (faved ? "⭐" : "☆") + "</button>" +
       '<div class="phrase-grid">' +
         '<div class="phrase-row"><span class="p-lang">🇬🇧 EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">🇵🇭 TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">🇹🇭 TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
-        (p.ph ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(p.ph) + "</span></div>" : "") +
+        (p.ph ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
       "</div>" +
       (p.note ? '<div class="p-note">📝 ' + esc(p.note) + "</div>" : "") +
       '<div class="phrase-actions">' +
@@ -1663,6 +1832,7 @@ function renderFlashDeck(){
   }
   controls.style.display = "grid";
   const card = deck[deckIndex];
+  const cardPh = card.ph || (THAI_RE.test(card.th) ? romanizeThai(card.th) : "");
   stage.innerHTML =
     '<div class="flash-card' + (flipped ? " flipped" : "") + '" id="flashCard">' +
       '<div class="flash-face flash-front">' +
@@ -1674,7 +1844,7 @@ function renderFlashDeck(){
       '<div class="flash-face flash-back">' +
         '<div class="flash-kicker">🇹🇭 Thai</div>' +
         '<div class="flash-word thai">' + esc(card.th) + "</div>" +
-        (card.ph ? '<div class="flash-sub"><i>' + esc(card.ph) + "</i></div>" : "") +
+        (cardPh ? '<div class="flash-sub"><i>' + esc(cardPh) + "</i></div>" : "") +
         (card.en ? '<div class="flash-sub" style="margin-top:6px">🇬🇧 ' + esc(card.en) + "</div>" : "") +
         (card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
         '<button class="chip-btn" data-cardspeak style="margin-top:10px">🔊 Hear it</button>' +
@@ -2575,7 +2745,7 @@ async function convoSpeak(side, text){
     document.getElementById("topRoman").textContent = "";
     try{
       const r = await translateHybrid(text, convoLang, "th_TH", null);
-      let thai = r.text, roman = r.translit || "";
+      let thai = r.text, roman = r.translit || romanizeThai(r.text) || "";
       if(r.engine !== "gemini"){
         const applied = applyPoliteness(thai);
         thai = applied.text;
@@ -2591,7 +2761,7 @@ async function convoSpeak(side, text){
       if(match){
         const out = pickOffline(match, "th_TH");
         document.getElementById("topThai").textContent = out;
-        document.getElementById("topRoman").textContent = match.ph || "";
+        document.getElementById("topRoman").textContent = match.ph || romanizeThai(out) || "";
         convoLast.top = out;
         if(convoAutoSpeak) speak(out, 1.0, "th-TH");
       } else {
