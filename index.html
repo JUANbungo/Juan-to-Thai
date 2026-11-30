@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#4f2d7f">
+<meta name="theme-color" content="#5f7c28">
+<meta name="description" content="Thai translator and learning app for Filipino and English speakers.">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Juan to Thai">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png">
 <title>Juan to Thai — Tagalog · English · Thai Translator &amp; Phrasebook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -438,6 +446,7 @@
       </div>
     </div>
     <span id="apiPill" class="api-pill offline">Offline</span>
+    <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app">📲</button>
     <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme">🎨</button>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
   </div>
@@ -2355,6 +2364,40 @@ document.querySelectorAll("nav.bottom button").forEach(btn=>{
     speechSynthesis.getVoices();
   }
 })();
+
+/* ============================================================
+   PWA — service worker + install prompt
+   ============================================================ */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+let deferredInstall = null;
+const installBtn = document.getElementById("installBtn");
+function installBtnVisible(v){ installBtn.style.display = v ? "" : "none"; }
+window.addEventListener("beforeinstallprompt", (e)=>{
+  e.preventDefault();
+  deferredInstall = e;
+  installBtnVisible(true);
+});
+window.addEventListener("appinstalled", ()=>{
+  installBtnVisible(false);
+  deferredInstall = null;
+  toast("Na-install na ang Juan to Thai 🎉");
+});
+installBtn.addEventListener("click", async ()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{
+    await deferredInstall.userChoice;
+  }catch(_){}
+  deferredInstall = null;
+  installBtnVisible(false);
+});
+if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches){
+  installBtnVisible(false);
+}
 </script>
 
 

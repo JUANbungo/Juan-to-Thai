@@ -1,0 +1,32 @@
+{
+  "name": "Juan to Thai — Translator & Phrasebook",
+  "short_name": "Juan to Thai",
+  "description": "Thai translator and learning app for Filipino and English speakers: 3-way translation, camera scan, voice input, phrasebook, quizzes and offline travel tools.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7ef",
+  "theme_color": "#5f7c28",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
