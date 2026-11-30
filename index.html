@@ -432,6 +432,29 @@
   .hist-src{font-size:.78rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hist-btns{display:flex;gap:4px;flex:none}
   .hist-btns .icon-btn{width:38px;height:38px;font-size:1rem}
+  /* ---- Conversation mode ---- */
+  #view-convo{padding:0 !important;max-width:100%}
+  .convo-wrap{display:flex;flex-direction:column;height:calc(100vh - var(--nav-h) - env(safe-area-inset-bottom,0px));min-height:480px}
+  .convo-panel{flex:1;display:flex;flex-direction:column;padding:14px;overflow-y:auto;transition:transform .3s ease}
+  .convo-panel.thai-side{background:var(--primary-soft)}
+  .convo-panel.user-side{background:var(--card)}
+  .convo-panel .convo-badge{font-size:.72rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .convo-text{flex:1;font-size:clamp(1.3rem,5vw,2rem);font-weight:600;min-height:70px;word-break:break-word}
+  .convo-text.thai-font{font-family:'Noto Sans Thai','Inter',sans-serif}
+  .convo-roman{font-size:.9rem;font-style:italic;color:var(--ink-soft);margin-top:6px}
+  .convo-roman.hidden{display:none}
+  .convo-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .convo-mic{width:72px;height:72px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:1.7rem;cursor:pointer;flex:none;box-shadow:var(--shadow)}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(107,142,35,.55)}70%{box-shadow:0 0 0 18px rgba(107,142,35,0)}100%{box-shadow:0 0 0 0 rgba(107,142,35,0)}}
+  .convo-mic.listening{animation:micPulse 1.2s infinite;background:var(--bad)}
+  .convo-divider{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .convo-divider .seg{font-size:.8rem}
+  .convo-panel.flipped{transform:rotate(180deg)}
+  .convo-status{font-size:.8rem;color:var(--ink-soft);margin-top:6px;min-height:1.1em}
+
+  nav.bottom{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  nav.bottom::-webkit-scrollbar{display:none}
+  nav.bottom button{flex:0 0 auto;min-width:64px;padding-left:8px;padding-right:8px}
 </style>
 </head>
 <body data-theme="olive">
@@ -595,6 +618,48 @@
     </div>
   </section>
 
+  <!-- ==================== TWO-WAY CONVERSATION ==================== -->
+  <section id="view-convo" class="view">
+    <div class="convo-wrap">
+      <div class="convo-panel thai-side" id="convoTop">
+        <div class="convo-badge">🇹🇭 Thai partner — คนไทย</div>
+        <div class="convo-text thai-font" id="topThai">แตะไมค์แล้วพูดคุยกัน</div>
+        <div class="convo-roman" id="topRoman"></div>
+        <div class="convo-controls">
+          <button class="convo-mic" id="topMic" title="Speak Thai">🎙️</button>
+          <button class="chip-btn" id="topReplay">🔊 Replay</button>
+          <button class="chip-btn" id="topSlow">🐢 Slow</button>
+          <input type="text" id="topInput" placeholder="…o i-type ang Thai dito" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
+        </div>
+        <div class="convo-status" id="topStatus"></div>
+      </div>
+
+      <div class="convo-divider">
+        <div class="seg" id="convoLangSeg">
+          <button data-clang="tl_PH" class="on">🇵🇭 Tagalog</button>
+          <button data-clang="en_US">🇬🇧 English</button>
+        </div>
+        <button class="chip-btn" id="convoFlip">🔄 Flip</button>
+        <button class="chip-btn" id="convoAutoSpeak">🔊 Auto-Speak: ON</button>
+        <button class="chip-btn" id="convoClear">🗑️ Clear</button>
+        <button class="chip-btn" id="convoExit">✕ Exit</button>
+      </div>
+
+      <div class="convo-panel user-side" id="convoBottom">
+        <div class="convo-badge" id="bottomBadge">🇵🇭 Ikaw — Tagalog</div>
+        <div class="convo-text" id="bottomText">Tap the mic and speak…</div>
+        <div class="convo-roman" id="bottomRoman"></div>
+        <div class="convo-controls">
+          <button class="convo-mic" id="bottomMic" title="Speak">🎙️</button>
+          <button class="chip-btn" id="bottomReplay">🔊 Replay</button>
+          <button class="chip-btn" id="bottomSlow">🐢 Slow</button>
+          <input type="text" id="bottomInput" placeholder="…o i-type ang gusto mong sabihin" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
+        </div>
+        <div class="convo-status" id="bottomStatus"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== SCAN (CAMERA OCR) ==================== -->
   <section id="view-scan" class="view">
     <div class="card">
@@ -630,6 +695,63 @@
       <textarea id="scanText" placeholder="Lalabas dito ang nabasang Thai text — o i-type/i-paste nang manual…" style="min-height:80px"></textarea>
       <button class="btn btn-primary" id="scanTranslateBtn" style="margin-top:10px">🌐 Translate</button>
       <div id="scanOutput"></div>
+    </div>
+  </section>
+
+  <!-- ==================== THAI VOICE TUTOR ==================== -->
+  <section id="view-tutor" class="view">
+    <div class="card" id="tutorNoKey" style="display:none">
+      <div class="empty-state">
+        <div class="big">🔐</div>
+        <p><b>Kailangan ng Gemini API key ang Tutor.</b></p>
+        <p class="muted" style="margin-top:6px">Free lang — kumuha sa <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> (walang credit card).</p>
+        <button class="btn btn-primary" id="tutorOpenSettings" style="margin-top:12px;width:100%">⚙️ Open Settings</button>
+      </div>
+    </div>
+
+    <div id="tutorMain">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="tutorAvatar" style="font-size:2.4rem">🧑‍🏫</div>
+          <div style="flex:1">
+            <h2 style="font-size:1.1rem" id="tutorName">Kru — Friendly Teacher</h2>
+            <p class="muted" style="font-size:.8rem">Thai-only immersion tutor — sagutin ka niya palaging sa Thai.</p>
+          </div>
+        </div>
+        <div style="display:grid;gap:8px;margin-top:12px">
+          <div class="seg" id="tutorPersonaSeg" style="width:100%">
+            <button data-persona="kru" class="on">🧑‍🏫 Kru</button>
+            <button data-persona="friend">😎 Bangkok Friend</button>
+            <button data-persona="vendor">🍡 Vendor</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="seg" id="tutorLevelSeg" style="width:100%">
+              <button data-level="beginner" class="on">Beginner</button>
+              <button data-level="intermediate">Natural</button>
+            </div>
+            <div class="seg" id="tutorSpeedSeg" style="width:100%">
+              <button data-speed="slow" class="on">🐢 0.75x</button>
+              <button data-speed="normal">🔊 1.0x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tutorChat" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="seg" id="tutorMicLangSeg" style="width:100%;margin-bottom:10px">
+          <button data-tlang="th-TH" class="on">🇹🇭 Speak Thai</button>
+          <button data-tlang="fil-PH">🇵🇭 Tagalog</button>
+          <button data-tlang="en-US">🇬🇧 English</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="convo-mic" id="tutorMic" title="Tap to speak">🎙️</button>
+          <input type="text" id="tutorInput" placeholder="Magsalita o mag-type sa Thai…" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-size:1rem">
+        </div>
+        <div id="tutorStatus" class="convo-status"></div>
+        <button class="btn btn-danger btn-sm" id="tutorReset" style="width:100%;margin-top:10px">🔄 Reset Chat</button>
+      </div>
     </div>
   </section>
 
@@ -689,6 +811,8 @@
   <button data-view="phrasebook"><span class="nicon">📖</span>Phrasebook</button>
   <button data-view="flashcards"><span class="nicon">🃏</span>Cards</button>
   <button data-view="quiz"><span class="nicon">🎯</span>Quiz</button>
+  <button data-view="convo"><span class="nicon">🗣️</span>Talk</button>
+  <button data-view="tutor"><span class="nicon">🧑‍🏫</span>Tutor</button>
 </nav>
 
 <div id="toast"></div>
@@ -2333,12 +2457,506 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeShowLocal(
 renderHistory();
 
 /* ============================================================
+   TWO-WAY CONVERSATION MODE
+   ============================================================ */
+let convoLang = "tl_PH";
+let convoAutoSpeak = true;
+let convoFlipped = false;
+let convoLast = { top: "", bottom: "" };
+let convoRec = null;
+
+function convoRecSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+function convoSetStatus(side, msg){
+  const el = document.getElementById(side === "top" ? "topStatus" : "bottomStatus");
+  if(el) el.textContent = msg || "";
+}
+
+function convoSetListening(side, on){
+  const btn = document.getElementById(side === "top" ? "topMic" : "bottomMic");
+  if(btn) btn.classList.toggle("listening", on);
+}
+
+function convoStopRec(){
+  if(convoRec){
+    try{ convoRec.stop(); }catch(_){}
+    convoRec = null;
+  }
+  convoSetListening("top", false);
+  convoSetListening("bottom", false);
+}
+
+function convoStartRec(side){
+  if(!convoRecSupported()){
+    convoSetStatus(side, "Hindi suportado ang voice input sa browser na ito — i-type na lang sa text box. 💬");
+    sfxError();
+    return;
+  }
+  convoStopRec();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  convoRec = rec;
+  rec.lang = side === "top" ? "th-TH" : (convoLang === "tl_PH" ? "fil-PH" : "en-US");
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = "";
+  rec.onstart = ()=>{
+    convoSetListening(side, true);
+    convoSetStatus(side, "🎙️ Nakikinig…");
+  };
+  rec.onresult = (e)=>{
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      if(e.results[i].isFinal) finalText += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    const live = (finalText + " " + interim).trim();
+    if(side === "top") document.getElementById("topInput").value = live;
+    else document.getElementById("bottomInput").value = live;
+  };
+  rec.onerror = (e)=>{
+    convoSetListening(side, false);
+    if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+      convoSetStatus(side, "🚫 Tinanggihan ang mic permission — i-type na lang sa text box.");
+    } else if(e.error === "no-speech"){
+      convoSetStatus(side, "Walang narinig — subukan ulit. 🎙️");
+    } else if(e.error !== "aborted"){
+      convoSetStatus(side, "Mic error: " + e.error + " — i-type na lang sa text box.");
+    }
+  };
+  rec.onend = ()=>{
+    convoSetListening(side, false);
+    convoRec = null;
+    const typed = side === "top" ? document.getElementById("topInput").value.trim()
+                                 : document.getElementById("bottomInput").value.trim();
+    if(finalText.trim()){
+      convoSetStatus(side, "");
+      convoSpeak(side, finalText.trim());
+    } else if(typed){
+      convoSetStatus(side, "");
+      convoSpeak(side, typed);
+    }
+  };
+  try{ rec.start(); }catch(_){ convoRec = null; }
+}
+
+async function convoSpeak(side, text){
+  if(!text) return;
+  if(side === "top"){
+    document.getElementById("topThai").textContent = text;
+    document.getElementById("topRoman").textContent = "";
+    convoLast.top = text;
+    document.getElementById("bottomText").textContent = "…";
+    document.getElementById("bottomRoman").textContent = "";
+    try{
+      const to = convoLang;
+      const r = await translateHybrid(text, "th_TH", to, null);
+      document.getElementById("bottomText").textContent = r.text;
+      document.getElementById("bottomRoman").textContent = r.translit || r.pinoy || "";
+      convoLast.bottom = r.text;
+      convoSetStatus("bottom", "");
+      if(convoAutoSpeak) speak(r.text, 1.0, outLangCode(to));
+    }catch(err){
+      const match = offlineLookup(text);
+      if(match){
+        const out = pickOffline(match, convoLang);
+        document.getElementById("bottomText").textContent = out;
+        convoLast.bottom = out;
+        if(convoAutoSpeak) speak(out, 1.0, outLangCode(convoLang));
+      } else {
+        convoSetStatus("bottom", "Hindi na-translate (offline?) — subukan ulit.");
+      }
+    }
+  } else {
+    document.getElementById("bottomText").textContent = text;
+    document.getElementById("bottomRoman").textContent = "";
+    convoLast.bottom = text;
+    document.getElementById("topThai").textContent = "…";
+    document.getElementById("topRoman").textContent = "";
+    try{
+      const r = await translateHybrid(text, convoLang, "th_TH", null);
+      let thai = r.text, roman = r.translit || "";
+      if(r.engine !== "gemini"){
+        const applied = applyPoliteness(thai);
+        thai = applied.text;
+        if(applied.appended) roman = (roman ? roman + " " : "") + applied.appended.roman;
+      }
+      document.getElementById("topThai").textContent = thai;
+      document.getElementById("topRoman").textContent = roman ? "🔊 " + roman : "";
+      convoLast.top = thai;
+      convoSetStatus("top", "");
+      if(convoAutoSpeak) speak(thai, 1.0, "th-TH");
+    }catch(err){
+      const match = offlineLookup(text);
+      if(match){
+        const out = pickOffline(match, "th_TH");
+        document.getElementById("topThai").textContent = out;
+        document.getElementById("topRoman").textContent = match.ph || "";
+        convoLast.top = out;
+        if(convoAutoSpeak) speak(out, 1.0, "th-TH");
+      } else {
+        convoSetStatus("top", "Hindi na-translate (offline?) — subukan ulit.");
+      }
+    }
+  }
+}
+
+document.getElementById("bottomMic").addEventListener("click", ()=>{ sfxClick(); convoStartRec("bottom"); });
+document.getElementById("topMic").addEventListener("click", ()=>{ sfxClick(); convoStartRec("top"); });
+document.getElementById("bottomInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter"){ const v = e.target.value.trim(); if(v){ e.target.value = ""; convoSpeak("bottom", v); } }
+});
+document.getElementById("topInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter"){ const v = e.target.value.trim(); if(v){ e.target.value = ""; convoSpeak("top", v); } }
+});
+document.getElementById("topReplay").addEventListener("click", ()=>{ sfxClick(); if(convoLast.top) speak(convoLast.top, 1.0, "th-TH"); });
+document.getElementById("topSlow").addEventListener("click", ()=>{ sfxClick(); if(convoLast.top) speak(convoLast.top, 0.75, "th-TH"); });
+document.getElementById("bottomReplay").addEventListener("click", ()=>{ sfxClick(); if(convoLast.bottom) speak(convoLast.bottom, 1.0, outLangCode(convoLang)); });
+document.getElementById("bottomSlow").addEventListener("click", ()=>{ sfxClick(); if(convoLast.bottom) speak(convoLast.bottom, 0.75, outLangCode(convoLang)); });
+document.getElementById("convoLangSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-clang]");
+  if(!b) return;
+  convoLang = b.dataset.clang;
+  sfxClick();
+  document.querySelectorAll("#convoLangSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  document.getElementById("bottomBadge").textContent = convoLang === "tl_PH" ? "🇵🇭 Ikaw — Tagalog" : "🇬🇧 Ikaw — English";
+});
+document.getElementById("convoFlip").addEventListener("click", ()=>{
+  sfxClick();
+  convoFlipped = !convoFlipped;
+  document.getElementById("convoTop").classList.toggle("flipped", convoFlipped);
+});
+document.getElementById("convoAutoSpeak").addEventListener("click", ()=>{
+  convoAutoSpeak = !convoAutoSpeak;
+  sfxClick();
+  document.getElementById("convoAutoSpeak").textContent = convoAutoSpeak ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
+});
+document.getElementById("convoClear").addEventListener("click", ()=>{
+  sfxClick();
+  convoStopRec();
+  convoLast = { top: "", bottom: "" };
+  document.getElementById("topThai").textContent = "แตะไมค์แล้วพูดคุยกัน";
+  document.getElementById("topRoman").textContent = "";
+  document.getElementById("bottomText").textContent = "Tap the mic and speak…";
+  document.getElementById("bottomRoman").textContent = "";
+  document.getElementById("topInput").value = "";
+  document.getElementById("bottomInput").value = "";
+  convoSetStatus("top", "");
+  convoSetStatus("bottom", "");
+});
+document.getElementById("convoExit").addEventListener("click", ()=>{
+  sfxClick();
+  convoStopRec();
+  document.querySelector('nav.bottom button[data-view="translate"]').click();
+});
+
+
+/* ============================================================
+   THAI VOICE TUTOR (Gemini, Thai-only immersion)
+   ============================================================ */
+const TUTOR_PERSONAS = {
+  kru: {
+    label: "Kru — Friendly Teacher",
+    avatar: "🧑‍🏫",
+    role: "a friendly, encouraging Thai language teacher (kru). You teach like a patient schoolteacher.",
+    greet: "สวัสดีค่ะ! ฉันเป็นครูสอนภาษาไทย มาฝึกพูดไทยกันเถอะ วันนี้เป็นอย่างไรบ้าง?"
+  },
+  friend: {
+    label: "Bangkok Friend (Casual)",
+    avatar: "😎",
+    role: "a cool young Bangkok friend chatting casually. Use relaxed everyday spoken Thai, like talking with a close friend over milk tea.",
+    greet: "เอ็หมัว! มาคุยกันสิ วันนี้ทำอะไรอยู่?"
+  },
+  vendor: {
+    label: "Night Market Vendor",
+    avatar: "🍡",
+    role: "a friendly Thai night-market food vendor. Roleplay market situations: food, prices, bargaining — but stay conversational and warm.",
+    greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!"
+  }
+};
+const TUTOR_LS = "jt_tutor_settings";
+let tutorPersona = "kru";
+let tutorLevel = "beginner";
+let tutorSpeed = "slow";
+let tutorMicLang = "th-TH";
+let tutorTurns = [];
+let tutorBusy = false;
+let tutorRec = null;
+function tutorStopRec(){
+  if(tutorRec){
+    try{ tutorRec.stop(); }catch(_){}
+    tutorRec = null;
+  }
+  const mic = document.getElementById("tutorMic");
+  if(mic) mic.classList.remove("listening");
+}
+try{
+  const s = JSON.parse(localStorage.getItem(TUTOR_LS) || "{}");
+  if(s.persona && TUTOR_PERSONAS[s.persona]) tutorPersona = s.persona;
+  if(s.level === "beginner" || s.level === "intermediate") tutorLevel = s.level;
+  if(s.speed === "slow" || s.speed === "normal") tutorSpeed = s.speed;
+}catch(_){}
+function persistTutor(){
+  localStorage.setItem(TUTOR_LS, JSON.stringify({ persona: tutorPersona, level: tutorLevel, speed: tutorSpeed }));
+}
+function tutorKeyOk(){ return !!(state.apiKey && state.apiKey.length > 10); }
+function tutorCheckKey(){
+  const ok = tutorKeyOk();
+  document.getElementById("tutorNoKey").style.display = ok ? "none" : "block";
+  document.getElementById("tutorMain").style.display = ok ? "block" : "none";
+  return ok;
+}
+document.getElementById("tutorOpenSettings").addEventListener("click", ()=>{
+  sfxClick();
+  document.getElementById("settingsModal").classList.add("show");
+});
+
+function tutorRate(){ return tutorSpeed === "slow" ? 0.75 : 1.0; }
+
+function tutorSysPrompt(){
+  const p = TUTOR_PERSONAS[tutorPersona];
+  const len = tutorLevel === "beginner"
+    ? "Keep replies VERY short: 1-2 short simple sentences using basic common words."
+    : "Keep replies natural: 2-3 sentences of everyday Thai.";
+  return "You are " + p.role + " You are talking with a Filipino/English speaker who is LEARNING Thai.\n" +
+    "STRICT RULES:\n" +
+    "1. 'thai_reply' must be ONLY natural Thai script. Never write Tagalog or English inside thai_reply.\n" +
+    "2. " + len + "\n" +
+    "3. ALWAYS end with a simple follow-up question in Thai to keep the conversation going.\n" +
+    "4. Respect the learner's gender-politeness: male = ครับ/ผม particles, female = ค่ะ/คะ/ฉัน particles (" + politenessDirective() + ").\n" +
+    "5. If the user writes Tagalog or English, still reply in simple Thai (treat it as them asking for the Thai way to say it).\n" +
+    "6. 'gentle_tip': if the user made a grammar, spelling or politeness mistake, add ONE short tip in Tagalog (or English); else empty string.\n" +
+    "Return ONLY JSON: {thai_reply, romanization, pinoy_phonetics, translation_tl_en, gentle_tip}. " +
+    "'translation_tl_en' = Tagalog meaning (or English if the user spoke English). 'pinoy_phonetics' = Tagalog-friendly reading of the Thai reply.";
+}
+
+async function tutorSend(userText){
+  if(tutorBusy) return;
+  if(!tutorCheckKey()){
+    toast("Kailangan ng Gemini API key 🔐");
+    return;
+  }
+  tutorBusy = true;
+  const status = document.getElementById("tutorStatus");
+  status.textContent = "⏳ Nag-iisip ang tutor…";
+  tutorTurns.push({ role: "user", text: userText });
+  if(tutorTurns.length > 12) tutorTurns = tutorTurns.slice(-12);
+  const contents = [{ parts: [{ text: tutorSysPrompt() }] }];
+  tutorTurns.forEach(t=>{
+    contents.push({ parts: [{ text: (t.role === "user" ? "LEARNER: " : "YOU (reply was): ") + t.text }] });
+  });
+  contents.push({ parts: [{ text: "LEARNER: " + userText + "\n\nReply now with ONLY the JSON object." }] });
+  const body = {
+    contents,
+    generationConfig: {
+      temperature: 0.7,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          thai_reply: { type: "STRING" },
+          romanization: { type: "STRING" },
+          pinoy_phonetics: { type: "STRING" },
+          translation_tl_en: { type: "STRING" },
+          gentle_tip: { type: "STRING" }
+        },
+        required: ["thai_reply"]
+      }
+    }
+  };
+  try{
+    const res = await fetch(GEMINI_URL + "?key=" + encodeURIComponent(state.apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if(!res.ok){ const e = new Error("Gemini error " + res.status); throw e; }
+    const json = await res.json();
+    let raw = "";
+    try{ raw = json.candidates[0].content.parts[0].text || ""; }catch(_){}
+    let parsed = {};
+    try{ parsed = JSON.parse(raw); }
+    catch(_){
+      const mt = raw.match(/\{[\s\S]*\}/);
+      if(mt){ try{ parsed = JSON.parse(mt[0]); }catch(__){} }
+    }
+    if(!parsed.thai_reply){ throw new Error("empty reply"); }
+    tutorTurns.push({ role: "ai", text: parsed.thai_reply });
+    if(tutorTurns.length > 12) tutorTurns = tutorTurns.slice(-12);
+    tutorAddBubble(parsed);
+    speak(parsed.thai_reply, tutorRate(), "th-TH");
+    status.textContent = "";
+  }catch(err){
+    status.textContent = "❌ Hindi nakasagot ang tutor (" + (err.message || "error") + "). I-check ang internet o API key.";
+    sfxError();
+  }finally{
+    tutorBusy = false;
+  }
+}
+
+function tutorAddBubble(data){
+  const feed = document.getElementById("tutorChat");
+  const p = TUTOR_PERSONAS[tutorPersona];
+  const id = "tb" + Date.now().toString(36);
+  const bubble = document.createElement("div");
+  bubble.className = "card";
+  bubble.id = id;
+  bubble.style.marginTop = "0";
+  bubble.innerHTML =
+    '<div style="display:flex;gap:8px;align-items:flex-start">' +
+      '<div style="font-size:1.6rem">' + p.avatar + "</div>" +
+      '<div style="flex:1;min-width:0">' +
+        '<div class="thai-font" style="font-size:1.25rem;font-weight:600;word-break:break-word">' + esc(data.thai_reply) + "</div>" +
+        '<div class="tutor-peek" id="' + id + '-peek" style="display:none;margin-top:8px;font-size:.9rem">' +
+          (data.romanization ? '<div>🔊 <i>' + esc(data.romanization) + "</i></div>" : "") +
+          (data.pinoy_phonetics ? '<div>🇵🇭 <i>' + esc(data.pinoy_phonetics) + "</i></div>" : "") +
+          (data.translation_tl_en ? '<div>💬 ' + esc(data.translation_tl_en) + "</div>" : "") +
+          (data.gentle_tip ? '<div class="p-note" style="margin-top:6px">💡 ' + esc(data.gentle_tip) + "</div>" : "") +
+        "</div>" +
+        '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
+          '<button class="chip-btn" data-tplay="' + esc(data.thai_reply) + '">🔊</button>' +
+          '<button class="chip-btn" data-tslow="' + esc(data.thai_reply) + '">🐢</button>' +
+          '<button class="chip-btn" data-tpeek="' + id + '">👀 Peek Hint</button>' +
+        "</div>" +
+      "</div>" +
+    "</div>";
+  feed.appendChild(bubble);
+  bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+  bubble.querySelectorAll("[data-tplay]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.tplay, 1.0, "th-TH"); }));
+  bubble.querySelectorAll("[data-tslow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.tslow, 0.75, "th-TH"); }));
+  bubble.querySelectorAll("[data-tpeek]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    const el = document.getElementById(b.dataset.tpeek + "-peek");
+    if(el) el.style.display = el.style.display === "none" ? "block" : "none";
+  }));
+}
+
+function tutorGreet(){
+  const p = TUTOR_PERSONAS[tutorPersona];
+  const feed = document.getElementById("tutorChat");
+  feed.innerHTML = "";
+  tutorTurns = [];
+  tutorAddBubble({ thai_reply: p.greet, romanization: "", pinoy_phonetics: "", translation_tl_en: "", gentle_tip: "" });
+  speak(p.greet, tutorRate(), "th-TH");
+}
+
+document.getElementById("tutorPersonaSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-persona]");
+  if(!b) return;
+  tutorPersona = b.dataset.persona;
+  sfxClick();
+  document.querySelectorAll("#tutorPersonaSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  document.getElementById("tutorName").textContent = TUTOR_PERSONAS[tutorPersona].label;
+  document.getElementById("tutorAvatar").textContent = TUTOR_PERSONAS[tutorPersona].avatar;
+  persistTutor();
+  tutorGreet();
+});
+document.getElementById("tutorLevelSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-level]");
+  if(!b) return;
+  tutorLevel = b.dataset.level;
+  sfxClick();
+  document.querySelectorAll("#tutorLevelSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  if(tutorLevel === "beginner" && tutorSpeed === "normal"){
+    tutorSpeed = "slow";
+    document.querySelectorAll("#tutorSpeedSeg button").forEach(x=>x.classList.toggle("on", x.dataset.speed === "slow"));
+  }
+  persistTutor();
+  toast(tutorLevel === "beginner" ? "Beginner: maikli at mabagal 🐢" : "Natural na usapan 💬");
+});
+document.getElementById("tutorSpeedSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-speed]");
+  if(!b) return;
+  tutorSpeed = b.dataset.speed;
+  sfxClick();
+  document.querySelectorAll("#tutorSpeedSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  persistTutor();
+});
+document.getElementById("tutorMicLangSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tlang]");
+  if(!b) return;
+  tutorMicLang = b.dataset.tlang;
+  sfxClick();
+  document.querySelectorAll("#tutorMicLangSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  document.getElementById("tutorInput").placeholder = tutorMicLang === "th-TH"
+    ? "Magsalita o mag-type sa Thai…"
+    : (tutorMicLang === "fil-PH" ? "Mag-Tagalog — sasagutin ka pa rin sa Thai…" : "Speak English — the tutor still replies in Thai…");
+});
+document.getElementById("tutorMic").addEventListener("click", ()=>{
+  sfxClick();
+  if(tutorRec){ try{ tutorRec.stop(); }catch(_){} tutorRec = null; return; }
+  if(!convoRecSupported()){
+    document.getElementById("tutorStatus").textContent = "Hindi suportado ang voice input — mag-type na lang. 💬";
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  tutorRec = rec;
+  rec.lang = tutorMicLang;
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = "";
+  rec.onstart = ()=>{
+    document.getElementById("tutorMic").classList.add("listening");
+    document.getElementById("tutorStatus").textContent = "🎙️ Nakikinig…";
+  };
+  rec.onresult = (e)=>{
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      if(e.results[i].isFinal) finalText += e.results[i][0].transcript;
+    }
+    const interim = e.results[e.results.length - 1][0].transcript;
+    document.getElementById("tutorInput").value = (finalText || interim).trim();
+  };
+  rec.onerror = (e)=>{
+    document.getElementById("tutorMic").classList.remove("listening");
+    tutorRec = null;
+    if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+      document.getElementById("tutorStatus").textContent = "🚫 Mic permission denied — mag-type na lang.";
+    }
+  };
+  rec.onend = ()=>{
+    document.getElementById("tutorMic").classList.remove("listening");
+    tutorRec = null;
+    const text = (finalText || document.getElementById("tutorInput").value).trim();
+    if(text){
+      document.getElementById("tutorInput").value = "";
+      document.getElementById("tutorStatus").textContent = "";
+      tutorSend(text);
+    }
+  };
+  try{ rec.start(); }catch(_){ tutorRec = null; }
+});
+document.getElementById("tutorInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter"){
+    const v = e.target.value.trim();
+    if(v && !tutorBusy){
+      e.target.value = "";
+      tutorSend(v);
+    }
+  }
+});
+document.getElementById("tutorReset").addEventListener("click", ()=>{
+  sfxClick();
+  tutorGreet();
+});
+document.getElementById("settingsModal").addEventListener("click", ()=>setTimeout(tutorCheckKey, 50));
+tutorCheckKey();
+document.getElementById("tutorName").textContent = TUTOR_PERSONAS[tutorPersona].label;
+document.getElementById("tutorAvatar").textContent = TUTOR_PERSONAS[tutorPersona].avatar;
+document.querySelectorAll("#tutorPersonaSeg button").forEach(x=>x.classList.toggle("on", x.dataset.persona === tutorPersona));
+document.querySelectorAll("#tutorLevelSeg button").forEach(x=>x.classList.toggle("on", x.dataset.level === tutorLevel));
+document.querySelectorAll("#tutorSpeedSeg button").forEach(x=>x.classList.toggle("on", x.dataset.speed === tutorSpeed));
+
+
+/* ============================================================
    NAVIGATION
    ============================================================ */
 document.querySelectorAll("nav.bottom button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     sfxClick();
     if(btn.dataset.view !== "scan") stopCamera();
+    if(btn.dataset.view !== "convo") convoStopRec();
+    tutorStopRec();
     const target = btn.dataset.view;
     document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b === btn));
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
