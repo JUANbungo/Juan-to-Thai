@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f2d7f">
+<title>Juan to Thai — Tagalog · English · Thai Translator &amp; Phrasebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f0fa;
+    --card:#ffffff;
+    --ink:#241b3a;
+    --ink-soft:#5f5677;
+    --line:#e4e0f0;
+    --primary:#6d28d9;
+    --primary-2:#9333ea;
+    --primary-soft:#f1e9ff;
+    --accent:#f59e0b;
+    --accent-soft:#fef3d8;
+    --good:#059669;
+    --good-soft:#dcfce7;
+    --bad:#dc2626;
+    --bad-soft:#fee2e2;
+    --thai:#be185d;
+    --thai-soft:#fce7f3;
+    --radius:16px;
+    --shadow:0 2px 10px rgba(60,30,110,.08);
+    --shadow-lg:0 12px 40px rgba(60,30,110,.18);
+    --nav-h:62px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px);
+  }
+  .thai-font{font-family:'Noto Sans Thai','Inter',sans-serif}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#a21caf 100%);
+    color:#fff;
+    padding:14px 16px;
+    box-shadow:var(--shadow);
+  }
+  .header-row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+  .logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .logo-flag{font-size:1.7rem;line-height:1}
+  .logo h1{font-size:1.15rem;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo .tagline{font-size:.72rem;opacity:.85;font-weight:500;margin-top:1px}
+  .icon-btn{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    color:#fff;border-radius:12px;width:40px;height:40px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:1.15rem;cursor:pointer;transition:background .15s;flex-shrink:0;
+  }
+  .icon-btn:active{background:rgba(255,255,255,.3)}
+  .api-pill{
+    font-size:.66rem;font-weight:700;letter-spacing:.4px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:3px 9px;text-transform:uppercase;white-space:nowrap;
+  }
+  .api-pill.online{background:#065f46;border-color:#0d9488}
+  .api-pill.offline{background:rgba(0,0,0,.25)}
+
+  /* ---------- Layout ---------- */
+  main{max-width:760px;margin:0 auto;padding:14px 14px 0}
+  .view{display:none}
+  .view.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);
+    box-shadow:var(--shadow);border:1px solid var(--line);
+    padding:16px;margin-bottom:14px;
+  }
+  .card h2{font-size:.95rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .muted{color:var(--ink-soft);font-size:.82rem}
+  .section-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-soft);margin-bottom:6px}
+
+  /* ---------- Forms ---------- */
+  select,textarea,input[type=text],input[type=password]{
+    width:100%;font-family:inherit;font-size:1rem;color:var(--ink);
+    background:#faf9fe;border:1.5px solid var(--line);border-radius:12px;
+    padding:11px 12px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  select:focus,textarea:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+  textarea{resize:vertical;min-height:96px;line-height:1.5}
+  .lang-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin-bottom:10px}
+  .swap-btn{
+    background:var(--primary-soft);border:1px solid var(--line);color:var(--primary);
+    width:38px;height:38px;border-radius:50%;font-size:1.05rem;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;transition:transform .2s;
+    margin-bottom:2px;
+  }
+  .swap-btn.spun{transform:rotate(180deg)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:inherit;font-size:.95rem;font-weight:700;
+    border:none;border-radius:12px;padding:13px 18px;cursor:pointer;
+    transition:filter .15s,transform .08s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-2) 100%);color:#fff;width:100%;box-shadow:0 4px 14px rgba(109,40,217,.35)}
+  .btn-primary:disabled{filter:grayscale(.6);opacity:.7;cursor:wait}
+  .btn-ghost{background:var(--primary-soft);color:var(--primary);border:1px solid var(--line)}
+  .btn-danger{background:var(--bad-soft);color:var(--bad);border:1px solid #fecaca}
+  .btn-sm{padding:8px 12px;font-size:.82rem;border-radius:10px}
+
+  /* ---------- Output ---------- */
+  .out-card{border-radius:14px;padding:14px;border:1.5px solid var(--line);background:#fbfaff}
+  .out-card.thai{background:var(--thai-soft);border-color:#f5c2da}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .out-lang{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-soft)}
+  .out-card.thai .out-lang{color:var(--thai)}
+  .out-text{font-size:1.45rem;font-weight:600;line-height:1.45;word-break:break-word}
+  .out-card.thai .out-text{color:#831843;font-family:'Noto Sans Thai','Inter',sans-serif}
+  .out-translit{font-size:.92rem;font-style:italic;color:var(--ink-soft);margin-top:4px}
+  .out-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chip-btn{
+    background:#fff;border:1.5px solid var(--line);border-radius:999px;
+    padding:7px 13px;font-size:.82rem;font-weight:600;color:var(--ink);
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+  }
+  .chip-btn:active{transform:scale(.95)}
+  .chip-btn.faved{background:var(--accent-soft);border-color:var(--accent);color:#92400e}
+  .badge{display:inline-block;font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.4px;text-transform:uppercase}
+  .badge-offline{background:var(--accent-soft);color:#92400e}
+  .badge-live{background:var(--good-soft);color:var(--good)}
+  .banner{
+    border-radius:12px;padding:10px 13px;font-size:.84rem;font-weight:600;
+    margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.45;
+  }
+  .banner-warn{background:var(--accent-soft);color:#92400e;border:1px solid #fde68a}
+  .banner-err{background:var(--bad-soft);color:#991b1b;border:1px solid #fecaca}
+  .banner-ok{background:var(--good-soft);color:#065f46;border:1px solid #a7f3d0}
+
+  /* ---------- Politeness helper ---------- */
+  .poly-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .seg{display:flex;background:#eee9fb;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+  .seg button{
+    border:none;background:transparent;font-family:inherit;font-size:.83rem;font-weight:600;
+    padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--ink-soft);white-space:nowrap;
+  }
+  .seg button.on{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .info-btn{
+    background:var(--accent-soft);border:1px solid #fde68a;color:#92400e;
+    width:30px;height:30px;border-radius:50%;font-weight:800;font-size:.85rem;cursor:pointer;flex-shrink:0;
+  }
+  .tooltip-box{
+    display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;
+    padding:10px 13px;font-size:.82rem;color:#78350f;line-height:1.55;margin-top:10px;
+  }
+  .tooltip-box.show{display:block}
+  .poly-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .poly-chip{
+    background:#fff;border:1.5px dashed #d8b4fe;border-radius:12px;padding:8px 12px;
+    font-size:.85rem;cursor:pointer;transition:all .15s;
+  }
+  .poly-chip.sel{border-style:solid;border-color:var(--primary);background:var(--primary-soft)}
+
+  /* ---------- Tabs / nav ---------- */
+  nav.bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:#fff;border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    box-shadow:0 -4px 16px rgba(60,30,110,.08);
+  }
+  nav.bottom button{
+    flex:1;background:none;border:none;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:.66rem;font-weight:700;color:var(--ink-soft);padding-top:8px;
+  }
+  nav.bottom button .nicon{font-size:1.25rem;line-height:1}
+  nav.bottom button.on{color:var(--primary)}
+
+  .cat-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .cat-tabs::-webkit-scrollbar{display:none}
+  .cat-tab{
+    background:#fff;border:1.5px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-size:.82rem;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;
+  }
+  .cat-tab.on{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(109,40,217,.3)}
+
+  /* ---------- Phrase cards ---------- */
+  .phrase-card{position:relative}
+  .phrase-grid{display:grid;gap:6px}
+  .phrase-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .p-lang{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);min-width:52px}
+  .p-en{font-weight:700;font-size:.98rem}
+  .p-tl{font-size:.92rem;color:var(--ink-soft)}
+  .p-th{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.15rem;font-weight:600;color:var(--thai)}
+  .p-ph{font-size:.85rem;font-style:italic;color:var(--thai)}
+  .p-note{font-size:.78rem;color:#78350f;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.45}
+  .phrase-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .star-btn{
+    position:absolute;top:12px;right:12px;background:none;border:none;
+    font-size:1.3rem;cursor:pointer;color:#d1d5db;transition:transform .15s;line-height:1;
+  }
+  .star-btn.faved{color:var(--accent)}
+  .star-btn:active{transform:scale(1.3)}
+
+  /* ---------- Flashcards ---------- */
+  .flash-stage{perspective:1200px;margin-bottom:14px;min-height:300px}
+  .flash-card{
+    position:relative;width:100%;min-height:300px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.2,1);
+  }
+  .flash-card.flipped{transform:rotateY(180deg)}
+  .flash-face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:20px;padding:22px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;gap:10px;
+    box-shadow:var(--shadow-lg);
+  }
+  .flash-front{background:linear-gradient(150deg,#ffffff,#f4ecff);border:1.5px solid var(--line)}
+  .flash-back{background:linear-gradient(150deg,#4c1d95,#a21caf);color:#fff;transform:rotateY(180deg)}
+  .flash-kicker{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.65}
+  .flash-word{font-size:1.5rem;font-weight:800;line-height:1.35;word-break:break-word}
+  .flash-back .flash-word.thai{font-family:'Noto Sans Thai','Inter',sans-serif;color:#ffe4f1}
+  .flash-sub{font-size:.95rem;opacity:.85}
+  .flash-hint{position:absolute;bottom:14px;font-size:.72rem;opacity:.55}
+  .flash-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .btn-know{background:var(--good-soft);color:var(--good);border:1px solid #a7f3d0}
+  .btn-again{background:var(--bad-soft);color:var(--bad);border:1px solid #fecaca}
+  .deck-toggle{display:flex;gap:8px;margin-bottom:12px}
+
+  /* ---------- Quiz ---------- */
+  .quiz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .stat-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat-num{font-size:1.25rem;font-weight:800;color:var(--primary)}
+  .stat-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft)}
+  .quiz-q{
+    background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;border-radius:16px;
+    padding:20px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .quiz-q .q-type{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.75;margin-bottom:8px}
+  .quiz-q .q-script{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.7rem;font-weight:700;line-height:1.4}
+  .quiz-q .q-ph{font-size:.9rem;font-style:italic;opacity:.8;margin-top:4px}
+  .quiz-opts{display:grid;gap:9px}
+  .opt-btn{
+    background:#fff;border:1.5px solid var(--line);border-radius:13px;
+    padding:13px 15px;font-family:inherit;font-size:.95rem;font-weight:600;
+    text-align:left;cursor:pointer;transition:all .15s;line-height:1.4;
+  }
+  .opt-btn:active{transform:scale(.98)}
+  .opt-btn.correct{background:var(--good-soft);border-color:var(--good);color:#065f46}
+  .opt-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:#991b1b}
+  .opt-btn:disabled{cursor:default}
+  .progress-bar{height:7px;background:#e9e4f7;border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .3s}
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(30,15,60,.55);z-index:100;
+    display:none;align-items:flex-end;justify-content:center;
+    backdrop-filter:blur(3px);
+  }
+  .modal-backdrop.show{display:flex}
+  .modal{
+    background:#fff;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+    border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));
+    animation:slideUp .25s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+  @media(min-width:600px){
+    .modal-backdrop{align-items:center}
+    .modal{border-radius:22px;padding-bottom:20px}
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .modal-head h2{font-size:1.1rem}
+  .key-wrap{position:relative}
+  .key-wrap input{padding-right:44px}
+  .eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.05rem;cursor:pointer}
+  .modal .btn{margin-top:10px}
+  .howto{background:#f6f3fd;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:.8rem;color:var(--ink-soft);line-height:1.55;margin-top:12px}
+  .howto a{color:var(--primary);font-weight:700}
+  .test-status{margin-top:12px;font-size:.85rem;font-weight:600;line-height:1.5}
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translateX(-50%) translateY(20px);
+    background:#241b3a;color:#fff;padding:11px 18px;border-radius:999px;
+    font-size:.85rem;font-weight:600;z-index:200;opacity:0;pointer-events:none;
+    transition:all .25s;max-width:88vw;text-align:center;box-shadow:var(--shadow-lg);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .empty-state{text-align:center;padding:30px 10px;color:var(--ink-soft)}
+  .empty-state .big{font-size:2.4rem;margin-bottom:8px}
+  .xp-pop{
+    position:fixed;font-weight:800;color:var(--good);font-size:1rem;z-index:150;
+    pointer-events:none;animation:xpUp 1s forwards;
+  }
+  @keyframes xpUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-44px)}}
+
+  @media(min-width:640px){
+    main{padding:20px 20px 0}
+    .flash-card{min-height:320px}
+    .out-text{font-size:1.6rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="logo">
+      <span class="logo-flag">🇵🇭➜🇹🇭</span>
+      <div>
+        <h1>Juan to Thai</h1>
+        <div class="tagline">Tagalog · English · Thai translator &amp; phrasebook</div>
+      </div>
+    </div>
+    <span id="apiPill" class="api-pill offline">Offline</span>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== TRANSLATE ==================== -->
+  <section id="view-translate" class="view active">
+    <div id="modeBanner"></div>
+
+    <div class="card">
+      <div class="lang-row">
+        <div>
+          <div class="section-label">From</div>
+          <select id="srcLang">
+            <option value="auto">🔍 Auto-detect</option>
+            <option value="tl_PH" selected>🇵🇭 Filipino / Tagalog</option>
+            <option value="en_US">🇬🇧 English</option>
+            <option value="th_TH">🇹🇭 Thai</option>
+          </select>
+        </div>
+        <button class="swap-btn" id="swapBtn" title="Swap languages">⇄</button>
+        <div>
+          <div class="section-label">To</div>
+          <select id="tgtLang">
+            <option value="th_TH" selected>🇹🇭 Thai</option>
+            <option value="tl_PH">🇵🇭 Filipino / Tagalog</option>
+            <option value="en_US">🇬🇧 English</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea id="srcInput" placeholder="I-type ang gusto mong i-translate… e.g. Magkano po ito?" maxlength="500"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px">
+        <span class="muted" id="charCount">0 / 500</span>
+        <span class="muted">Ctrl + Enter to translate</span>
+      </div>
+      <button class="btn btn-primary" id="translateBtn">🌐 Translate</button>
+    </div>
+
+    <div class="card" id="politenessCard">
+      <h2>🙏 Politeness &amp; Speaker Gender Helper
+        <button class="info-btn" id="polyInfoBtn" title="Cultural note">i</button>
+      </h2>
+      <div class="poly-row">
+        <div class="seg" id="polySeg">
+          <button data-poly="casual" class="on">😎 Casual</button>
+          <button data-poly="male">👨 Male · ครับ</button>
+          <button data-poly="female">👩 Female · ค่ะ</button>
+        </div>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">
+          <input type="checkbox" id="polyAppend" checked style="width:17px;height:17px;accent-color:var(--primary)">
+          Auto-append
+        </label>
+      </div>
+      <div class="poly-preview" id="polyPreview"></div>
+      <div class="tooltip-box" id="polyTooltip">
+        <b>Thai culture tip:</b> <span class="thai-font">ครับ</span> <i>(khráp)</i> is the polite particle men add at the end of
+        sentences; <span class="thai-font">ค่ะ</span> <i>(khâ)</i> is for women. Thais use these constantly — just like
+        Filipinos say <b>"po" / "opo"</b> to show respect, especially to elders and strangers. Dropping them isn't rude
+        among close friends (casual), but with taxi drivers, vendors, or your girlfriend's parents, always add
+        <span class="thai-font">ครับ/ค่ะ</span> — it's the Thai "po". Bonus ultra-polite: <span class="thai-font">ครับผม</span> <i>(khráp phǒm)</i> for men.
+      </div>
+    </div>
+
+    <div id="outputArea"></div>
+  </section>
+
+  <!-- ==================== PHRASEBOOK ==================== -->
+  <section id="view-phrasebook" class="view">
+    <div class="cat-tabs" id="catTabs"></div>
+    <div id="phraseList"></div>
+  </section>
+
+  <!-- ==================== FLASHCARDS ==================== -->
+  <section id="view-flashcards" class="view">
+    <div class="card">
+      <h2>🃏 Flashcards</h2>
+      <div class="deck-toggle">
+        <div class="seg" id="deckSeg" style="flex:1">
+          <button data-deck="all" class="on" style="flex:1">📚 All phrases</button>
+          <button data-deck="faves" style="flex:1">⭐ Favorites &amp; saved</button>
+        </div>
+      </div>
+      <div class="muted" id="deckInfo"></div>
+    </div>
+    <div class="flash-stage" id="flashStage"></div>
+    <div class="flash-controls" id="flashControls">
+      <button class="btn btn-again" id="fcAgain">❌ Again</button>
+      <button class="btn btn-ghost" id="fcFlip">🔄 Flip</button>
+      <button class="btn btn-know" id="fcKnow">✅ Got it</button>
+    </div>
+  </section>
+
+  <!-- ==================== QUIZ ==================== -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-stats">
+      <div class="stat-box"><div class="stat-num" id="statXp">0</div><div class="stat-lbl">⭐ Total XP</div></div>
+      <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl">🔥 Streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-lbl">🏆 Best streak</div></div>
+    </div>
+
+    <div class="card" id="quizStartCard">
+      <h2>🎯 Quiz Mode</h2>
+      <p class="muted" style="margin-bottom:12px">Choose a quiz type. Correct answers earn XP — consecutive correct answers build your streak for bonus points!</p>
+      <div style="display:grid;gap:9px">
+        <button class="btn btn-ghost" id="startMeaning" style="width:100%">📖 Meaning Quiz — Thai script → pick the meaning</button>
+        <button class="btn btn-ghost" id="startListening" style="width:100%">🎧 Listening Quiz — hear Thai, pick the meaning</button>
+      </div>
+    </div>
+
+    <div id="quizPlay" style="display:none">
+      <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <button class="btn btn-ghost" id="quizReplay" style="width:100%;margin-top:12px">🔊 Replay audio</button>
+      <button class="btn btn-danger btn-sm" id="quizQuit" style="width:100%;margin-top:8px">End quiz</button>
+    </div>
+
+    <div class="card" id="quizResult" style="display:none;text-align:center">
+      <div style="font-size:2.6rem" id="resultEmoji"></div>
+      <h2 id="resultTitle" style="justify-content:center"></h2>
+      <p class="muted" id="resultDetail" style="margin-bottom:14px"></p>
+      <button class="btn btn-primary" id="resultAgain" style="width:100%">🔁 Play again</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== SETTINGS MODAL ==================== -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⚙️ Settings</h2>
+      <button class="icon-btn" id="closeSettings" style="background:#f1ecfb;color:var(--ink)">✕</button>
+    </div>
+
+    <div class="section-label">Lingvanex Translation API Key</div>
+    <div class="key-wrap">
+      <input type="password" id="apiKeyInput" placeholder="Paste your Lingvanex API key…" autocomplete="off" spellcheck="false">
+      <button class="eye-btn" id="eyeBtn" aria-label="Show key">👁️</button>
+    </div>
+    <p class="muted" style="margin-top:6px;font-size:.76rem">Stored only in this device's <b>localStorage</b> — never sent anywhere except directly to Lingvanex.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="btn btn-primary" id="saveKeyBtn" style="margin-top:10px">💾 Save key</button>
+      <button class="btn btn-ghost" id="testKeyBtn" style="margin-top:10px">🔌 Test connection</button>
+    </div>
+    <div class="test-status" id="testStatus"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px">📤 Copy favorites backup</button>
+      <button class="btn btn-danger btn-sm" id="clearKeyBtn" style="margin-top:6px">🗑️ Remove key</button>
+    </div>
+
+    <div class="howto">
+      <b>How to get a free key:</b> sign up at
+      <a href="https://lingvanex.com/demo-request/" target="_blank" rel="noopener">lingvanex.com</a>
+      (B2B API demo). Without a key the app still works fully <b>offline</b> with its built-in 70-phrase
+      Tagalog · English · Thai dictionary — translations come from the offline dictionary when your text
+      matches a phrase, and everything else (phrasebook, flashcards, quiz, audio) works 100% offline.
+    </div>
+  </div>
+</div>
+
+<nav class="bottom">
+  <button data-view="translate" class="on"><span class="nicon">🌐</span>Translate</button>
+  <button data-view="phrasebook"><span class="nicon">📖</span>Phrasebook</button>
+  <button data-view="flashcards"><span class="nicon">🃏</span>Cards</button>
+  <button data-view="quiz"><span class="nicon">🎯</span>Quiz</button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   OFFLINE DICTIONARY — 70 phrases (English + Tagalog + Thai + Phonetic + Politeness notes)
+   ============================================================ */
+const CATS = [
+  {id:"greetings",  label:"Greetings",             icon:"👋"},
+  {id:"food",       label:"Street Food & Dining",  icon:"🍜"},
+  {id:"transport",  label:"Transport",             icon:"🚕"},
+  {id:"shopping",   label:"Shopping & Bargaining", icon:"🛍️"},
+  {id:"dating",     label:"Dating & Social",       icon:"💬"},
+  {id:"emergency",  label:"Emergencies",           icon:"🚨"},
+  {id:"saved",      label:"My Saved",              icon:"💾"}
+];
+
+const PHRASES = [
+  /* --- Greetings --- */
+  {id:"g01", cat:"greetings", en:"Hello", tl:"Kumusta / Magandang araw", th:"สวัสดี", ph:"sà-wàt-dii", note:"All-purpose hello. Add ครับ (khráp) if male, ค่ะ (khâ) if female — like adding 'po'."},
+  {id:"g02", cat:"greetings", en:"Good morning", tl:"Magandang umaga", th:"อรุณสวัสดิ์", ph:"a-run sà-wàt", note:"Formal/written. In speech Thais just say สวัสดี (sà-wàt-dii) any time of day."},
+  {id:"g03", cat:"greetings", en:"How are you?", tl:"Kumusta ka?", th:"สบายดีไหม", ph:"sà-baay-dii mǎi", note:"Literally 'comfortable-well?'. Friends often shorten it to สบาย? (sà-baay?)."},
+  {id:"g04", cat:"greetings", en:"I'm fine, thank you", tl:"Mabuti naman, salamat", th:"สบายดี ขอบคุณ", ph:"sà-baay-dii khòp-khun", note:"End with ครับ/ค่ะ for politeness."},
+  {id:"g05", cat:"greetings", en:"Thank you", tl:"Salamat", th:"ขอบคุณ", ph:"khòp-khun", note:"ขอบคุณครับ (male) / ขอบคุณค่ะ (female). A very important word in polite Thai."},
+  {id:"g06", cat:"greetings", en:"Thank you very much", tl:"Maraming salamat", th:"ขอบคุณมาก", ph:"khòp-khun mâak", note:"มาก (mâak) = very much."},
+  {id:"g07", cat:"greetings", en:"You're welcome / No problem", tl:"Walang anuman", th:"ไม่เป็นไร", ph:"mâi bpen rai", note:"The famous Thai 'never mind / it's okay' attitude. Also used to say 'it doesn't matter'."},
+  {id:"g08", cat:"greetings", en:"Goodbye", tl:"Paalam", th:"ลาก่อน", ph:"laa gòrn", note:"Formal farewell. Thais often just say สวัสดีครับ/ค่ะ when leaving."},
+  {id:"g09", cat:"greetings", en:"See you later", tl:"Kitakits", th:"แล้วเจอกัน", ph:"láew jer gan", note:"Casual, like 'kitakits'."},
+  {id:"g10", cat:"greetings", en:"What is your name?", tl:"Anong pangalan mo?", th:"คุณชื่ออะไร", ph:"khun chûue à-rai", note:"คุณ (khun) = you, also a polite title like 'Ginoo/Ginang'."},
+  {id:"g11", cat:"greetings", en:"My name is…", tl:"Ang pangalan ko ay…", th:"ผมชื่อ… / ดิฉันชื่อ…", ph:"phǒm chûue… / dì-chǎn chûue…", note:"ผม (phǒm) = I (male); ดิฉัน (dì-chǎn) = I (female). Use the one matching YOUR gender."},
+  {id:"g12", cat:"greetings", en:"Nice to meet you", tl:"Kinagagalak kong makilala ka", th:"ยินดีที่ได้รู้จัก", ph:"yin-dii thîi dâi rúu-jàk", note:"ยินดี (yin-dii) = glad, like 'ikinagagalak'."},
+
+  /* --- Street Food & Dining --- */
+  {id:"f01", cat:"food", en:"I'm hungry", tl:"Gutom na ako", th:"หิวแล้ว", ph:"hǐw láew", note:"แล้ว (láew) = already / 'na' (as in 'gutom NA')."},
+  {id:"f02", cat:"food", en:"Delicious!", tl:"Masarap!", th:"อร่อย", ph:"à-ròi", note:"Say อร่อยมาก (à-ròi mâak) = 'Ang sarap!' Vendors love hearing this."},
+  {id:"f03", cat:"food", en:"How much is this?", tl:"Magkano po ito?", th:"อันนี้ราคาเท่าไหร่", ph:"an-níi raa-khaa thào-rài", note:"Shorter casual: เท่าไหร่? (thào-rài). Add ครับ/ค่ะ."},
+  {id:"f04", cat:"food", en:"The bill, please", tl:"Paki-abot po ang bill", th:"เช็คบิลด้วย", ph:"chék bin dûay", note:"ด้วย (dûay) softens it like 'po'. Say 'Check bin duay khrap/kha'."},
+  {id:"f05", cat:"food", en:"Not spicy, please", tl:"Hindi maanghang / walang sili po", th:"ไม่เผ็ด", ph:"mâi phèt", note:"IMPORTANT in Thailand — Thai-level spicy can be extremely hot! ไม่เผ็ดครับ/ค่ะ."},
+  {id:"f06", cat:"food", en:"A little spicy, please", tl:"Konting anghang lang po", th:"เผ็ดนิดหน่อย", ph:"phèt nít-nòi", note:"นิดหน่อย (nít-nòi) = konti."},
+  {id:"f07", cat:"food", en:"Water, please", tl:"Tubig po", th:"ขอน้ำหน่อย", ph:"khǒr náam nòi", note:"ขอ (khǒr) = 'may I have', like 'paki-kuha'."},
+  {id:"f08", cat:"food", en:"I want to order", tl:"Gusto kong um-order", th:"ขอสั่งอาหาร", ph:"khǒr sàng aa-hǎan", note:"สั่ง (sàng) = to order."},
+  {id:"f09", cat:"food", en:"No pork, please", tl:"Walang baboy po", th:"ไม่ใส่หมู", ph:"mâi sài mǔu", note:"ใส่ (sài) = to put in. Useful for halal or no-pork diets."},
+  {id:"f10", cat:"food", en:"One more, please", tl:"Isa pa po", th:"ขออีกหนึ่ง", ph:"khǒr ìik nùeng", note:"หนึ่ง (nùeng) = isa."},
+  {id:"f11", cat:"food", en:"Where is a good restaurant?", tl:"Saan may masarap na restawran?", th:"ร้านอาหารที่ไหนอร่อย", ph:"ráan aa-hǎan thîi nǎi à-ròi", note:"ที่ไหน (thîi nǎi) = saan."},
+  {id:"f12", cat:"food", en:"I am full", tl:"Busog na ako", th:"อิ่มแล้ว", ph:"ìm láew", note:"อิ่มแล้วครับ/ค่ะ said with a smile politely declines more food."},
+  {id:"f13", cat:"food", en:"Can I have this to go?", tl:"Pwede bang pa-takeout?", th:"ห่อกลับบ้าน", ph:"hòr glàp bâan", note:"Literally 'wrap to take home' — street-food style takeout."},
+
+  /* --- Transport --- */
+  {id:"t01", cat:"transport", en:"Please stop here", tl:"Dito lang po", th:"จอดตรงนี้", ph:"jòrt trang-níi", note:"Say this to taxi/motorbike drivers. ตรงนี้ (trang-níi) = dito."},
+  {id:"t02", cat:"transport", en:"How much to go to…?", tl:"Magkano papuntang…?", th:"ไป… ราคาเท่าไหร่", ph:"bpai … raa-khaa thào-rài", note:"Insert the place in the middle: ไปสุขุมวิท (bpai Sú-khum-vít)."},
+  {id:"t03", cat:"transport", en:"Turn left", tl:"Kumaliwa", th:"เลี้ยวซ้าย", ph:"líao sáay", note:"ซ้าย (sáay) = kaliwa."},
+  {id:"t04", cat:"transport", en:"Turn right", tl:"Kumanan", th:"เลี้ยวขวา", ph:"líao khwǎa", note:"ขวา (khwǎa) = kanan."},
+  {id:"t05", cat:"transport", en:"Go straight", tl:"Derecho lang", th:"ตรงไป", ph:"trang bpai", note:"ตรง (trang) = diretso."},
+  {id:"t06", cat:"transport", en:"Where is the BTS station?", tl:"Nasaan ang istasyon ng BTS?", th:"รถไฟฟ้าอยู่ที่ไหน", ph:"rót-fai-fáa yùu thîi nǎi", note:"BTS = รถไฟฟ้า ('electric train'). MRT subway = รถไฟใต้ดิน."},
+  {id:"t07", cat:"transport", en:"Please use the meter", tl:"Paki-on po ang metro", th:"ใช้มิเตอร์ด้วย", ph:"chái míi-ter dûay", note:"Essential in Bangkok taxis — always insist on the meter!"},
+  {id:"t08", cat:"transport", en:"I'm lost", tl:"Nawawala ako", th:"ผมหลงทาง", ph:"phǒm lǒng thaang", note:"Women say ดิฉันหลงทาง (dì-chǎn lǒng thaang)."},
+  {id:"t09", cat:"transport", en:"Slow down, please", tl:"Dahan-dahan lang po", th:"ช้า ๆ หน่อย", ph:"cháa-cháa nòi", note:"ช้า (cháa) = mabagal."},
+  {id:"t10", cat:"transport", en:"Can you call a Grab for me?", tl:"Pwede mo ba akong tawagan ng Grab?", th:"เรียกแกร็บให้หน่อย", ph:"riak græp hâi nòi", note:"Grab is the main ride-hailing app in Thailand."},
+  {id:"t11", cat:"transport", en:"Is this seat taken?", tl:"May tao po ba dito?", th:"ที่นั่งนี้มีคนไหม", ph:"thîi nâng níi mii khon mǎi", note:"Useful on the BTS/MRT."},
+  {id:"t12", cat:"transport", en:"Two people, going to…", tl:"Dalawang tao, papuntang…", th:"สองคน ไป…", ph:"sǒrng khon bpai …", note:"คน (khon) = person/tao counter."},
+
+  /* --- Shopping & Bargaining --- */
+  {id:"s01", cat:"shopping", en:"How much is this?", tl:"Magkano po ito?", th:"ราคาเท่าไหร่", ph:"raa-khaa thào-rài", note:"Or just เท่าไหร่ (thào-rài) while pointing."},
+  {id:"s02", cat:"shopping", en:"Too expensive!", tl:"Ang mahal naman!", th:"แพงไป!", ph:"phaeng bpai!", note:"Say it with a smile — the start of every bargain."},
+  {id:"s03", cat:"shopping", en:"Can you lower the price?", tl:"Pwede bang tumawad?", th:"ลดหน่อยได้ไหม", ph:"lót nòi dâi mǎi", note:"Bargaining is normal in markets (like Divisoria/Baclaran), not in malls."},
+  {id:"s04", cat:"shopping", en:"Just looking, thank you", tl:"Tingin-tingin lang po, salamat", th:"ดู ๆ ก่อน ขอบคุณ", ph:"duu-duu gòrn khòp-khun", note:"Polite way to escape pushy vendors."},
+  {id:"s05", cat:"shopping", en:"I'll take it", tl:"Kunin ko na ito", th:"เอาอันนี้", ph:"ao an-níi", note:"เอา (ao) = 'I'll take'. Then pay and say ขอบคุณครับ/ค่ะ."},
+  {id:"s06", cat:"shopping", en:"Do you have a smaller size?", tl:"May mas maliit po ba?", th:"มีไซส์เล็กไหม", ph:"mii sai lék mǎi", note:"เล็ก (lék) = maliit; ใหญ่ (yài) = malaki."},
+  {id:"s07", cat:"shopping", en:"Do you accept cards?", tl:"Tumatanggap ba kayo ng card?", th:"รับบัตรเครดิตไหม", ph:"ráp bàt khree-dìt mǎi", note:"Street stalls are cash/QR only — carry cash like in palengkes."},
+  {id:"s08", cat:"shopping", en:"Where is the ATM?", tl:"Nasaan ang ATM?", th:"ตู้เอทีเอ็มอยู่ที่ไหน", ph:"tûu ee-thii-eem yùu thîi nǎi", note:"ตู้ (tûu) = cabinet/machine."},
+  {id:"s09", cat:"shopping", en:"Can I get a discount?", tl:"Pwede bang mag-discount?", th:"ลดราคาได้ไหม", ph:"lót raa-khaa dâi mǎi", note:"ส่วนลด (sùan-lót) = discount."},
+  {id:"s10", cat:"shopping", en:"What time do you open?", tl:"Anong oras kayo nagbubukas?", th:"เปิดกี่โมง", ph:"bpòrt gìi moong", note:"กี่โมง (gìi moong) = what time. Close = ปิด (pìt)."},
+  {id:"s11", cat:"shopping", en:"This is broken", tl:"Sira po ito", th:"อันนี้เสีย", ph:"an-níi sǐa", note:"เสีย (sǐa) = sira."},
+
+  /* --- Dating & Social --- */
+  {id:"d01", cat:"dating", en:"You are beautiful", tl:"Maganda ka", th:"คุณสวย", ph:"khun sǔay", note:"สวย (sǔay) = beautiful — don't confuse with ซวย (suay, unlucky!)."},
+  {id:"d02", cat:"dating", en:"You are handsome", tl:"Guapo ka", th:"คุณหล่อ", ph:"khun lôrt", note:"หล่อ (lôrt) = guapo."},
+  {id:"d03", cat:"dating", en:"Would you like to have dinner with me?", tl:"Gusto mo bang kumain nang kasama ako?", th:"ไปกินข้าวกับฉันไหม", ph:"bpai gin khâao kap chán mǎi", note:"กินข้าว (gin khâao) = 'eat rice' = kumain — same 'kain tayo' culture as Filipinos."},
+  {id:"d04", cat:"dating", en:"Can I get your phone number?", tl:"Pwede ko ba makuha number mo?", th:"ขอเบอร์โทรได้ไหม", ph:"khǒr boer thoo-raa dâi mǎi", note:"เบอร์ (boer) = number."},
+  {id:"d05", cat:"dating", en:"I like you", tl:"Gusto kita", th:"ผมชอบคุณ", ph:"phǒm chôrp khun", note:"Male speaker: ผม (phǒm). Female: ดิฉัน (dì-chǎn) or casual ฉัน (chán)."},
+  {id:"d06", cat:"dating", en:"I miss you", tl:"Miss na kita", th:"คิดถึงคุณ", ph:"khít-thǔeng khun", note:"คิดถึง (khít-thǔeng) = to miss/think of — very commonly said in Thai couples."},
+  {id:"d07", cat:"dating", en:"Let's take a photo together", tl:"Picture tayo!", th:"ถ่ายรูปด้วยกัน", ph:"thàai rûup dûay gan", note:"ด้วยกัน (dûay gan) = together."},
+  {id:"d08", cat:"dating", en:"Do you speak English?", tl:"Marunong ka bang mag-Ingles?", th:"พูดภาษาอังกฤษได้ไหม", ph:"phûut phaa-saa ang-grìt dâi mǎi", note:"ภาษา (phaa-saa) = language/wika."},
+  {id:"d09", cat:"dating", en:"I don't understand", tl:"Hindi ko maintindihan", th:"ไม่เข้าใจ", ph:"mâi khâo-jai", note:"เข้าใจ (khâo-jai) = understand. Add ครับ/ค่ะ."},
+  {id:"d10", cat:"dating", en:"Please speak slowly", tl:"Pakiusap, dahan-dahang magsalita", th:"พูดช้า ๆ หน่อย", ph:"phûut cháa-cháa nòi", note:"A lifesaver for beginners."},
+  {id:"d11", cat:"dating", en:"See you tomorrow", tl:"Bukas ulit / Kitahin kita bukas", th:"เจอกันพรุ่งนี้", ph:"jer gan phrûng-níi", note:"พรุ่งนี้ (phrûng-níi) = bukas."},
+  {id:"d12", cat:"dating", en:"You are cute", tl:"Ang cute mo", th:"คุณน่ารัก", ph:"khun nâa-rák", note:"น่ารัก (nâa-rák) = cute/lovable."},
+
+  /* --- Emergencies --- */
+  {id:"e01", cat:"emergency", en:"Help!", tl:"Tulong!", th:"ช่วยด้วย!", ph:"chûay dûay!", note:"Shout it — ช่วย (chûay) = help/tulong."},
+  {id:"e02", cat:"emergency", en:"Call the police!", tl:"Tawagin ang pulis!", th:"เรียกตำรวจ!", ph:"riak tam-rùat!", note:"ตำรวจ (tam-rùat) = pulis. Emergency hotline: 191."},
+  {id:"e03", cat:"emergency", en:"Call an ambulance!", tl:"Tumawag ng ambulansya!", th:"เรียกรถพยาบาล!", ph:"riak rót phá-yaa-baan!", note:"Ambulance hotline in Thailand: 1669."},
+  {id:"e04", cat:"emergency", en:"I need a doctor", tl:"Kailangan ko ng doktor", th:"ฉันต้องการหมอ", ph:"chán tôrng-gaan mǒr", note:"หมอ (mǒr) = doktor."},
+  {id:"e05", cat:"emergency", en:"Where is the hospital?", tl:"Nasaan ang ospital?", th:"โรงพยาบาลอยู่ที่ไหน", ph:"roong phá-yaa-baan yùu thîi nǎi", note:"โรงพยาบาล = hospital."},
+  {id:"e06", cat:"emergency", en:"I feel sick", tl:"Masama ang pakiramdam ko", th:"ฉันไม่สบาย", ph:"chán mâi sà-baay", note:"ไม่สบาย (mâi sà-baay) = 'not well' — close to Tagalog 'hindi maganda ang pakiramdam'."},
+  {id:"e07", cat:"emergency", en:"Fire!", tl:"Sunog!", th:"ไฟไหม้!", ph:"fai mâi!", note:"ไฟ (fai) = fire, ไหม้ (mâi) = burned."},
+  {id:"e08", cat:"emergency", en:"I lost my passport", tl:"Nawala ang pasaporte ko", th:"พาสปอร์ตของฉันหาย", ph:"phaat-pôrt khǒng chán hǎay", note:"ของฉัน (khǒng chán) = 'my/akin'."},
+  {id:"e09", cat:"emergency", en:"Where is the toilet?", tl:"Nasaan ang banyo / CR?", th:"ห้องน้ำอยู่ที่ไหน", ph:"hôrt náam yùu thîi nǎi", note:"ห้องน้ำ (hôrt náam) = 'water room' = CR."},
+  {id:"e10", cat:"emergency", en:"Be careful!", tl:"Mag-ingat ka!", th:"ระวัง!", ph:"rá-wang!", note:"ระวัง (rá-wang) = careful."},
+  {id:"e11", cat:"emergency", en:"I don't speak Thai", tl:"Hindi ako marunong mag-Thai", th:"ฉันพูดไทยไม่ได้", ph:"chán phûut thai mâi dâi", note:"Then show the phrase card — or use this app! 🙂"}
+];
+
+/* ============================================================
+   STATE & STORAGE
+   ============================================================ */
+const LS = {
+  key:"jt_api_key", faves:"jt_favorites", saved:"jt_saved_translations",
+  xp:"jt_xp", best:"jt_best_streak"
+};
+const state = {
+  apiKey: localStorage.getItem(LS.key) || "",
+  faves: new Set(JSON.parse(localStorage.getItem(LS.faves) || "[]")),
+  saved: JSON.parse(localStorage.getItem(LS.saved) || "[]"),
+  xp: parseInt(localStorage.getItem(LS.xp) || "0", 10),
+  bestStreak: parseInt(localStorage.getItem(LS.best) || "0", 10),
+  politeness: "casual",
+  currentCat: "greetings",
+  deckMode: "all",
+  lastResult: null,
+  online: false
+};
+
+const LANG_NAMES = {th_TH:"Thai", tl_PH:"Tagalog", en_US:"English", auto:"Auto"};
+const ENDPOINT = "https://api-b2b.backenster.com/b1/api/v3/translate";
+
+function persistFaves(){ localStorage.setItem(LS.faves, JSON.stringify([...state.faves])); }
+function persistSaved(){ localStorage.setItem(LS.saved, JSON.stringify(state.saved)); }
+function persistScore(){
+  localStorage.setItem(LS.xp, String(state.xp));
+  localStorage.setItem(LS.best, String(state.bestStreak));
+}
+
+/* ============================================================
+   SOUND EFFECTS — Web Audio API, zero external files
+   ============================================================ */
+let actx = null;
+function audioCtx(){
+  if(!actx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    actx = new AC();
+  }
+  if(actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, type, peak){
+  const ctx = audioCtx();
+  if(!ctx) return;
+  const t0 = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(peak || 0.14, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+function sfxClick(){ tone(950, 0, 0.05, "triangle", 0.07); }
+function sfxPop(){ tone(520, 0, 0.07, "sine", 0.1); tone(780, 0.05, 0.08, "sine", 0.09); }
+function sfxSuccess(){
+  tone(659, 0, 0.14, "sine", 0.13);
+  tone(880, 0.1, 0.16, "sine", 0.13);
+  tone(1175, 0.2, 0.28, "sine", 0.12);
+}
+function sfxBigSuccess(){
+  [523,659,784,1047].forEach((f,i)=>tone(f, i*0.09, 0.22, "sine", 0.13));
+  tone(1568, 0.38, 0.4, "sine", 0.1);
+}
+function sfxError(){ tone(240, 0, 0.18, "square", 0.05); tone(180, 0.12, 0.24, "square", 0.05); }
+function sfxFlip(){ tone(420, 0, 0.06, "triangle", 0.08); tone(640, 0.05, 0.07, "triangle", 0.07); }
+
+/* ============================================================
+   TOAST / UI HELPERS
+   ============================================================ */
+let toastTimer = null;
+function toast(msg, ms){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), ms || 2400);
+}
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function updateApiPill(){
+  const pill = document.getElementById("apiPill");
+  if(state.apiKey && state.online){
+    pill.textContent = "Live API"; pill.className = "api-pill online";
+  } else if(state.apiKey){
+    pill.textContent = "Key set"; pill.className = "api-pill online";
+  } else {
+    pill.textContent = "Offline"; pill.className = "api-pill offline";
+  }
+}
+function setModeBanner(kind, msg){
+  const el = document.getElementById("modeBanner");
+  if(!kind){ el.innerHTML = ""; return; }
+  const icon = kind === "err" ? "⚠️" : kind === "ok" ? "✅" : "📴";
+  const cls = kind === "err" ? "err" : kind === "ok" ? "ok" : "warn";
+  el.innerHTML = '<div class="banner banner-' + cls + '"><span>' + icon + '</span><span>' + msg + '</span></div>';
+}
+
+/* ============================================================
+   LINGVANEX API
+   ============================================================ */
+async function apiTranslate(text, from, to){
+  const body = { to, data: text, enableTransliteration: true, platform: "api" };
+  if(from && from !== "auto") body.from = from;
+  let res;
+  try{
+    res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + state.apiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+  }catch(netErr){
+    const e = new Error("network"); e.kind = "network"; throw e;
+  }
+  if(res.status === 401 || res.status === 403){
+    const e = new Error("auth"); e.kind = "auth"; throw e;
+  }
+  if(!res.ok){
+    const e = new Error("http " + res.status); e.kind = "http"; e.status = res.status; throw e;
+  }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  if(json && (json.err === 1 || json.err === true)){
+    const e = new Error(json.errMessage || json.errDesc || "API error"); e.kind = "api"; throw e;
+  }
+  const outText = (json && (json.result || json.translation)) || "";
+  if(!outText){ const e = new Error("no result"); e.kind = "api"; throw e; }
+  return {
+    text: outText,
+    translit: (json && (json.targetTransliteration || json.sourceTransliteration)) || ""
+  };
+}
+
+/* ============================================================
+   OFFLINE DICTIONARY LOOKUP (fallback)
+   ============================================================ */
+function norm(s){
+  return String(s || "").toLowerCase()
+    .replace(/[.,!?;:¿¡"'’“”…()\-–]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+const THAI_RE = /[\u0E00-\u0E7F]/;
+
+function allPhrases(){
+  return PHRASES.concat(state.saved);
+}
+
+function offlineLookup(text){
+  const n = norm(text);
+  if(!n) return null;
+  const isThai = THAI_RE.test(text);
+  let best = null, bestScore = 0;
+  for(const p of allPhrases()){
+    const candidates = isThai ? [norm(p.th)] : [norm(p.en), norm(p.tl)];
+    for(const cand of candidates){
+      if(!cand) continue;
+      let score = 0;
+      if(cand === n) score = 100;
+      else if(cand.startsWith(n) || n.startsWith(cand)) score = 70;
+      else if(cand.includes(n) || n.includes(cand)) score = 55;
+      else {
+        const a = n.split(" "), b = cand.split(" ");
+        const common = a.filter(w => w.length > 2 && b.includes(w)).length;
+        score = common > 0 ? Math.min(45, common * 13) : 0;
+      }
+      if(score > bestScore){ bestScore = score; best = p; }
+    }
+  }
+  return bestScore >= 40 ? best : null;
+}
+
+/* ============================================================
+   TRANSLATOR
+   ============================================================ */
+const srcInput = document.getElementById("srcInput");
+const srcSel = document.getElementById("srcLang");
+const tgtSel = document.getElementById("tgtLang");
+const translateBtn = document.getElementById("translateBtn");
+
+srcInput.addEventListener("input", ()=>{
+  document.getElementById("charCount").textContent = srcInput.value.length + " / 500";
+});
+document.addEventListener("keydown", e=>{
+  if((e.ctrlKey || e.metaKey) && e.key === "Enter" &&
+     document.getElementById("view-translate").classList.contains("active")){
+    doTranslate();
+  }
+});
+translateBtn.addEventListener("click", doTranslate);
+
+document.getElementById("swapBtn").addEventListener("click", ()=>{
+  sfxClick();
+  const a = srcSel.value, b = tgtSel.value;
+  if(a === "auto"){
+    srcSel.value = b; tgtSel.value = "en_US";
+  } else {
+    srcSel.value = b; tgtSel.value = a;
+  }
+  const btn = document.getElementById("swapBtn");
+  btn.classList.add("spun");
+  setTimeout(()=>btn.classList.remove("spun"), 220);
+  if(state.lastResult && state.lastResult.primary && state.lastResult.primary.text){
+    srcInput.value = state.lastResult.primary.text;
+  }
+  renderPoliteness();
+});
+
+const POLITE = {
+  male:   { th:"ครับ", roman:"khráp" },
+  female: { th:"ค่ะ",  roman:"khâ" }
+};
+
+function renderPoliteness(){
+  document.querySelectorAll("#polySeg button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.poly === state.politeness);
+  });
+  const prev = document.getElementById("polyPreview");
+  if(tgtSel.value !== "th_TH"){
+    prev.innerHTML = '<span class="muted">Politeness endings apply when translating <b>into Thai</b> 🇹🇭</span>';
+    return;
+  }
+  prev.innerHTML = [
+    '<button class="poly-chip' + (state.politeness === "male" ? " sel" : "") + '" data-poly="male">👨 ' + POLITE.male.th + ' <i>(' + POLITE.male.roman + ')</i> — like "po" (for men)</button>',
+    '<button class="poly-chip' + (state.politeness === "female" ? " sel" : "") + '" data-poly="female">👩 ' + POLITE.female.th + ' <i>(' + POLITE.female.roman + ')</i> — like "po" (for women)</button>',
+    '<button class="poly-chip' + (state.politeness === "casual" ? " sel" : "") + '" data-poly="casual">😎 Casual — walang "po" (friends only)</button>'
+  ].join("");
+}
+document.getElementById("polySeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-poly]");
+  if(!b) return;
+  state.politeness = b.dataset.poly;
+  sfxClick();
+  renderPoliteness();
+});
+document.getElementById("polyPreview").addEventListener("click", e=>{
+  const c = e.target.closest(".poly-chip[data-poly]");
+  if(!c) return;
+  state.politeness = c.dataset.poly;
+  sfxPop();
+  renderPoliteness();
+});
+document.getElementById("polyInfoBtn").addEventListener("click", ()=>{
+  sfxClick();
+  document.getElementById("polyTooltip").classList.toggle("show");
+});
+tgtSel.addEventListener("change", renderPoliteness);
+
+function applyPoliteness(thaiText){
+  const p = POLITE[state.politeness];
+  if(!p || state.politeness === "casual" || !document.getElementById("polyAppend").checked){
+    return { text: thaiText, appended: null };
+  }
+  if(thaiText.trim().endsWith(p.th)) return { text: thaiText, appended: null };
+  const clean = thaiText.replace(/\s+$/, "");
+  return { text: clean + p.th, appended: p };
+}
+
+async function doTranslate(){
+  const text = srcInput.value.trim();
+  if(!text){ toast("Mag-type muna ng tekstong isasalin ✍️"); return; }
+  sfxClick();
+  const from = srcSel.value;
+  const to = tgtSel.value;
+  setBusy(true);
+  setModeBanner(null);
+
+  if(!state.apiKey){
+    renderOfflineResult(text, from, to, "No API key set — using the built-in offline dictionary. Add your Lingvanex key in ⚙️ Settings for unlimited live translation.");
+    setBusy(false);
+    return;
+  }
+
+  try{
+    const bridgeTarget = to === "th_TH"
+      ? (from === "tl_PH" ? "en_US" : from === "en_US" ? "tl_PH" : guessBridge(text))
+      : null;
+
+    const mainPromise = apiTranslate(text, from, to);
+    const bridgePromise = (bridgeTarget && from !== bridgeTarget)
+      ? apiTranslate(text, from, bridgeTarget).catch(()=>null)
+      : Promise.resolve(null);
+
+    const main = await mainPromise;
+    state.online = true; updateApiPill();
+
+    let outText = main.text;
+    let outTranslit = main.translit || "";
+    let usedPoly = null;
+
+    if(to === "th_TH"){
+      const applied = applyPoliteness(outText);
+      outText = applied.text;
+      usedPoly = applied.appended;
+      if(applied.appended){
+        if(outTranslit && !outTranslit.toLowerCase().includes(applied.appended.roman.slice(0, 4))){
+          outTranslit = outTranslit.replace(/\s+$/, "") + " " + applied.appended.roman;
+        } else if(!outTranslit){
+          outTranslit = applied.appended.roman;
+        }
+      }
+    }
+
+    const bridge = await bridgePromise;
+    state.lastResult = {
+      primary: { lang: to, text: outText, translit: outTranslit },
+      bridge: bridge ? { lang: bridgeTarget, text: bridge.text, translit: bridge.translit || "" } : null,
+      poly: usedPoly,
+      matched: null
+    };
+    renderOutput(state.lastResult, "live", null);
+    sfxPop();
+  }catch(err){
+    state.online = false; updateApiPill();
+    let msg;
+    if(err.kind === "network") msg = "No internet connection (or the request was blocked). Falling back to the offline dictionary.";
+    else if(err.kind === "auth") msg = "API key rejected by Lingvanex (401/403). Check your key in ⚙️ Settings.";
+    else if(err.kind === "http") msg = "Lingvanex API error " + (err.status || "") + ". Falling back to offline mode.";
+    else msg = "Translation service problem: " + esc(err.message) + ". Falling back to offline mode.";
+    renderOfflineResult(text, from, to, msg);
+  }finally{
+    setBusy(false);
+  }
+}
+
+function guessBridge(text){
+  const n = " " + norm(text) + " ";
+  const tlMarkers = [" ng ", " ang ", " mga ", " ako ", " ikaw ", " ka ", " ko ", " po ", " opo ", " ba ", " na ", " si ", " namin ", " yung ", " may ", " hindi ", " salamat ", " kumusta "];
+  return tlMarkers.some(m => n.includes(m)) ? "en_US" : "tl_PH";
+}
+
+function setBusy(b){
+  translateBtn.disabled = b;
+  translateBtn.innerHTML = b ? "⏳ Translating…" : "🌐 Translate";
+}
+
+function pickOffline(phrase, lang){
+  if(lang === "th_TH") return phrase.th;
+  if(lang === "tl_PH") return phrase.tl || phrase.en;
+  return phrase.en || phrase.tl;
+}
+
+function renderOfflineResult(text, from, to, notice){
+  const match = offlineLookup(text);
+  if(!match){
+    setModeBanner("warn", notice);
+    document.getElementById("outputArea").innerHTML =
+      '<div class="card"><div class="empty-state"><div class="big">📴</div>' +
+      '<p><b>Offline mode — no dictionary match.</b></p>' +
+      '<p class="muted" style="margin-top:6px">The built-in 70-phrase dictionary only covers common travel phrases while offline. ' +
+      'Connect to the internet with a Lingvanex API key (⚙️ Settings) for unlimited translation, or pick a phrase from the 📖 Phrasebook.</p></div></div>';
+    state.lastResult = null;
+    return;
+  }
+  const result = {
+    primary: { lang: to, text: pickOffline(match, to), translit: to === "th_TH" ? match.ph : "" },
+    bridge: null,
+    poly: null,
+    matched: match
+  };
+  if(to === "th_TH"){
+    const applied = applyPoliteness(result.primary.text);
+    result.primary.text = applied.text;
+    result.poly = applied.appended;
+    if(applied.appended){
+      result.primary.translit = match.ph.replace(/\s+$/, "") + " " + applied.appended.roman;
+    }
+    const other = from === "en_US" ? "tl_PH" : "en_US";
+    result.bridge = { lang: other, text: pickOffline(match, other), translit: "" };
+  }
+  state.lastResult = result;
+  renderOutput(result, "offline", match);
+  setModeBanner("warn", notice);
+}
+
+function renderOutput(res, mode, matched){
+  const area = document.getElementById("outputArea");
+  const langName = LANG_NAMES[res.primary.lang] || res.primary.lang;
+  const isThai = res.primary.lang === "th_TH";
+  const faved = isThai ? isFaved(res.primary.text) : false;
+  const badge = mode === "live"
+    ? '<span class="badge badge-live">Lingvanex API</span>'
+    : '<span class="badge badge-offline">Offline dictionary</span>';
+
+  let html = '<div class="card">';
+  html += '<div class="out-card' + (isThai ? " thai" : "") + '">';
+  html += '<div class="out-head"><span class="out-lang">' + (isThai ? "🇹🇭 " : "") + esc(langName) + " " + badge + "</span></div>";
+  html += '<div class="out-text' + (isThai ? " thai-font" : "") + '">' + esc(res.primary.text) + "</div>";
+  if(res.primary.translit) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + "</i></div>";
+  if(res.poly) html += '<div class="p-note">🙏 Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
+  html += '<div class="out-actions">';
+  html += '<button class="chip-btn" data-act="speak">🔊 Normal</button>';
+  html += '<button class="chip-btn" data-act="slow">🐢 Slow</button>';
+  if(isThai){
+    html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + (faved ? "⭐ Saved" : "☆ Save to Favorites") + "</button>";
+  }
+  html += "</div></div>";
+
+  if(res.bridge){
+    const bName = LANG_NAMES[res.bridge.lang] || res.bridge.lang;
+    html += '<div class="out-card" style="margin-top:12px">';
+    html += '<div class="out-head"><span class="out-lang">↔ ' + esc(bName) + " equivalent</span></div>";
+    html += '<div class="out-text" style="font-size:1.2rem">' + esc(res.bridge.text) + "</div>";
+    if(res.bridge.translit) html += '<div class="out-translit"><i>' + esc(res.bridge.translit) + "</i></div>";
+    html += "</div>";
+    html += '<p class="muted" style="margin-top:8px">💡 Dual output: you now see the Thai <b>and</b> the ' + esc(bName) + " side-by-side.</p>";
+  }
+  if(matched && matched.note){
+    html += '<div class="p-note" style="margin-top:10px">📝 <b>Culture note:</b> ' + esc(matched.note) + "</div>";
+  }
+  html += "</div>";
+  area.innerHTML = html;
+
+  area.querySelectorAll("[data-act]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const act = btn.dataset.act;
+      if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0); }
+      else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.65); }
+      else if(act === "fave"){
+        const ok = toggleFaveByData(res.primary.text, res.primary.translit);
+        if(state.lastResult) renderOutput(state.lastResult, mode, matched);
+        toast(ok ? "Saved to favorites ⭐" : "Removed from favorites");
+      }
+    });
+  });
+}
+
+/* ============================================================
+   SPEECH (speechSynthesis, th-TH)
+   ============================================================ */
+function pickThaiVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  const voices = speechSynthesis.getVoices();
+  return voices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("th")) || null;
+}
+function speak(text, rate){
+  if(!("speechSynthesis" in window)){
+    toast("Sorry — speech synthesis is not supported on this device 😢");
+    return;
+  }
+  if(!text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "th-TH";
+  const v = pickThaiVoice();
+  if(v) u.voice = v;
+  u.rate = rate || 1.0;
+  u.pitch = 1.0;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){
+  speechSynthesis.onvoiceschanged = ()=>{ pickThaiVoice(); };
+}
+
+/* ============================================================
+   FAVORITES & SAVED TRANSLATIONS
+   ============================================================ */
+function isFaved(thaiText){
+  if(state.faves.has("obj:" + thaiText)) return true;
+  return PHRASES.some(p => p.th === thaiText && state.faves.has(p.id));
+}
+function toggleFaveByData(thaiText, translit){
+  const known = PHRASES.find(p => p.th === thaiText);
+  if(known){
+    if(state.faves.has(known.id)){ state.faves.delete(known.id); persistFaves(); return false; }
+    state.faves.add(known.id); persistFaves(); return true;
+  }
+  const objKey = "obj:" + thaiText;
+  if(state.faves.has(objKey)){
+    state.faves.delete(objKey);
+    state.saved = state.saved.filter(s => s.th !== thaiText);
+    persistFaves(); persistSaved();
+    return false;
+  }
+  state.faves.add(objKey);
+  state.saved.push({
+    id: "u" + Date.now(), cat: "saved",
+    en: "", tl: "", th: thaiText, ph: translit || "",
+    note: "Saved from the translator"
+  });
+  persistFaves(); persistSaved();
+  return true;
+}
+function toggleFaveById(id){
+  sfxPop();
+  if(state.faves.has(id)) state.faves.delete(id);
+  else state.faves.add(id);
+  persistFaves();
+  renderPhrasebook();
+}
+
+/* ============================================================
+   PHRASEBOOK
+   ============================================================ */
+function renderCatTabs(){
+  const wrap = document.getElementById("catTabs");
+  wrap.innerHTML = CATS.map(c=>{
+    const count = c.id === "saved"
+      ? state.saved.length
+      : PHRASES.filter(p => p.cat === c.id).length;
+    return '<button class="cat-tab' + (state.currentCat === c.id ? " on" : "") + '" data-cat="' + c.id + '">' +
+      c.icon + " " + esc(c.label) + ' <span style="opacity:.6">' + count + "</span></button>";
+  }).join("");
+  wrap.querySelectorAll(".cat-tab").forEach(t=>{
+    t.addEventListener("click", ()=>{
+      state.currentCat = t.dataset.cat;
+      sfxClick();
+      renderPhrasebook();
+    });
+  });
+}
+
+function renderPhrasebook(){
+  renderCatTabs();
+  const list = document.getElementById("phraseList");
+  const items = allPhrases().filter(p => p.cat === state.currentCat);
+  if(!items.length){
+    list.innerHTML = '<div class="card"><div class="empty-state"><div class="big">💾</div>' +
+      "<p>No saved translations yet.</p>" +
+      '<p class="muted" style="margin-top:6px">Translate something into Thai and tap <b>☆ Save to Favorites</b> — it will appear here and in your flashcards &amp; quizzes.</p></div></div>';
+    return;
+  }
+  list.innerHTML = items.map(p=>{
+    const faved = state.faves.has(p.id);
+    return '<div class="card phrase-card">' +
+      '<button class="star-btn' + (faved ? " faved" : "") + '" data-fave="' + esc(p.id) + '" title="Save to favorites">' + (faved ? "⭐" : "☆") + "</button>" +
+      '<div class="phrase-grid">' +
+        '<div class="phrase-row"><span class="p-lang">🇬🇧 EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
+        '<div class="phrase-row"><span class="p-lang">🇵🇭 TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
+        '<div class="phrase-row"><span class="p-lang">🇹🇭 TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
+        (p.ph ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(p.ph) + "</span></div>" : "") +
+      "</div>" +
+      (p.note ? '<div class="p-note">📝 ' + esc(p.note) + "</div>" : "") +
+      '<div class="phrase-actions">' +
+        '<button class="chip-btn" data-speak="' + esc(p.th) + '">🔊 Normal</button>' +
+        '<button class="chip-btn" data-slow="' + esc(p.th) + '">🐢 Slow</button>' +
+      "</div></div>";
+  }).join("");
+
+  list.querySelectorAll("[data-fave]").forEach(b=>b.addEventListener("click", ()=>toggleFaveById(b.dataset.fave)));
+  list.querySelectorAll("[data-speak]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.speak, 1.0); }));
+  list.querySelectorAll("[data-slow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.slow, 0.65); }));
+}
+
+/* ============================================================
+   FLASHCARDS
+   ============================================================ */
+let deck = [];
+let deckIndex = 0;
+let flipped = false;
+let deckStats = { known: 0, again: 0 };
+
+document.getElementById("deckSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-deck]");
+  if(!b) return;
+  state.deckMode = b.dataset.deck;
+  sfxClick();
+  document.querySelectorAll("#deckSeg button").forEach(x=>x.classList.toggle("on", x === b));
+  buildDeck();
+});
+document.getElementById("fcFlip").addEventListener("click", flipCard);
+document.getElementById("flashStage").addEventListener("click", flipCard);
+document.getElementById("fcKnow").addEventListener("click", ()=>gradeCard(true));
+document.getElementById("fcAgain").addEventListener("click", ()=>gradeCard(false));
+
+function buildDeck(){
+  let pool;
+  if(state.deckMode === "faves"){
+    pool = allPhrases().filter(p => state.faves.has(p.id));
+    if(pool.length === 0){
+      state.deckMode = "all";
+      document.querySelectorAll("#deckSeg button").forEach(x=>x.classList.toggle("on", x.dataset.deck === "all"));
+      toast("No favorites yet — showing all phrases. Star some phrases first ⭐");
+      pool = allPhrases();
+    }
+  } else {
+    pool = allPhrases();
+  }
+  deck = shuffle(pool.slice());
+  deckIndex = 0;
+  flipped = false;
+  deckStats = { known: 0, again: 0 };
+  renderFlashDeck();
+}
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+function renderFlashDeck(){
+  const stage = document.getElementById("flashStage");
+  const controls = document.getElementById("flashControls");
+  document.getElementById("deckInfo").textContent =
+    deck.length + " card" + (deck.length === 1 ? "" : "s") + " in deck · ✅ " + deckStats.known + " · ❌ " + deckStats.again;
+
+  if(!deck.length){
+    stage.innerHTML = '<div class="card"><div class="empty-state"><div class="big">🃏</div>' +
+      "<p><b>No cards in this deck.</b></p>" +
+      '<p class="muted" style="margin-top:6px">Switch to “All phrases” or star phrases in the 📖 Phrasebook.</p></div></div>';
+    controls.style.display = "none";
+    return;
+  }
+  controls.style.display = "grid";
+  const card = deck[deckIndex];
+  stage.innerHTML =
+    '<div class="flash-card' + (flipped ? " flipped" : "") + '" id="flashCard">' +
+      '<div class="flash-face flash-front">' +
+        '<div class="flash-kicker">🇬🇧🇵🇭 · card ' + (deckIndex + 1) + " / " + deck.length + "</div>" +
+        '<div class="flash-word">' + esc(card.en || card.tl || card.th) + "</div>" +
+        (card.en && card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
+        '<div class="flash-hint">👆 Tap the card to flip</div>' +
+      "</div>" +
+      '<div class="flash-face flash-back">' +
+        '<div class="flash-kicker">🇹🇭 Thai</div>' +
+        '<div class="flash-word thai">' + esc(card.th) + "</div>" +
+        (card.ph ? '<div class="flash-sub"><i>' + esc(card.ph) + "</i></div>" : "") +
+        (card.en ? '<div class="flash-sub" style="margin-top:6px">🇬🇧 ' + esc(card.en) + "</div>" : "") +
+        (card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
+        '<button class="chip-btn" data-cardspeak style="margin-top:10px">🔊 Hear it</button>' +
+        '<div class="flash-hint">👉 “Got it” or “Again” below</div>' +
+      "</div>" +
+    "</div>";
+  const sp = stage.querySelector("[data-cardspeak]");
+  if(sp) sp.addEventListener("click", e=>{
+    e.stopPropagation();
+    sfxClick();
+    speak(card.th, 1.0);
+  });
+}
+function flipCard(){
+  if(!deck.length) return;
+  flipped = !flipped;
+  sfxFlip();
+  const el = document.getElementById("flashCard");
+  if(el) el.classList.toggle("flipped", flipped);
+}
+function gradeCard(known){
+  if(!deck.length) return;
+  if(known){
+    deckStats.known++;
+    addXp(10);
+    sfxSuccess();
+  } else {
+    deckStats.again++;
+    sfxError();
+    deck.push(deck[deckIndex]);
+  }
+  deckIndex++;
+  flipped = false;
+  if(deckIndex >= deck.length){
+    const total = deckStats.known + deckStats.again;
+    if(total > 0 && deckStats.known === total){
+      sfxBigSuccess();
+      addXp(25);
+      toast("Perfect deck! +25 bonus XP 🎉");
+    }
+    deckIndex = 0;
+    deck = shuffle(deck);
+  }
+  renderFlashDeck();
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+let quiz = null;
+
+function statRender(){
+  document.getElementById("statXp").textContent = state.xp;
+  document.getElementById("statStreak").textContent = quiz ? quiz.streak : 0;
+  document.getElementById("statBest").textContent = state.bestStreak;
+}
+function addXp(n){
+  state.xp += n;
+  persistScore();
+  statRender();
+  popXp(n);
+}
+function popXp(n){
+  const el = document.createElement("div");
+  el.className = "xp-pop";
+  el.textContent = "+" + n + " XP";
+  el.style.left = (50 + (Math.random() * 24 - 12)) + "%";
+  el.style.top = Math.round(window.innerHeight * 0.35) + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+document.getElementById("startMeaning").addEventListener("click", ()=>startQuiz("meaning"));
+document.getElementById("startListening").addEventListener("click", ()=>startQuiz("listening"));
+document.getElementById("quizQuit").addEventListener("click", endQuizEarly);
+document.getElementById("quizReplay").addEventListener("click", ()=>{
+  if(quiz && quiz.q) speak(quiz.q.th, 0.85);
+});
+document.getElementById("resultAgain").addEventListener("click", ()=>{
+  const t = quiz ? quiz.type : "meaning";
+  startQuiz(t);
+});
+
+function quizPool(){
+  return allPhrases().filter(p => p.th && (p.en || p.tl));
+}
+function startQuiz(type){
+  sfxClick();
+  const pool = quizPool();
+  if(pool.length < 4){
+    toast("Need at least 4 phrases for a quiz 😅");
+    return;
+  }
+  const questions = shuffle(pool.slice()).slice(0, Math.min(10, pool.length)).map(q=>{
+    const others = shuffle(pool.filter(p => p.id !== q.id)).slice(0, 3);
+    return { q, opts: shuffle([q].concat(others)) };
+  });
+  quiz = { type, questions, idx: 0, correct: 0, streak: 0, q: null, currentOpts: [] };
+  document.getElementById("quizStartCard").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+  document.getElementById("quizPlay").style.display = "block";
+  statRender();
+  renderQuizQ();
+}
+function renderQuizQ(){
+  const item = quiz.questions[quiz.idx];
+  quiz.currentOpts = item.opts;
+  quiz.q = item.q;
+  const qp = document.getElementById("quizQuestion");
+  const typeLabel = quiz.type === "listening"
+    ? "🎧 Listen — what does it mean?"
+    : "📖 Meaning — what does this mean?";
+  if(quiz.type === "listening"){
+    qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script" style="font-size:2.4rem">🔊</div>' +
+      '<div class="q-ph">Tap “Replay audio” if you missed it</div>';
+    setTimeout(()=>speak(item.q.th, 0.85), 250);
+  } else {
+    qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script">' + esc(item.q.th) + "</div>" +
+      (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
+  }
+  document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
+  const wrap = document.getElementById("quizOpts");
+  wrap.innerHTML = item.opts.map((o, i)=>
+    '<button class="opt-btn" data-qi="' + i + '">' +
+      (o.en ? "🇬🇧 " + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "🇵🇭 " + esc(o.tl) : "") +
+    "</button>"
+  ).join("");
+  wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
+}
+function answerQuiz(i, btn){
+  const opts = quiz.currentOpts;
+  const chosen = opts[i];
+  const correct = chosen.id === quiz.q.id;
+  document.querySelectorAll("#quizOpts .opt-btn").forEach(b=>{
+    b.disabled = true;
+    const oi = parseInt(b.dataset.qi, 10);
+    if(opts[oi].id === quiz.q.id) b.classList.add("correct");
+  });
+  if(correct){
+    quiz.correct++;
+    quiz.streak++;
+    if(quiz.streak > state.bestStreak){
+      state.bestStreak = quiz.streak;
+      persistScore();
+    }
+    const pts = 10 + (quiz.streak - 1) * 5;
+    addXp(pts);
+    sfxSuccess();
+    toast("Tama! 🔥 " + quiz.streak + " streak — +" + pts + " XP");
+  } else {
+    btn.classList.add("wrong");
+    quiz.streak = 0;
+    sfxError();
+    toast("Mali — the correct answer is highlighted");
+  }
+  statRender();
+  setTimeout(()=>{
+    quiz.idx++;
+    if(quiz.idx >= quiz.questions.length) finishQuiz();
+    else renderQuizQ();
+  }, correct ? 900 : 1500);
+}
+function finishQuiz(){
+  const total = quiz.questions.length;
+  const pct = Math.round(quiz.correct / total * 100);
+  const emoji = pct === 100 ? "🏆" : pct >= 70 ? "🎉" : pct >= 40 ? "💪" : "📚";
+  document.getElementById("quizPlay").style.display = "none";
+  document.getElementById("quizResult").style.display = "block";
+  document.getElementById("resultEmoji").textContent = emoji;
+  document.getElementById("resultTitle").textContent = quiz.correct + " / " + total + " correct";
+  let detail = "";
+  if(pct === 100) detail = "Perpekto! Ang galing mo — parang native na! ";
+  else if(pct >= 70) detail = "Ang galing! Keep the streak going. ";
+  else if(pct >= 40) detail = "Ayos lang yan — practice pa more. ";
+  else detail = "Kaya mo yan! Review the phrasebook and try again. ";
+  detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp;
+  document.getElementById("resultDetail").textContent = detail;
+  if(pct >= 70) sfxBigSuccess(); else sfxSuccess();
+}
+function endQuizEarly(){
+  sfxClick();
+  quiz = null;
+  document.getElementById("quizPlay").style.display = "none";
+  document.getElementById("quizStartCard").style.display = "block";
+}
+
+/* ============================================================
+   SETTINGS MODAL
+   ============================================================ */
+const settingsModal = document.getElementById("settingsModal");
+document.getElementById("settingsBtn").addEventListener("click", ()=>{
+  sfxClick();
+  document.getElementById("apiKeyInput").value = state.apiKey;
+  document.getElementById("testStatus").innerHTML = "";
+  settingsModal.classList.add("show");
+});
+document.getElementById("closeSettings").addEventListener("click", ()=>{
+  sfxClick();
+  settingsModal.classList.remove("show");
+});
+settingsModal.addEventListener("click", e=>{
+  if(e.target === settingsModal) settingsModal.classList.remove("show");
+});
+document.getElementById("eyeBtn").addEventListener("click", ()=>{
+  const inp = document.getElementById("apiKeyInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+});
+document.getElementById("saveKeyBtn").addEventListener("click", ()=>{
+  sfxPop();
+  const val = document.getElementById("apiKeyInput").value.trim();
+  state.apiKey = val;
+  if(val){
+    localStorage.setItem(LS.key, val);
+    toast("API key saved 💾");
+    document.getElementById("testStatus").innerHTML = '<span style="color:var(--good)">✅ Key saved. Tap “Test connection” to verify it works.</span>';
+  } else {
+    localStorage.removeItem(LS.key);
+    toast("API key removed — offline mode");
+    document.getElementById("testStatus").innerHTML = '<span style="color:#92400e">📴 No key — the app will use the offline dictionary.</span>';
+  }
+  updateApiPill();
+});
+document.getElementById("clearKeyBtn").addEventListener("click", ()=>{
+  sfxError();
+  state.apiKey = "";
+  localStorage.removeItem(LS.key);
+  document.getElementById("apiKeyInput").value = "";
+  updateApiPill();
+  document.getElementById("testStatus").innerHTML = '<span style="color:var(--bad)">🗑️ Key removed from this device.</span>';
+  toast("API key removed — offline mode");
+});
+document.getElementById("testKeyBtn").addEventListener("click", async ()=>{
+  const status = document.getElementById("testStatus");
+  const key = document.getElementById("apiKeyInput").value.trim();
+  if(!key){
+    status.innerHTML = '<span style="color:var(--bad)">⚠️ Paste your API key first.</span>';
+    sfxError();
+    return;
+  }
+  status.innerHTML = '<span class="muted">⏳ Testing connection to Lingvanex…</span>';
+  const savedKey = state.apiKey;
+  state.apiKey = key;
+  try{
+    const r = await apiTranslate("Hello", "en_US", "th_TH");
+    state.online = true; updateApiPill();
+    sfxSuccess();
+    status.innerHTML = '<span style="color:var(--good)">✅ Connected! Lingvanex replied: <b class="thai-font">' +
+      esc(r.text) + '</b> <i>(' + esc(r.translit || "sawatdi") + ")</i></span>";
+    toast("API connection successful 🎉");
+  }catch(err){
+    state.apiKey = savedKey;
+    state.online = false; updateApiPill();
+    sfxError();
+    let why;
+    if(err.kind === "auth") why = "key was rejected (401/403 — check that it is active)";
+    else if(err.kind === "network") why = "network request failed (no internet, or CORS blocked on this device)";
+    else if(err.kind === "http") why = "server error " + err.status;
+    else why = "unexpected response: " + esc(err.message);
+    status.innerHTML = '<span style="color:var(--bad)">❌ Test failed — ' + why + ".</span>";
+  }
+});
+document.getElementById("exportFavesBtn").addEventListener("click", ()=>{
+  const data = {
+    favorites: [...state.faves],
+    saved: state.saved,
+    xp: state.xp,
+    bestStreak: state.bestStreak
+  };
+  const text = JSON.stringify(data, null, 2);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      ()=>toast("Favorites backup copied to clipboard 📤"),
+      ()=>toast("Copy failed — clipboard blocked")
+    );
+  } else {
+    toast("Clipboard not available on this device");
+  }
+});
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+document.querySelectorAll("nav.bottom button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    sfxClick();
+    const target = btn.dataset.view;
+    document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
+    if(target === "phrasebook") renderPhrasebook();
+    if(target === "flashcards") buildDeck();
+    if(target === "quiz") statRender();
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  updateApiPill();
+  renderPoliteness();
+  renderPhrasebook();
+  buildDeck();
+  statRender();
+  if(!state.apiKey){
+    setModeBanner("warn", "<b>Offline mode.</b> Add your Lingvanex API key in ⚙️ Settings to unlock unlimited live translation. The 70-phrase dictionary, phrasebook, flashcards, quiz and Thai audio all work without it.");
+  }
+  if("speechSynthesis" in window){
+    speechSynthesis.getVoices();
+  }
+})();
+</script>
+
+</body>
+</html>
