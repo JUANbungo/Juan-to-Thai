@@ -2502,6 +2502,8 @@ document.getElementById("genderSeg").addEventListener("click", e=>{
   refreshLearningUI();
   renderPoliteness();
 });
+let history = [];
+try{ history = JSON.parse(localStorage.getItem("juanToThai_history") || "[]"); }catch(_){ history = []; }
 function refreshLearningUI(){
   const hr = document.getElementById("hideRomanToggle");
   const pt = document.getElementById("pinoyToggle");
@@ -2931,8 +2933,6 @@ applyTheme(localStorage.getItem("jt_theme") || "olive");
 /* ============================================================
    TRANSLATION HISTORY & SHOW LOCAL
    ============================================================ */
-let history = [];
-try{ history = JSON.parse(localStorage.getItem("juanToThai_history") || "[]"); }catch(_){ history = []; }
 function persistHistory(){ localStorage.setItem("juanToThai_history", JSON.stringify(history.slice(0, 200))); }
 function pushHistory(res, srcText, from, to){
   try{
