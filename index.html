@@ -468,7 +468,7 @@
         <div class="tagline">Tagalog · English · Thai translator &amp; phrasebook</div>
       </div>
     </div>
-    <span id="apiPill" class="api-pill offline">Offline</span>
+    <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="apiPill" class="api-pill offline">Offline</span>
     <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app">📲</button>
     <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme">🎨</button>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
@@ -796,6 +796,25 @@
       <button class="btn btn-danger btn-sm" id="clearKeyBtn" style="margin-top:6px">🗑️ Remove key</button>
     </div>
 
+    <div class="section-label">Speaker voice <span class="muted">(Thai audio)</span></div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center">
+      <select id="voiceSelect" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem"></select>
+      <button class="btn btn-ghost btn-sm" id="voicePreviewBtn">&#128266;</button>
+    </div>
+    <p class="muted" style="margin-top:6px;font-size:.76rem">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
+
+    <div class="section-label">Speaker gender</div>
+    <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="poly-chip" data-g="male">&#9794; Khrap (lalaki)</button>
+      <button class="poly-chip" data-g="female">&#9792; Kha (babae)</button>
+      <button class="poly-chip" data-g="casual">&#128526; Casual</button>
+    </div>
+
+    <div class="section-label">Learning preferences</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="hideRomanToggle"> &#128584; Hide romanization (advanced practice)</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="pinoyToggle"> &#127463;&#127475; Pinoy Phonetics guide</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> &#129331; Street Talk register (casual spoken Thai)</label>
+
     <div class="howto">
       <b>3-tier translation engine:</b> ① <b>✨ Gemini AI</b> (if you saved a key — natural Thai with romanization,
       Pinoy phonetics and politeness style) → ② <b>🌐 MyMemory</b> (automatic fallback, free, no key needed)
@@ -950,7 +969,7 @@ const state = {
   saved: JSON.parse(localStorage.getItem(LS.saved) || "[]"),
   xp: parseInt(localStorage.getItem(LS.xp) || "0", 10),
   bestStreak: parseInt(localStorage.getItem(LS.best) || "0", 10),
-  politeness: "casual",
+  politeness: localStorage.getItem("jt_politeness") || "casual",
   currentCat: "greetings",
   deckMode: "all",
   lastResult: null,
@@ -1068,6 +1087,7 @@ async function geminiTranslate(text, from, to, bridgeLang){
     "Translate the given text. Source language: " + srcName + (from === "auto" ? " (auto-detect the language)" : "") +
     ". Target language: " + tgtName + ".\n" +
     "Thai politeness style: " + politenessDirective() + ".\n" +
+    (state.street ? "Register: real spoken street Thai - natural casual everyday speech (shortened words and slang are fine), not stiff textbook Thai.\n" : "") +
     (bridgeName ? "Also translate the SAME input into " + bridgeName + " and return it as 'bridge'.\n" : "") +
     (isThaiOut
       ? "'romanization' = standard Thai romanization with tone hints (e.g. 'sà-wàt-dii khráp'). 'pinoy_phonetics' = a Tagalog-friendly way to read it (e.g. 'sa-wat-di krap'). 'note' = ONE short cultural or politeness tip written in Tagalog, empty string if none.\n"
@@ -1219,41 +1239,51 @@ const THAI_FINAL = {
   "\u0e08":"t","\u0e0a":"t","\u0e0b":"t","\u0e10":"t","\u0e14":"t","\u0e15":"t","\u0e16":"t","\u0e1a":"p","\u0e23":"n","\u0e25":"n"
 };
 const THAI_TONE = { "\u0e48":"\u0300", "\u0e49":"\u0302", "\u0e4a":"\u0301", "\u0e4b":"\u030c" };
+const THAI_CLASS = {
+  "\u0e01":"M","\u0e08":"M","\u0e0e":"M","\u0e0f":"M","\u0e14":"M","\u0e15":"M","\u0e1a":"M","\u0e1b":"M","\u0e2d":"M",
+  "\u0e02":"H","\u0e03":"H","\u0e09":"H","\u0e10":"H","\u0e16":"H","\u0e1c":"H","\u0e1d":"H","\u0e28":"H","\u0e29":"H","\u0e2a":"H","\u0e2b":"H",
+  "\u0e04":"L","\u0e05":"L","\u0e06":"L","\u0e07":"L","\u0e0a":"L","\u0e0b":"L","\u0e0c":"L","\u0e0d":"L","\u0e11":"L","\u0e12":"L","\u0e13":"L",
+  "\u0e17":"L","\u0e18":"L","\u0e19":"L","\u0e1e":"L","\u0e1f":"L","\u0e20":"L","\u0e21":"L","\u0e22":"L","\u0e23":"L","\u0e25":"L","\u0e27":"L","\u0e2e":"L"
+};
 const THAI_ROMAN_EXC = {
-  "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35":"sawatdi",
-  "\u0e2a\u0e1a\u0e32\u0e22":"sabai",
-  "\u0e02\u0e2d\u0e1a\u0e04\u0e38\u0e13":"khopkhun",
-  "\u0e2d\u0e23\u0e48\u0e2d\u0e22":"aroi",
-  "\u0e44\u0e21\u0e48":"mai",
-  "\u0e40\u0e1c\u0e47\u0e14":"phet",
-  "\u0e2b\u0e34\u0e27":"hiu",
-  "\u0e02\u0e49\u0e32\u0e27":"khao",
-  "\u0e19\u0e49\u0e33":"nam",
-  "\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48":"thaorai",
-  "\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e49\u0e33":"hongnam",
-  "\u0e25\u0e32\u0e01\u0e48\u0e2d\u0e19":"laagon",
-  "\u0e02\u0e2d\u0e42\u0e17\u0e29":"khothot",
-  "\u0e1c\u0e21":"phom",
-  "\u0e09\u0e31\u0e19":"chan",
-  "\u0e14\u0e34\u0e0a\u0e31\u0e48\u0e19":"dichan",
-  "\u0e04\u0e23\u0e31\u0e1a":"khrap",
-  "\u0e04\u0e48\u0e30":"kha",
-  "\u0e04\u0e30":"kha",
+  "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35":"s\u00e0-w\u00e0t-dii",
+  "\u0e2a\u0e1a\u0e32\u0e22":"s\u00e0-baai",
+  "\u0e02\u0e2d\u0e1a\u0e04\u0e38\u0e13":"kh\u00f2p-khun",
+  "\u0e2d\u0e23\u0e48\u0e2d\u0e22":"a-r\u00f2i",
+  "\u0e44\u0e21\u0e48":"m\u00e2i",
+  "\u0e40\u0e1c\u0e47\u0e14":"ph\u00e8t",
+  "\u0e2b\u0e34\u0e27":"h\u01d0u",
+  "\u0e02\u0e49\u0e32\u0e27":"kh\u00e2ao",
+  "\u0e19\u0e49\u0e33":"n\u00e1m",
+  "\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48":"th\u00e0o-r\u01cei",
+  "\u0e2b\u0e49\u0e2d\u0e07\u0e19\u0e49\u0e33":"h\u00f4ng-n\u00e1m",
+  "\u0e25\u0e32\u0e01\u0e48\u0e2d\u0e19":"laa-g\u00f2on",
+  "\u0e02\u0e2d\u0e42\u0e17\u0e29":"kh\u01d2o-th\u00f4ot",
+  "\u0e1c\u0e21":"ph\u01d2m",
+  "\u0e09\u0e31\u0e19":"ch\u01cen",
+  "\u0e14\u0e34\u0e0a\u0e31\u0e48\u0e19":"d\u00ec-ch\u01cen",
+  "\u0e04\u0e23\u0e31\u0e1a":"khr\u00e1p",
+  "\u0e04\u0e48\u0e30":"kh\u00e2",
+  "\u0e04\u0e30":"kh\u00e1",
   "\u0e44\u0e17\u0e22":"thai",
-  "\u0e01\u0e23\u0e38\u0e07\u0e40\u0e17\u0e1e":"krungthep",
-  "\u0e2d\u0e22\u0e39\u0e48":"yuu",
-  "\u0e2d\u0e30\u0e44\u0e23":"arai",
-  "\u0e2a\u0e19\u0e43\u0e08":"sonthai",
-  "\u0e21\u0e32\u0e01":"maak",
-  "\u0e2b\u0e19\u0e48\u0e2d\u0e22":"noi",
-  "\u0e40\u0e17\u0e35\u0e48\u0e22\u0e27":"thiao",
-  "\u0e15\u0e25\u0e32\u0e14":"talat",
+  "\u0e01\u0e23\u0e38\u0e07\u0e40\u0e17\u0e1e":"krung-th\u00eaep",
+  "\u0e2d\u0e22\u0e39\u0e48":"y\u00f9u",
+  "\u0e2d\u0e30\u0e44\u0e23":"a-rai",
+  "\u0e2a\u0e19\u0e43\u0e08":"s\u01d2n-jai",
+  "\u0e21\u0e32\u0e01":"m\u00e2ak",
+  "\u0e2b\u0e19\u0e48\u0e2d\u0e22":"n\u00f2oi",
+  "\u0e40\u0e17\u0e35\u0e48\u0e22\u0e27":"th\u00eeao",
+  "\u0e15\u0e25\u0e32\u0e14":"t\u00e0-l\u00e0at",
   "\u0e40\u0e2d\u0e32":"ao",
-  "\u0e43\u0e2b\u0e49":"hai",
+  "\u0e43\u0e2b\u0e49":"h\u00e2i",
   "\u0e44\u0e1b":"pai",
   "\u0e21\u0e32":"maa",
-  "\u0e0a\u0e2d\u0e1a":"chop",
-  "\u0e40\u0e17\u0e48\u0e32":"thao"
+  "\u0e0a\u0e2d\u0e1a":"ch\u00f4p",
+  "\u0e40\u0e17\u0e48\u0e32":"th\u00e0o",
+  "\u0e15\u0e23\u0e07":"trong",
+  "\u0e22\u0e34\u0e19\u0e14\u0e35":"yin-dii",
+  "\u0e14\u0e49\u0e27\u0e22":"d\u00fbay",
+  "\u0e40\u0e08\u0e47\u0e1a\u0e15\u0e23\u0e07\u0e19\u0e35\u0e49":"ch\u00e8p-trong-n\u00edi"
 };
 
 function romanizeThai(text){
@@ -1296,32 +1326,46 @@ function romanizeThai(text){
         if(k2 < word.length && isC(word[k2])){ j = k2; }
       }
       let base = THAI_INITIAL[word[j]];
+      let cls = (j > i && word[i] === "\u0e2b") ? "H" : (THAI_CLASS[word[j]] || "M");
       let k = j + 1;
       /* medials ร ล ว */
       if(k < word.length && (word[k] === "\u0e23" || word[k] === "\u0e25")){
         let k2 = k + 1;
         while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
-        if(k2 < word.length && (isV(word[k2]) || isPre(word[k2]) || word[k2] === "\u0e2d")){
+        let medial = false;
+        if(k2 < word.length){
+          const n1 = word[k2];
+          if(isV(n1) || isPre(n1) || n1 === "\u0e2d"){ medial = n1 !== "\u0e31"; }
+          else if(isC(n1)){
+            const n2 = word[k2 + 1];
+            medial = n2 === undefined || (!isV(n2) && !isPre(n2) && n2 !== "\u0e4c");
+          }
+        }
+        if(medial){
           base += word[k] === "\u0e23" ? "r" : "l";
           k++;
         }
       } else if(k < word.length && word[k] === "\u0e27"){
         let k2 = k + 1;
         while(k2 < word.length && THAI_TONE[word[k2]]) k2++;
-        if(k2 < word.length && (isV(word[k2]) || isPre(word[k2])) && word[k2] !== "\u0e31"){
+        if(k2 < word.length && (isV(word[k2]) || isPre(word[k2]) || word[k2] === "\u0e22") && word[k2] !== "\u0e31"){
           base += "w"; k++;
         }
       }
       let tone = "";
       while(k < word.length && THAI_TONE[word[k]]){ tone = tone || THAI_TONE[word[k]]; k++; }
       let nucleus = pre;
+      let vlong = pre ? true : false;
       while(k < word.length && isV(word[k])){
         const v = word[k];
-        if(v === "\u0e31" && k + 1 < word.length && word[k + 1] === "\u0e27"){ nucleus += "ua"; k += 2; continue; }
+        if(v === "\u0e31" && k + 1 < word.length && word[k + 1] === "\u0e27"){ nucleus += "ua"; vlong = true; k += 2; continue; }
+        if(pre && v === "\u0e30"){ vlong = false; k++; continue; }
         nucleus += VOWEL_SIGNS[v] || "";
+        if("\u0e32\u0e33\u0e35\u0e37\u0e39".indexOf(v) >= 0) vlong = true;
+        else if("\u0e31\u0e34\u0e36\u0e38\u0e30\u0e47".indexOf(v) >= 0) vlong = false;
         k++;
       }
-      if(k < word.length && word[k] === "\u0e2d" && !nucleus){ nucleus += "o"; k++; }
+      if(k < word.length && word[k] === "\u0e2d" && !nucleus){ nucleus += "o"; vlong = true; k++; }
       while(k < word.length && THAI_TONE[word[k]]){ tone = tone || THAI_TONE[word[k]]; k++; }
       /* coda: consonant that is NOT the onset of the next syllable */
       let coda = "";
@@ -1341,11 +1385,18 @@ function romanizeThai(text){
         else if(nextIsPre) take = true;
         else if(nextIsO) take = shortVowel && deadStop;
         if(take){
-          if(fin && !(nucleus === "ai" && (word[k] === "\u0e25" || word[k] === "\u0e23"))){ coda = fin; }
+          if(fin && !(nucleus === "ai" && (word[k] === "\u0e25" || word[k] === "\u0e23" || word[k] === "\u0e22"))){ coda = fin; }
           k++;
         }
       }
-      if(!nucleus) nucleus = syls.length > 0 ? "a" : "o";
+      if(!nucleus){ nucleus = syls.length > 0 ? "a" : "o"; vlong = nucleus === "o"; }
+      if(!tone){
+        const stopCoda = coda === "k" || coda === "t" || coda === "p";
+        const dead = stopCoda || (!coda && !vlong);
+        if(cls === "H") tone = dead ? "\u0300" : "\u030c";
+        else if(cls === "M") tone = dead ? "\u0300" : "";
+        else tone = !vlong ? "\u0301" : (dead ? "\u0302" : "");
+      }
       syls.push({ base, nucleus, tone, coda });
       i = k > i ? k : i + 1;
     }
@@ -1362,8 +1413,85 @@ function romanizeThai(text){
 }
 
 
+function pinoyRomanize(roman){
+  if(!roman) return "";
+  let r = String(roman).normalize("NFD").replace(/[\u0300-\u030f]/g, "").normalize("NFC");
+  r = r
+    .replace(/ph/g, "p")
+    .replace(/th/g, "t")
+    .replace(/kh/g, "k")
+    .replace(/aa/g, "a")
+    .replace(/ii/g, "i")
+    .replace(/uu/g, "u")
+    .replace(/ue/g, "u")
+    .replace(/ae/g, "e")
+    .replace(/ao/g, "aw")
+    .replace(/ua/g, "wa")
+    .replace(/ai/g, "ay");
+  return r;
+}
+
+
+const EXTRA_PHRASES = [
+  {id:"x01", cat:"food", en:"Water, please", tl:"Tubig po", th:"ขอน้ำเปล่า", ph:"khɔ̌ɔ nâm plào", note:"น้ำเปล่า = plain water."},
+  {id:"x02", cat:"food", en:"Coffee", tl:"Kape", th:"กาแฟ", ph:"gaa-fae"},
+  {id:"x03", cat:"food", en:"Chicken", tl:"Manok", th:"ไก่", ph:"kài"},
+  {id:"x04", cat:"food", en:"Pork", tl:"Baboy", th:"หมู", ph:"mǔu"},
+  {id:"x05", cat:"food", en:"Beef", tl:"Karneng baka", th:"เนื้อ", ph:"núea"},
+  {id:"x06", cat:"food", en:"Seafood", tl:"Seafood", th:"อาหารทะเล", ph:"aa-hǎan thá-lee"},
+  {id:"x07", cat:"food", en:"Chicken rice", tl:"Manok at kanin", th:"ข้าวมันไก่", ph:"khâao-man-gài", note:"Sikat na Thai dish — khâao man gài."},
+  {id:"x08", cat:"food", en:"Noodles", tl:"Pancit", th:"ก๋วยเตี๋ยว", ph:"gǔay-tǐao"},
+  {id:"x09", cat:"food", en:"Papaya salad", tl:"Ensaladang papaya", th:"ส้มตำ", ph:"sôm-tam", note:"Maanghang na sikat — sabihin 'mai phet' kung ayaw mo ng anghang."},
+  {id:"x10", cat:"food", en:"Fried rice", tl:"Sinangag", th:"ข้าวผัด", ph:"khâao-phàt"},
+  {id:"x11", cat:"food", en:"Tofu", tl:"Tofu", th:"เต้าหู้", ph:"tâu-hûu"},
+  {id:"x12", cat:"food", en:"Egg", tl:"Itlog", th:"ไข่", ph:"khài"},
+  {id:"x13", cat:"food", en:"I'm full", tl:"Busog na ako", th:"อิ่มแล้ว", ph:"ìm-láeo"},
+  {id:"x14", cat:"food", en:"Cold water", tl:"Malamig na tubig", th:"น้ำเย็น", ph:"nâm yen"},
+  {id:"x15", cat:"food", en:"Ice", tl:"Yelo", th:"น้ำแข็ง", ph:"nâm khǎeng"},
+  {id:"x16", cat:"food", en:"Fruit", tl:"Prutas", th:"ผลไม้", ph:"phǒn-lá-mái"},
+  {id:"x17", cat:"food", en:"Mango sticky rice", tl:"Mango sticky rice", th:"ข้าวเหนียวมะม่วง", ph:"khâao-nǐao má-mûang"},
+  {id:"x18", cat:"food", en:"No sugar, please", tl:"Walang asukal", th:"ไม่ใส่น้ำตาล", ph:"mâi sài nâm-taan"},
+  {id:"x19", cat:"food", en:"Very delicious!", tl:"Ang sarap!", th:"อร่อยมาก", ph:"a-ròi mâak"},
+  {id:"x20", cat:"transport", en:"Taxi", tl:"Taksi", th:"แท็กซี่", ph:"thɛ́k-sîi"},
+  {id:"x21", cat:"transport", en:"Airport", tl:"Paliparan", th:"สนามบิน", ph:"sà-nǎam-bin"},
+  {id:"x22", cat:"transport", en:"Motorbike taxi", tl:"Habal-habal", th:"วินมอเตอร์ไซค์", ph:"win mɔɔ-dtêe-sai"},
+  {id:"x23", cat:"transport", en:"Turn left", tl:"Kumaliwa", th:"เลี้ยวซ้าย", ph:"líao sáai"},
+  {id:"x24", cat:"transport", en:"Is it far?", tl:"Malayo ba?", th:"ไกลไหม", ph:"glai mǎi"},
+  {id:"x25", cat:"transport", en:"Is it near?", tl:"Malapit ba?", th:"ใกล้ไหม", ph:"glâi mǎi"},
+  {id:"x26", cat:"transport", en:"Skytrain (BTS)", tl:"BTS", th:"รถไฟฟ้า", ph:"rôht-fai-fáa"},
+  {id:"x27", cat:"transport", en:"Bus stop", tl:"Hintuan ng bus", th:"ป้ายรถเมล์", ph:"pâai rôht-mee"},
+  {id:"x28", cat:"shopping", en:"Cheap", tl:"Mura", th:"ถูก", ph:"thûuk"},
+  {id:"x29", cat:"shopping", en:"Money", tl:"Pera", th:"เงิน", ph:"ngən"},
+  {id:"x30", cat:"shopping", en:"Receipt, please", tl:"Resibo po", th:"ขอใบเสร็จ", ph:"khɔ̌ɔ bai-sòt"},
+  {id:"x31", cat:"shopping", en:"Bag, please", tl:"Plastik po", th:"ขอถุง", ph:"khɔ̌ɔ tǔng"},
+  {id:"x32", cat:"shopping", en:"What time do you open?", tl:"Anong oras kayo nagbubukas?", th:"เปิดกี่โมง", ph:"pə̀ət gìi moong"},
+  {id:"x33", cat:"shopping", en:"What time do you close?", tl:"Anong oras kayo nagsasara?", th:"ปิดกี่โมง", ph:"pìt gìi moong"},
+  {id:"x34", cat:"shopping", en:"Can I try it on?", tl:"Puwede ba itong sukatin?", th:"ลองได้ไหม", ph:"lɔɔng dâi mǎi"},
+  {id:"x35", cat:"greetings", en:"Good morning", tl:"Magandang umaga", th:"สวัสดีตอนเช้า", ph:"sà-wàt-dii tɔɔn cháao"},
+  {id:"x36", cat:"greetings", en:"Good night", tl:"Magandang gabi", th:"ราตรีสวัสดิ์", ph:"raa-trii sà-wàt"},
+  {id:"x37", cat:"greetings", en:"Long time no see", tl:"Ang tagal nating hindi nagkita", th:"ไม่เจอกันนาน", ph:"mâi jəə gan naan"},
+  {id:"x38", cat:"greetings", en:"Good luck!", tl:"Good luck!", th:"ขอให้โชคดี", ph:"khɔ̌ɔ chôok-dii"},
+  {id:"x39", cat:"greetings", en:"Congratulations!", tl:"Congratulations!", th:"ยินดีด้วย", ph:"yin-dii dûay"},
+  {id:"x40", cat:"greetings", en:"Take care", tl:"Ingat", th:"ดูแลตัวเองด้วย", ph:"duu-lae tua-eeng dûay"},
+  {id:"x41", cat:"greetings", en:"Welcome", tl:"Maligayang pagdating", th:"ยินดีต้อนรับ", ph:"yin-dii tɔ̂ɔn-ráp"},
+  {id:"x42", cat:"dating", en:"Handsome", tl:"Gwapo", th:"หล่อ", ph:"làw"},
+  {id:"x43", cat:"dating", en:"Are you single?", tl:"Single ka ba?", th:"มีแฟนไหม", ph:"mii faen mǎi", note:"มีแฟนไหม literally 'may jowa ka ba?'"},
+  {id:"x44", cat:"dating", en:"What do you like doing?", tl:"Anong hilig mo?", th:"ชอบทำอะไรตอนว่าง", ph:"chɔ̂op tham a-rai tɔɔn wâang"},
+  {id:"x45", cat:"dating", en:"What's your job?", tl:"Anong trabaho mo?", th:"ทำงานอะไร", ph:"tham-ngaan a-rai"},
+  {id:"x46", cat:"dating", en:"You make me happy", tl:"Pinapasaya mo ako", th:"คุณทำให้ฉันมีความสุข", ph:"khun tham hâi chǎn mii khwaam-sùk"},
+  {id:"x47", cat:"emergency", en:"I'm sick", tl:"May sakit ako", th:"ฉันไม่สบาย", ph:"chǎn mâi sà-baai"},
+  {id:"x48", cat:"emergency", en:"I have an allergy", tl:"May allergy ako", th:"ฉันแพ้", ph:"chǎn phɛ́ɛ"},
+  {id:"x49", cat:"emergency", en:"Allergic to peanuts", tl:"Allergic sa mani", th:"แพ้ถั่ว", ph:"phɛ́ɛ thûa", note:"Mahalaga ito — maraming mani sa Thai food!"},
+  {id:"x50", cat:"emergency", en:"I need a doctor", tl:"Kailangan ko ng doktor", th:"ฉันต้องการหมอ", ph:"chǎn tɔ̂ɔng-gaan mɔ̌ɔ"},
+  {id:"x51", cat:"emergency", en:"It hurts here", tl:"Masakit dito", th:"เจ็บตรงนี้", ph:"jèp trɔɔng-níi"},
+  {id:"x52", cat:"emergency", en:"Pharmacy", tl:"Botika", th:"ร้านขายยา", ph:"rán-khaai-yaa"},
+  {id:"x53", cat:"emergency", en:"Embassy", tl:"Embahada", th:"สถานทูต", ph:"sà-thǎan-thûut"},
+  {id:"x54", cat:"emergency", en:"My wallet is lost", tl:"Nawala ang wallet ko", th:"กระเป๋าสตางค์หาย", ph:"kra-pǎo sà-taang hǎai"},
+  {id:"x55", cat:"emergency", en:"Thief!", tl:"Mandurukot!", th:"ขโมย!", ph:"khà-mooi!"}
+];
+
 function allPhrases(){
-  return PHRASES.concat(state.saved);
+  return PHRASES.concat(EXTRA_PHRASES).concat(state.saved);
 }
 
 function offlineLookup(text){
@@ -1450,6 +1578,7 @@ document.getElementById("polySeg").addEventListener("click", e=>{
   const b = e.target.closest("button[data-poly]");
   if(!b) return;
   state.politeness = b.dataset.poly;
+  localStorage.setItem("jt_politeness", state.politeness);
   sfxClick();
   renderPoliteness();
 });
@@ -1457,6 +1586,7 @@ document.getElementById("polyPreview").addEventListener("click", e=>{
   const c = e.target.closest(".poly-chip[data-poly]");
   if(!c) return;
   state.politeness = c.dataset.poly;
+  localStorage.setItem("jt_politeness", state.politeness);
   sfxPop();
   renderPoliteness();
 });
@@ -1509,14 +1639,15 @@ async function doTranslate(){
         }
       }
     }
-    if(to === "th_TH" && !outTranslit) outTranslit = romanizeThai(outText);
+    let autoRoman = false;
+    if(to === "th_TH" && !outTranslit){ outTranslit = romanizeThai(outText); autoRoman = true; }
 
     const bridge = (main.bridge && main.bridgeLang)
       ? { lang: main.bridgeLang, text: main.bridge, translit: "" }
       : null;
 
     state.lastResult = {
-      primary: { lang: to, text: outText, translit: outTranslit },
+      primary: { lang: to, text: outText, translit: outTranslit, auto: autoRoman },
       bridge: bridge,
       poly: usedPoly,
       pinoy: main.pinoy || "",
@@ -1571,6 +1702,7 @@ function renderOfflineResult(text, from, to, notice){
     engine: "offline",
     matched: match
   };
+  if(!match.ph && to === "th_TH") result.primary.auto = true;
   if(to === "th_TH"){
     const applied = applyPoliteness(result.primary.text);
     result.primary.text = applied.text;
@@ -1588,6 +1720,7 @@ function renderOfflineResult(text, from, to, notice){
 }
 
 function renderOutput(res, mode, matched){
+  renderOutput.lastArgs = { res, mode, matched };
   const area = document.getElementById("outputArea");
   const langName = LANG_NAMES[res.primary.lang] || res.primary.lang;
   const isThai = res.primary.lang === "th_TH";
@@ -1605,8 +1738,9 @@ function renderOutput(res, mode, matched){
   html += '<div class="out-card' + (isThai ? " thai" : "") + '">';
   html += '<div class="out-head"><span class="out-lang">' + (isThai ? "🇹🇭 " : "") + esc(langName) + " " + badge + "</span></div>";
   html += '<div class="out-text' + (isThai ? " thai-font" : "") + '">' + esc(res.primary.text) + "</div>";
-  if(res.primary.translit) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + "</i></div>";
-  if(res.pinoy) html += '<div class="out-translit">🇵🇭 <i>' + esc(res.pinoy) + "</i></div>";
+  if(res.primary.translit && !state.hideRoman) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + (res.primary.auto ? ' <span style="font-size:.75em;opacity:.65">(≈ auto)</span>' : "") + "</i></div>";
+  const pinoyLine = res.pinoy || (state.pinoy && res.primary.translit && !state.hideRoman ? pinoyRomanize(res.primary.translit) : "");
+  if(pinoyLine && !state.hideRoman) html += '<div class="out-translit">🇵🇭 <i>' + esc(pinoyLine) + "</i></div>";
   if(res.note) html += '<div class="p-note" style="margin-top:8px">💡 ' + esc(res.note) + "</div>";
   if(res.poly) html += '<div class="p-note">🙏 Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
   const outLang = outLangCode(res.primary.lang);
@@ -1756,7 +1890,9 @@ function renderPhrasebook(){
         '<div class="phrase-row"><span class="p-lang">🇬🇧 EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">🇵🇭 TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">🇹🇭 TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
-        (p.ph ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
+        (sayPh && !state.hideRoman ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
+        (state.pinoy && sayPh ? '<div class="phrase-row"><span class="p-lang">🇵🇭 PIN</span><span class="p-ph">' + esc(pinoyRomanize(sayPh)) + "</span></div>" : "") +
+        (state.street && window.JTT_CASUAL && JTT_CASUAL[p.th] ? '<div class="phrase-row"><span class="p-lang">🧑‍🎤 SLANG</span><span class="p-th thai-font">' + esc(JTT_CASUAL[p.th]) + "</span></div>" : "") +
       "</div>" +
       (p.note ? '<div class="p-note">📝 ' + esc(p.note) + "</div>" : "") +
       '<div class="phrase-actions">' +
@@ -1844,7 +1980,8 @@ function renderFlashDeck(){
       '<div class="flash-face flash-back">' +
         '<div class="flash-kicker">🇹🇭 Thai</div>' +
         '<div class="flash-word thai">' + esc(card.th) + "</div>" +
-        (cardPh ? '<div class="flash-sub"><i>' + esc(cardPh) + "</i></div>" : "") +
+        (cardPh && !state.hideRoman ? '<div class="flash-sub"><i>' + esc(cardPh) + "</i></div>" : "") +
+        (state.pinoy && cardPh ? '<div class="flash-sub"><i>🇵🇭 ' + esc(pinoyRomanize(cardPh)) + "</i></div>" : "") +
         (card.en ? '<div class="flash-sub" style="margin-top:6px">🇬🇧 ' + esc(card.en) + "</div>" : "") +
         (card.tl ? '<div class="flash-sub">🇵🇭 ' + esc(card.tl) + "</div>" : "") +
         '<button class="chip-btn" data-cardspeak style="margin-top:10px">🔊 Hear it</button>' +
@@ -1901,7 +2038,23 @@ function statRender(){
   document.getElementById("statStreak").textContent = quiz ? quiz.streak : 0;
   document.getElementById("statBest").textContent = state.bestStreak;
 }
+function touchDaily(){
+  const today = new Date().toDateString();
+  let d;
+  try{ d = JSON.parse(localStorage.getItem("jt_daily") || "") || { last:"", count:0 }; }
+  catch(e){ d = { last:"", count:0 }; }
+  if(d.last !== today){
+    const yest = new Date(Date.now() - 86400000).toDateString();
+    d.count = d.last === yest ? (d.count || 0) + 1 : 1;
+    d.last = today;
+    localStorage.setItem("jt_daily", JSON.stringify(d));
+  }
+  const pill = document.getElementById("dailyPill");
+  if(pill){ pill.style.display = ""; pill.textContent = "🔥 " + d.count; }
+  return d.count;
+}
 function addXp(n){
+  touchDaily();
   state.xp += n;
   persistScore();
   statRender();
@@ -2048,6 +2201,83 @@ document.getElementById("closeSettings").addEventListener("click", ()=>{
 settingsModal.addEventListener("click", e=>{
   if(e.target === settingsModal) settingsModal.classList.remove("show");
 });
+/* ============================================================
+   LEARNING PREFERENCES (voice picker, romanization, pinoy, street)
+   ============================================================ */
+state.hideRoman = localStorage.getItem("jt_hide_roman") === "1";
+state.pinoy = localStorage.getItem("jt_pinoy") === "1";
+state.street = localStorage.getItem("jt_street") === "1";
+state.voiceURI = localStorage.getItem("jt_voice_uri") || "";
+
+function populateVoices(){
+  const sel = document.getElementById("voiceSelect");
+  if(!sel || !("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices().filter(v=>{
+    const vl = String(v.lang || "").toLowerCase().replace("_", "-");
+    const nm = String(v.name || "").toLowerCase();
+    return vl.indexOf("th") === 0 || /thai/i.test(nm);
+  });
+  sel.innerHTML = '<option value="">\u2728 Auto (best female Thai voice)</option>' +
+    voices.map(v=>'<option value="' + esc(v.voiceURI) + '">' + esc(v.name) + " (" + esc(v.lang) + ")</option>").join("");
+  sel.value = state.voiceURI;
+  if(sel.value !== state.voiceURI) sel.value = "";
+}
+if("speechSynthesis" in window && speechSynthesis.addEventListener){
+  speechSynthesis.addEventListener("voiceschanged", populateVoices);
+}
+populateVoices();
+document.getElementById("voiceSelect").addEventListener("change", e=>{
+  state.voiceURI = e.target.value || "";
+  localStorage.setItem("jt_voice_uri", state.voiceURI);
+  sfxClick();
+  if(state.voiceURI) speak("สวัสดีครับ ยินดีที่ได้รู้จัก", 1.0, "th-TH");
+});
+document.getElementById("voicePreviewBtn").addEventListener("click", ()=>{
+  sfxClick();
+  speak("สวัสดีครับ ยินดีที่ได้รู้จัก", 1.0, "th-TH");
+});
+document.getElementById("hideRomanToggle").addEventListener("change", e=>{
+  state.hideRoman = e.target.checked;
+  localStorage.setItem("jt_hide_roman", state.hideRoman ? "1" : "0");
+  sfxClick(); refreshLearningUI();
+});
+document.getElementById("pinoyToggle").addEventListener("change", e=>{
+  state.pinoy = e.target.checked;
+  localStorage.setItem("jt_pinoy", state.pinoy ? "1" : "0");
+  sfxClick(); refreshLearningUI();
+});
+document.getElementById("streetToggle").addEventListener("change", e=>{
+  state.street = e.target.checked;
+  localStorage.setItem("jt_street", state.street ? "1" : "0");
+  sfxClick(); refreshLearningUI();
+  toast(state.street ? "🧑‍🎤 Street Talk ON — casual spoken Thai" : "📖 Textbook mode ON");
+});
+document.getElementById("genderSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-g]");
+  if(!b) return;
+  state.politeness = b.dataset.g;
+  localStorage.setItem("jt_politeness", state.politeness);
+  sfxClick();
+  refreshLearningUI();
+  renderPoliteness();
+});
+function refreshLearningUI(){
+  const hr = document.getElementById("hideRomanToggle");
+  const pt = document.getElementById("pinoyToggle");
+  const st = document.getElementById("streetToggle");
+  if(hr) hr.checked = state.hideRoman;
+  if(pt) pt.checked = state.pinoy;
+  if(st) st.checked = state.street;
+  document.querySelectorAll("#genderSeg button").forEach(b=>b.classList.toggle("sel", b.dataset.g === state.politeness));
+  if(typeof renderPoliteness === "function") renderPoliteness();
+  if(typeof renderPhrasebook === "function") renderPhrasebook();
+  if(typeof renderFlashDeck === "function") renderFlashDeck();
+  if(typeof renderHistory === "function") renderHistory();
+  const la = renderOutput.lastArgs;
+  if(la) renderOutput(la.res, la.mode, la.matched);
+}
+refreshLearningUI();
+
 document.getElementById("eyeBtn").addEventListener("click", ()=>{
   const inp = document.getElementById("apiKeyInput");
   inp.type = inp.type === "password" ? "text" : "password";
@@ -2132,6 +2362,10 @@ function voiceFor(lang){
   const norm = l => String(l || "").toLowerCase().replace("_", "-");
   const voices = speechSynthesis.getVoices();
   const want = norm(lang);
+  if(want === "th-th" && state.voiceURI){
+    const chosen = voices.find(v => v.voiceURI === state.voiceURI);
+    if(chosen) return chosen;
+  }
   const isThai = want === "th-th";
   const isFil = want === "fil-ph";
   const scored = [];
@@ -2354,7 +2588,7 @@ function renderScanOutput(original, results){
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
       '<div class="out-text' + (r.lang === "th_TH" ? " thai-font" : "") + '">' + esc(r.text) + "</div>" +
-      (r.translit ? '<div class="out-translit">🔈 <i>' + esc(r.translit) + "</i></div>" : "") +
+      (r.translit && !state.hideRoman ? '<div class="out-translit">🔈 <i>' + esc(r.translit) + "</i></div>" : "") +
       (r.pinoy ? '<div class="out-translit">🇵🇭 <i>' + esc(r.pinoy) + "</i></div>" : "") +
       '<div class="out-actions">' +
         '<button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🔊 Hear it</button>' +
@@ -2559,7 +2793,7 @@ function renderHistory(){
     '<div class="hist-item" data-hid="' + h.id + '">' +
       '<div class="hist-main">' +
         '<div class="hist-out' + (h.outLang === "th_TH" ? " thai-font" : "") + '">' + esc(h.out) + "</div>" +
-        '<div class="hist-src">' + esc(h.src) + (h.roman ? " · " + esc(h.roman) : "") + "</div>" +
+        '<div class="hist-src">' + esc(h.src) + (h.roman && !state.hideRoman ? " · " + esc(h.roman) : "") + "</div>" +
       "</div>" +
       '<div class="hist-btns">' +
         '<button class="icon-btn" data-hspeak="' + esc(h.out) + '" data-hlang="' + h.outLang + '" title="Play">🔊</button>' +
