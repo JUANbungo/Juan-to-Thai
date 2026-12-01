@@ -93,7 +93,7 @@ window.JTT_DECODER = [
     icon: "\U0001F3AC",
     desc: "Mga expressions mula sa Thai dramas at social media",
     entries: [
-      { th: "55555", roman: "h\u00E2a h\u00E2a h\u00E2a h\u00E2a h\u00E2a", pinoy: "ha-ha-ha-ha-ha", en: "Hahaha", tl: "Hahahaha", literal: "5 5 5 5 5", natural: "5 = h\u00E2a sa Thai \u2014 kaya tawa ito!" },
+      { th: "55555", say: "\u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32", roman: "h\u00E2a h\u00E2a h\u00E2a h\u00E2a h\u00E2a", pinoy: "ha-ha-ha-ha-ha", en: "Hahaha", tl: "Hahahaha", literal: "5 5 5 5 5", natural: "5 = h\u00E2a sa Thai \u2014 kaya tawa ito!" },
       { th: "\u0E2A\u0E38\u0E14\u0E22\u0E2D\u0E14", roman: "s\u00F9t-y\u0254\u0304t", pinoy: "sut-yot", en: "Awesome / the best", tl: "Sobrang galing", literal: "utmost peak", natural: "Ginagamit sa lahat \u2014 food, vibes, performance." },
       { th: "\u0E19\u0E48\u0E32\u0E23\u0E31\u0E01", roman: "n\u00E2a r\u00E1k", pinoy: "na rak", en: "Cute / adorable", tl: "Cute / ang ganda", literal: "worth loving", natural: "Sikat na compliment sa drama at idols." },
       { th: "\u0E43\u0E08\u0E23\u0E49\u0E32\u0E22", roman: "jai r\u00E1ai", pinoy: "jai rai", en: "Cruel-hearted (villain)", tl: "Masamang-loob", literal: "heart bad", natural: "Sa drama: ang kontrabida. \u0E43\u0E08 = heart." },

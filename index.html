@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.23";
+  var JTT_VERSION = "8.24";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -4328,8 +4328,8 @@ function renderCulture(){
       '<p style="font-size:.88rem;margin-top:4px">' + esc(c.body) + '</p>' +
       '<div class="c-example">' +
         '<b class="thai-font" style="font-size:1.15rem">' + esc(c.example_th) + '</b> ' +
-        '<button class="chip-btn" data-culSpeak="' + esc(c.example_th) + '">' + uiIcon("ic_speaker") + '</button>' +
-        '<button class="chip-btn" data-culSlow="' + esc(c.example_th) + '">' + uiIcon("ic_slow") + '</button>' +
+        '<button class="chip-btn" data-culSpeak="' + esc(c.example_say || c.example_th) + '">' + uiIcon("ic_speaker") + '</button>' +
+        '<button class="chip-btn" data-culSlow="' + esc(c.example_say || c.example_th) + '">' + uiIcon("ic_slow") + '</button>' +
         '<div><i>' + esc(c.example_roman) + '</i> — ' + esc(c.example_tl) + '</div>' +
         (c.example2_th ?
           '<div style="margin-top:6px"><b class="thai-font" style="font-size:1.15rem">' + esc(c.example2_th) + '</b> ' +
@@ -4388,8 +4388,8 @@ function renderDecoder(){
         '<div class="decode-card" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<span class="d-th">' + esc(e.th) + '</span>' +
-            '<button class="chip-btn" data-dec="' + esc(e.th) + '">' + uiIcon("ic_speaker") + '</button>' +
-            '<button class="chip-btn" data-decslow="' + esc(e.th) + '">' + uiIcon("ic_slow") + '</button>' +
+            '<button class="chip-btn" data-dec="' + esc(e.say || e.th) + '">' + uiIcon("ic_speaker") + '</button>' +
+            '<button class="chip-btn" data-decslow="' + esc(e.say || e.th) + '">' + uiIcon("ic_slow") + '</button>' +
             '<button class="chip-btn" data-declocal="' + esc(e.th) + '" data-decen="' + esc(e.en) + '">' + uiIcon("ic_phone") + '</button>' +
           '</div>' +
           '<div class="d-row"><i>' + esc(e.roman) + '</i> · <i>' + esc(e.pinoy) + '</i></div>' +
