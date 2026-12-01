@@ -634,3 +634,15 @@ header.jtt-header .header-row { flex-wrap: nowrap; }
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--brand-primary);
 }
+
+/* --- Global search (v8.41) --- */
+.gsearch-row { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
+.gsearch-row input { flex:1; min-width:0; border:none; background:transparent; font:inherit; font-size:.95rem; color:var(--ink); outline:none; }
+.gsearch-row input::placeholder { color:var(--text-muted, #8a8a7a); }
+.gs-group { margin-top:10px; }
+.gs-group-label { font-size:.68rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted, #8a8a7a); margin-bottom:4px; }
+.gs-item { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:12px; cursor:pointer; }
+.gs-item:active { background:var(--brand-soft, rgba(79,138,75,.12)); }
+.gs-main { flex:1; min-width:0; }
+.gs-out { font-weight:600; font-size:.95rem; word-break:break-word; }
+.gs-sub { font-size:.75rem; color:var(--text-muted, #8a8a7a); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

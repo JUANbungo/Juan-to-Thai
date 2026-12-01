@@ -608,7 +608,7 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
-<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.40">
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.41">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
@@ -656,6 +656,15 @@
       </div>
     </div>
 
+    <div class="card" id="gsearchCard">
+      <h2 data-i18n="searchTitle">Hanapin sa app</h2>
+      <div class="gsearch-row">
+        <img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico">
+        <input id="globalSearchInput" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Salita, parirala, history, favorites…">
+      </div>
+      <div id="globalSearchResults"></div>
+    </div>
+
     <div class="card">
       <h2 data-i18n="postTitle">Post mo ang araw mo</h2>
       <div id="postLocked" class="muted" style="display:none;text-align:center;padding:10px 0" data-i18n="postLocked">Mag-quiz ka muna ngayong araw para makapag-post!</div>
@@ -684,8 +693,8 @@
         <div class="jtt-lang-pill" style="width:100%">
           <img id="srcBadge" src="./assets/ui/icons/badge_tl.svg" alt="" style="width:30px;height:22px;flex:0 0 auto">
           <select id="srcLang" style="flex:1;min-width:0;border:none;background:transparent;font:inherit;font-weight:600;color:inherit;outline:none;padding:0">
-            <option value="auto">Auto-detect</option>
-            <option value="tl_PH" selected>Filipino / Tagalog</option>
+            <option value="auto" selected>Auto-detect</option>
+            <option value="tl_PH">Filipino / Tagalog</option>
             <option value="en_US">English</option>
             <option value="th_TH">Thai</option>
           </select>
@@ -1130,6 +1139,13 @@
       <button class="btn btn-ghost btn-sm" id="settingsExitRow" style="flex:1"><img src="./assets/ui/icons/ic_exit.svg" alt="" class="ui-ico"><span data-i18n="setExitRow">Exit</span></button>
     </div>
 
+    <div class="section-label" data-i18n="volLabel">Lakas ng tunog</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico">
+      <input type="range" id="volumeSlider" min="0" max="100" step="5" value="100" style="flex:1" aria-label="Sound volume">
+      <span id="volumeVal" class="muted" style="font-size:.75rem;width:36px;text-align:right">100%</span>
+    </div>
+
     <div id="voiceAdvanced" style="display:none">
     <div class="section-label"><span data-i18n="voiceLabel">Speaker voice</span> <span class="muted">(Thai audio)</span></div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center">
@@ -1329,13 +1345,13 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
-<script src="./assets/ui/js/ui_icons.js?v=8.40"></script>
+<script src="./assets/ui/js/ui_icons.js?v=8.41"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.40";
+  var JTT_VERSION = "8.41";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1526,6 +1542,13 @@ function audioCtx(){
   if(actx.state === "suspended") actx.resume();
   return actx;
 }
+function jttVol(){
+  try{
+    const v = parseInt(localStorage.getItem("jt_volume") || "100", 10);
+    if(isNaN(v)) return 1;
+    return Math.max(0, Math.min(100, v)) / 100;
+  }catch(_){ return 1; }
+}
 function tone(freq, start, dur, type, peak){
   const ctx = audioCtx();
   if(!ctx) return;
@@ -1535,7 +1558,7 @@ function tone(freq, start, dur, type, peak){
   osc.type = type || "sine";
   osc.frequency.setValueAtTime(freq, t0);
   gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(peak || 0.14, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime((peak || 0.14) * jttVol(), t0 + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -1572,6 +1595,7 @@ function playSfxFile(src){
     if(!a){ a = new Audio(src); a.preload = "auto"; jttSfxFiles[src] = a; }
     else { try{ a.pause(); }catch(e){} }
     try{ a.currentTime = 0; }catch(e){}
+    try{ a.volume = jttVol(); }catch(e){}
     const p = a.play();
     if(p && p.catch) p.catch(()=>{});
   }catch(e){}
@@ -2615,47 +2639,78 @@ function speakThai(text, rate, romanFallback){
   const key = (rate || 1) + "|" + getTtsVoiceId() + "|" + text;
   const hit = ttsBlobCache.get(key);
   if(hit){ playTtsBlob(hit, rate); return; }
+  const voiceId = getTtsVoiceId();
+  const cache = (typeof window !== "undefined" && window.jttTtsCache) ? window.jttTtsCache : null;
+  const fetchAndPlay = () => {
+    fetchT(API_PROXY_URL + "/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, voice_id: voiceId || undefined })
+    }, 20000).then(r => {
+      if(!r.ok) throw new Error("tts " + r.status);
+      return r.blob();
+    }).then(blob => {
+      if(cache && cache.put){ try{ cache.put(text, voiceId, blob); }catch(_){} }
+      const url = URL.createObjectURL(blob);
+      if(ttsBlobCache.size > 40){
+        const first = ttsBlobCache.keys().next().value;
+        const oldUrl = ttsBlobCache.get(first);
+        if(oldUrl) URL.revokeObjectURL(oldUrl);
+        ttsBlobCache.delete(first);
+      }
+      ttsBlobCache.set(key, url);
+      playTtsBlob(url, rate);
+    }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH", romanFallback); });
+  };
+  if(cache){
+    cache.get(text, voiceId).then(blob => {
+      if(blob){
+        const url = URL.createObjectURL(blob);
+        if(ttsBlobCache.size > 40){ ttsBlobCache.delete(ttsBlobCache.keys().next().value); }
+        ttsBlobCache.set(key, url);
+        playTtsBlob(url, rate);
+      } else if(navigator.onLine === false){
+        speakLocal(text, rate, "th-TH", romanFallback);
+      } else fetchAndPlay();
+    }).catch(() => {
+      if(navigator.onLine === false){ speakLocal(text, rate, "th-TH", romanFallback); }
+      else fetchAndPlay();
+    });
+    return;
+  }
   if(navigator.onLine === false){ speakLocal(text, rate, "th-TH", romanFallback); return; }
-  fetchT(API_PROXY_URL + "/tts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: text, voice_id: getTtsVoiceId() || undefined })
-  }, 20000).then(r => {
-    if(!r.ok) throw new Error("tts " + r.status);
-    return r.blob();
-  }).then(blob => {
-    const url = URL.createObjectURL(blob);
-    if(ttsBlobCache.size > 40){
-      const first = ttsBlobCache.keys().next().value;
-      const oldUrl = ttsBlobCache.get(first);
-      if(oldUrl) URL.revokeObjectURL(oldUrl);
-      ttsBlobCache.delete(first);
-    }
-    ttsBlobCache.set(key, url);
-    playTtsBlob(url, rate);
-  }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH", romanFallback); });
+  fetchAndPlay();
 }
 function prefetchTts(text, rate){
   if(!text || navigator.onLine === false) return;
   const key = (rate || 1) + "|" + getTtsVoiceId() + "|" + text;
   if(ttsBlobCache.get(key)) return;
-  fetchT(API_PROXY_URL + "/tts", {
+  const voiceId = getTtsVoiceId();
+  const cache = (typeof window !== "undefined" && window.jttTtsCache) ? window.jttTtsCache : null;
+  const store = (blob) => {
+    if(!blob) return;
+    try{
+      const url = URL.createObjectURL(blob);
+      if(ttsBlobCache.size > 40){ ttsBlobCache.delete(ttsBlobCache.keys().next().value); }
+      ttsBlobCache.set(key, url);
+    }catch(_){}
+  };
+  const fetchBlob = () => fetchT(API_PROXY_URL + "/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: text, voice_id: getTtsVoiceId() || undefined })
+    body: JSON.stringify({ text: text, voice_id: voiceId || undefined })
   }, 20000).then(r => {
     if(!r.ok) throw new Error("tts " + r.status);
     return r.blob();
-  }).then(blob => {
-    const url = URL.createObjectURL(blob);
-    if(ttsBlobCache.size > 40){
-      const first = ttsBlobCache.keys().next().value;
-      const oldUrl = ttsBlobCache.get(first);
-      if(oldUrl) URL.revokeObjectURL(oldUrl);
-      ttsBlobCache.delete(first);
-    }
-    ttsBlobCache.set(key, url);
-  }).catch(()=>{});
+  }).then(b2 => {
+    if(cache && cache.put){ try{ cache.put(text, voiceId, b2); }catch(_){} }
+    return b2;
+  });
+  if(cache){
+    cache.get(text, voiceId).then(b => { if(!b) return fetchBlob(); }).then(store).catch(()=>{});
+    return;
+  }
+  fetchBlob().then(store).catch(()=>{});
 }
 let ttsFailToasted = false;
 function toastTtsFail(){
@@ -2668,6 +2723,7 @@ function playTtsBlob(url, rate){
   if("speechSynthesis" in window) speechSynthesis.cancel();
   ttsAudioEl = new Audio(url);
   ttsAudioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1));
+  ttsAudioEl.volume = jttVol();
   ttsAudioEl.play().catch(()=>{});
 }
 function speakLocal(text, rate, lang, romanFallback){
@@ -2688,6 +2744,7 @@ function speakLocal(text, rate, lang, romanFallback){
     if(fv){ u.voice = fv; u.lang = fv.lang; }
   }
   u.rate = rate || 1.0;
+  try{ u.volume = jttVol(); }catch(_){}
   if(target === "th-TH"){
     const nm = ((v && v.name) || "").toLowerCase();
     const maleVoice = /\bmale\b|prasert|somchai|narong/.test(nm) && !/female/.test(nm);
@@ -3163,6 +3220,17 @@ document.getElementById("settingsExitRow").addEventListener("click", ()=>{
   settingsModal.classList.remove("show");
   document.getElementById("exitBtn").click();
 });
+(function(){
+  const vs = document.getElementById("volumeSlider");
+  if(!vs) return;
+  const sv = parseInt(localStorage.getItem("jt_volume") || "100", 10);
+  if(!isNaN(sv)) vs.value = sv;
+  const vv = document.getElementById("volumeVal");
+  const upd = () => { if(vv) vv.textContent = vs.value + "%"; };
+  upd();
+  vs.addEventListener("input", () => { try{ localStorage.setItem("jt_volume", vs.value); }catch(_){} upd(); });
+  vs.addEventListener("change", () => sfxClick());
+})();
 settingsModal.addEventListener("click", e=>{
   if(e.target === settingsModal) settingsModal.classList.remove("show");
 });
@@ -5793,6 +5861,7 @@ const I18N = {
     offlineToast: "Walang internet \u2014 offline mode muna.",
     phDone: "Na-update ang profile photo",
     phBadFile: "Hindi valid na image file",
+    searchTitle: "Hanapin sa app", searchPh: "Salita, parirala, history, favorites…", searchNone: "Walang tugma.", gsPhrases: "Phrasebook at Dictionary", gsHistory: "History ng pagsasalin", gsFaves: "Mga favorite", gsSaved: "Mga naka-save na salin", volLabel: "Lakas ng tunog",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "itago ang romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -5921,6 +5990,7 @@ const I18N = {
     offlineToast: "No internet \u2014 offline mode for now.",
     phDone: "Profile photo updated",
     phBadFile: "Invalid image file",
+    searchTitle: "Search the app", searchPh: "Words, phrases, history, favorites…", searchNone: "No matches.", gsPhrases: "Phrasebook & Dictionary", gsHistory: "Translation history", gsFaves: "Favorites", gsSaved: "Saved translations", volLabel: "Sound volume",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "Hide romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -6049,6 +6119,7 @@ const I18N = {
     offlineToast: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15 \u2014 \u0E42\u0E2B\u0E21\u0E14\u0E2D\u0E2D\u0E1F\u0E44\u0E25\u0E19\u0E4C\u0E01\u0E48\u0E2D\u0E19",
     phDone: "\u0E2D\u0E31\u0E1B\u0E40\u0E14\u0E15\u0E23\u0E39\u0E1B\u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C\u0E41\u0E25\u0E49\u0E27",
     phBadFile: "\u0E44\u0E1F\u0E25\u0E4C\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07",
+    searchTitle: "\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E43\u0E19\u0E41\u0E2D\u0E1B", searchPh: "\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C \u0E27\u0E25\u0E35 \u0E1B\u0E23\u0E30\u0E27\u0E31\u0E15\u0E34 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14\u2026", searchNone: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E1C\u0E25\u0E25\u0E31\u0E1E\u0E17\u0E4C", gsPhrases: "\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E27\u0E25\u0E35\u0E41\u0E25\u0E30\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C", gsHistory: "\u0E1B\u0E23\u0E30\u0E27\u0E31\u0E15\u0E34\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25", gsFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14", gsSaved: "\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49", volLabel: "\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07",
     genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
     hideRoman: "ซ่อนคำอ่านภาษาไทย",
     pinoyPhon: "คำอ่านแบบฟิลิปินส์",
@@ -7048,6 +7119,11 @@ if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
   installBtnVisible(false);
 }
 </script>
+
+
+<script src="./assets/app/global-search.js" defer></script>
+<script src="./assets/app/audio-cache.js" defer></script>
+<script src="./assets/app/url-handlers.js" defer></script>
 
 
 </body>
