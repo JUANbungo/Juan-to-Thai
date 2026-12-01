@@ -977,6 +977,7 @@
       <button class="btn btn-ghost btn-sm" id="voicePreviewBtn">&#128266;</button>
     </div>
     <p class="muted" style="margin-top:6px;font-size:.76rem">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
+    <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%">🎤 Test Mali Voice (AI)</button>
 
     <div class="section-label">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2076,7 +2077,13 @@ function speakThai(text, rate){
     }
     ttsBlobCache.set(key, url);
     playTtsBlob(url, rate);
-  }).catch(()=> speakLocal(text, rate, "th-TH"));
+  }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH"); });
+}
+let ttsFailToasted = false;
+function toastTtsFail(){
+  if(ttsFailToasted) return;
+  ttsFailToasted = true;
+  toast("🔇 AI voice unavailable — device voice muna. Check ⚙\uFE0F Settings.");
 }
 function playTtsBlob(url, rate){
   try{ if(ttsAudioEl){ ttsAudioEl.pause(); } }catch(_){}
@@ -4805,6 +4812,39 @@ if(appLangSeg){
   });
 }
 applyAppLang();
+
+const testTtsBtn = document.getElementById("testTtsBtn");
+if(testTtsBtn){
+  testTtsBtn.addEventListener("click", async ()=>{
+    sfxClick();
+    testTtsBtn.disabled = true;
+    const oldLabel = testTtsBtn.textContent;
+    testTtsBtn.textContent = "\u23F3 Testing\u2026";
+    try{
+      const r = await fetch(API_PROXY_URL + "/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35\u0E04\u0E23\u0E31\u0E1A" })
+      });
+      if(!r.ok){
+        let msg = "HTTP " + r.status;
+        try{
+          const j = await r.json();
+          if(j && j.error) msg = typeof j.error === "string" ? j.error : (j.error.message || msg);
+        }catch(_){}
+        toast("\u274C Mali voice: " + msg);
+      } else {
+        const blob = await r.blob();
+        playTtsBlob(URL.createObjectURL(blob), 1.0);
+        toast("\u2705 Mali voice gumagana!");
+      }
+    }catch(err){
+      toast("\u274C Hindi maabot ang AI voice server");
+    }
+    testTtsBtn.disabled = false;
+    testTtsBtn.textContent = oldLabel;
+  });
+}
 
 window.__jttReady = true;
 if("serviceWorker" in navigator){
