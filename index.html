@@ -1196,7 +1196,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.11";
+  var JTT_VERSION = "8.12";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1560,6 +1560,12 @@ function guessSourceLang(text){
 }
 
 const transCache = new Map();
+const tierBackoff = { gemini: 0, mymemory: 0 };
+const TIER_BACKOFF_MS = 5 * 60 * 1000;
+function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
+function noteQuotaBackoff(t, err){
+  if(err && err.kind === "http" && err.status === 429) tierBackoff[t] = Date.now() + TIER_BACKOFF_MS;
+}
 function transCacheKey(text, from, to, bridgeLang){
   return from + "|" + to + "|" + (bridgeLang || "") + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
 }
@@ -1569,16 +1575,16 @@ async function translateHybrid(text, from, to, bridgeLang){
   if(cached) return cached;
   const online = navigator.onLine !== false;
   let lastErr = null;
-  if(online){
+  if(online && !tierBlocked("gemini")){
     try{
       const g = await geminiTranslate(text, from, to, bridgeLang);
       g.engine = "gemini";
       transCache.set(ck, g);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return g;
-    }catch(err){ lastErr = err; }
+    }catch(err){ lastErr = err; noteQuotaBackoff("gemini", err); }
   }
-  if(online){
+  if(online && !tierBlocked("mymemory")){
     try{
       const m = await myMemoryTranslate(text, from, to);
       m.engine = "mymemory";
@@ -1591,14 +1597,19 @@ async function translateHybrid(text, from, to, bridgeLang){
       transCache.set(ck, m);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return m;
-    }catch(err){ lastErr = err; }
+    }catch(err){ lastErr = err; noteQuotaBackoff("mymemory", err); }
   }
-  if(!lastErr){ lastErr = new Error("offline"); lastErr.kind = "network"; }
+  if(!lastErr){
+    lastErr = new Error(online ? "quota" : "offline");
+    lastErr.kind = online ? "http" : "network";
+    lastErr.status = online ? 429 : 0;
+  }
   throw lastErr;
 }
 
 function engineNotice(err){
   if(err && err.kind === "network") return "No internet connection — using the built-in offline dictionary. The phrasebook, flashcards, quiz and audio all work fully offline.";
+  if(err && err.kind === "http" && err.status === 429) return "The free AI translation quota is used up for today — the built-in offline dictionary was used instead. AI translation returns after the daily reset.";
   if(err && err.kind === "auth") return "The AI service rejected the request — fell back to the free translator/offline dictionary.";
   if(err && err.kind === "http") return "Online translation failed (" + ((err && err.status) || "error") + ") — used the offline dictionary instead.";
   return "Translation services are unavailable right now — used the offline dictionary instead.";
