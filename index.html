@@ -1160,7 +1160,7 @@
 <script src="./assets/ui/js/ui_icons.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.7";
+  var JTT_VERSION = "8.8";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2745,12 +2745,13 @@ function renderQuizQ(){
   quiz.q = item.q;
   setReplayVisible(true);
   const qp = document.getElementById("quizQuestion");
+  const LB = I18N[appLang] || I18N.fil;
   const typeLabel = quiz.type === "listening"
-    ? "Listen — what does it mean?"
-    : "Meaning — what does this mean?";
+    ? LB.mLabelListening
+    : LB.mLabelMeaning;
   if(quiz.type === "listening"){
     qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_headphones.svg" alt="" style="width:2.4rem;height:2.4rem"></div>' +
-      '<div class="q-ph">Tap “Replay audio” if you missed it</div>';
+      '<div class="q-ph">' + LB.mTapReplay + '</div>';
     setTimeout(()=>speak(item.q.th, 0.85), 250);
   } else {
     qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script">' + esc(item.q.th) + "</div>" +
@@ -2760,7 +2761,7 @@ function renderQuizQ(){
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i)=>
     '<button class="opt-btn" data-qi="' + i + '">' +
-      (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "") +
+      esc(o.en || o.tl) +
     "</button>"
   ).join("");
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
@@ -4443,8 +4444,9 @@ function renderScrambleQ(){
   quiz.picked = [];
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   const meaning = (item.q.tl ? "" + item.q.tl : "") + (item.q.tl && item.q.en ? " · " : "") + (item.q.en ? "" + item.q.en : "");
+  const LB = I18N[appLang] || I18N.fil;
   document.getElementById("quizQuestion").innerHTML =
-    '<div class="q-type">Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — buuin ang Thai sentence</div>' +
+    '<div class="q-type">Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — ' + LB.mScrambleSub + '</div>' +
     '<div class="q-ph">' + esc(meaning) + "</div>" +
     (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
   renderScrambleTiles();
@@ -4459,7 +4461,7 @@ function renderScrambleTiles(){
     '<div class="scramble-row" id="scrambleAnswer">' +
       (quiz.picked.length
         ? quiz.picked.map(ti => '<button class="tile thai-font on" data-tile="' + ti + '">' + esc(item.tiles[ti]) + "</button>").join("")
-        : '<span class="muted" style="padding:6px;font-size:.85rem">I-tap ang tiles saibaba para bumuo…</span>') +
+        : '<span class="muted" style="padding:6px;font-size:.85rem">' + (I18N[appLang] || I18N.fil).mTilesHint + '</span>') +
     "</div>" +
     '<div class="scramble-row" id="scrambleBank">' +
       remaining.map(ti => '<button class="tile thai-font" data-tile="' + ti + '">' + esc(item.tiles[ti]) + "</button>").join("") +
@@ -4541,9 +4543,9 @@ function renderClozeQ(){
   const shown = item.chunks.map((c, i) => i === item.blankIdx ? "﹏﹏﹏" : c).join(" ");
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   document.getElementById("quizQuestion").innerHTML =
-    '<div class="q-type">Listening Cloze ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — anong syllable ang kulang?</div>' +
+    '<div class="q-type">Listening Cloze ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — ' + (I18N[appLang] || I18N.fil).mClozeSub + '</div>' +
     '<div class="q-script thai-font" style="font-size:1.8rem">' + esc(shown) + "</div>" +
-    '<div class="q-ph">' + esc(item.q.tl || item.q.en || "") + '</div><div class="q-ph">Tap Replay audio</div>';
+    '<div class="q-ph">' + esc(item.q.tl || item.q.en || "") + '</div><div class="q-ph">' + (I18N[appLang] || I18N.fil).mTapReplay + '</div>';
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i) =>
     '<button class="opt-btn" data-ci="' + i + '"><span class="thai-font" style="font-size:1.35rem">' + esc(o) + "</span></button>"
@@ -4888,27 +4890,27 @@ function renderMarathonQ(){
   quiz.currentMode = item.mode;
   setReplayVisible(item.mode !== "rev" && item.mode !== "roman");
   const rev = quiz.direction === "rev";
+  const LB = I18N[appLang] || I18N.fil;
   const labels = rev ? {
-    rev: "Paano ito sabihin sa Thai?",
-    roman: "Basahin ang romanization — alin ang Thai script?"
+    rev: LB.mLabelRev,
+    roman: LB.mLabelRoman
   } : {
-    meaning: "Ano ang ibig sabihin?",
-    listening: "Makinig — ano ang ibig sabihin?"
+    meaning: LB.mLabelMeaning,
+    listening: LB.mLabelListening
   };
   const modeName = rev ? (quiz.type === "marathon_rev" ? "Reverse Marathon" : "Marathon") : "Marathon";
-  let html = '<div class="q-type">' + modeName + ' · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✔ ' + quiz.correct + '</div>' +
+  let html = '<div class="q-type">' + modeName + ' · ' + LB.mQuestion + ' ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✔ ' + quiz.correct + '</div>' +
     '<div class="q-type">' + labels[item.mode] + "</div>";
   if(item.mode === "meaning"){
     html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
       '<div class="q-ph"><i>' + esc(plainRoman(item.q.ph || romanizeThai(item.q.th))) + "</i></div>";
   } else if(item.mode === "listening"){
-    html += '<div class="q-script" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_headphones.svg" alt="" style="width:2.4rem;height:2.4rem"></div><div class="q-ph">Tap “Replay audio” kung na-miss mo</div>';
+    html += '<div class="q-script" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_headphones.svg" alt="" style="width:2.4rem;height:2.4rem"></div><div class="q-ph">' + LB.mTapReplay + '</div>';
   } else if(item.mode === "rev"){
-    html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
-      (item.q.en && item.q.tl ? '<div class="q-ph">' + esc(item.q.tl) + "</div>" : "");
+    html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || plainRoman(item.q.ph) || item.q.tl || "") + "</div>";
   } else {
     let rom = plainRoman(item.q.ph || romanizeThai(item.q.th));
-    if(/[\u0E00-\u0E7F]/.test(rom)) rom = item.q.tl || item.q.en || rom;
+    if(/[\u0E00-\u0E7F]/.test(rom)) rom = item.q.en || item.q.tl || rom;
     html += '<div class="q-script" style="font-size:1.4rem"><i>' + esc(rom) + "</i></div>";
   }
   document.getElementById("quizQuestion").innerHTML = html;
@@ -4920,7 +4922,7 @@ function renderMarathonQ(){
       (rev
         ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>" +
           (item.mode === "roman" ? "" : '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(plainRoman(o.ph || romanizeThai(o.th))) + "</i></span>")
-        : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
+        : esc(o.en || o.tl)) +
     "</button>"
   ).join("");
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
@@ -5106,8 +5108,8 @@ function renderWriteDrillQ(){
   const others = shuffle(WRITE_LETTERS.filter(l=>l.ch !== item.ch)).slice(0, 3);
   writeDrill.opts = shuffle([item].concat(others));
   writeDrill.answer = item.ch;
-  wrap.innerHTML = '<p style="font-size:.95rem">Alin ang letra ng <b>"' + esc(item.mean) + '"</b> (' + esc(item.name.toLowerCase()) + ')?</p>' +
-    '<div style="font-size:.78rem;color:var(--text-muted);margin:2px 0 8px">Tanong ' + (writeDrill.idx + 1) + " / " + writeDrill.items.length + "</div>" +
+  wrap.innerHTML = '<p style="font-size:.95rem">' + (I18N[appLang] || I18N.fil).mAskLetter + ' <b>"' + esc(item.mean) + '"</b> (' + esc(item.name.toLowerCase()) + ')?</p>' +
+    '<div style="font-size:.78rem;color:var(--text-muted);margin:2px 0 8px">' + (I18N[appLang] || I18N.fil).mQuestion + ' ' + (writeDrill.idx + 1) + " / " + writeDrill.items.length + "</div>" +
     '<div class="write-grid">' +
       writeDrill.opts.map(o=>'<button class="write-tile" data-wd="' + esc(o.ch) + '">' + esc(o.ch) + '<span class="w-rom">' + esc(o.name.split(" ")[0].toLowerCase()) + "</span></button>").join("") +
     "</div>";
@@ -5134,6 +5136,251 @@ function writeDrillAnswer(btn){
     renderWriteDrillQ();
   }, correct ? 800 : 1300);
 }
+const APP_LANG_KEY = "jt_app_lang";
+let appLang = "fil";
+try{
+  appLang = localStorage.getItem(APP_LANG_KEY) || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "fil");
+}catch(_){ }
+const I18N = {
+  fil: {
+    mQuestion: "Tanong",
+    mAskLetter: "Alin ang letra ng",
+    mLabelRev: "Paano ito sabihin sa Thai?",
+    mLabelRoman: "Basahin ang romanization \u2014 alin ang Thai script?",
+    mLabelMeaning: "Ano ang ibig sabihin?",
+    mLabelListening: "Makinig \u2014 ano ang ibig sabihin?",
+    mTapReplay: "Tap \u201cReplay audio\u201d kung na-miss mo",
+    mScrambleSub: "buuin ang Thai sentence",
+    mClozeSub: "anong syllable ang kulang?",
+    mTilesHint: "I-tap ang tiles saibaba para bumuo\u2026",
+    inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
+    ctrlEnter: "Ctrl + Enter para mag-translate",
+    translate: "Isalin",
+    speak: "Magsalita",
+    listen: "Pakinggan",
+    polyTitle: "Politeness & Speaker Gender Helper",
+    polyCasual: "Casual",
+    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "Auto-kabit",
+    histTitle: "Recent & Saved",
+    tabRecent: "Recent",
+    tabFaves: "Favorites",
+    clearRecent: "\U0001F5D1 Clear Recent (naka-save ang favorites)",
+    scanTitle: "\U0001F4F8 I-scan ang Thai Text",
+    scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
+    camStart: "\U0001F4F7 I-on ang camera",
+    camFlip: "\U0001F504 Palit camera",
+    scanBtn: "\U0001F50D I-scan ang text",
+    uploadPhoto: "\U0001F4C1 Pumili ng larawan",
+    scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
+    scanTTitle: "\U0001F310 Isalin ang na-scan na text",
+    textIsIn: "Ang text ay sa\u2026",
+    translateTo: "Isalin sa\u2026",
+    scanSegThai: "Thai (TH + EN)",
+    scanSegEng: "English",
+    scanTgtTl: "Tagalog",
+    scanTgtEn: "English",
+    scanTgtBoth: "\u2194 Pareho",
+    explore: "Mag-explore",
+    mvTalk: "Talk",
+    mvTutor: "Tutor",
+    mvScan: "Scan",
+    mvLearn: "Learn",
+    mvPlay: "Play",
+    mvTools: "Tools",
+    settingsTitle: "Settings",
+    appLangLabel: "Wika ng app",
+    voiceLabel: "Boses ng speaker",
+    navTranslate: "Isalin", navBook: "Book", navCards: "Kards", navQuiz: "Quiz", navMore: "Higit pa",
+    fcTitle: "Flashcards", fcAll: "Lahat ng phrases", fcFaves: "Favorites at na-save",
+    fcAgain: "ulit", fcFlip: "baliktarin", fcKnow: "gets ko",
+    statXp: "kabuuang XP", statStreak: "streak", statBest: "pinakamahabang streak",
+    statMarathon: "Marathon best", statGames: "laro", statCoins: "coins",
+    qzTitle: "Quiz Mode",
+    qzIntro: "Pumili ng quiz. Bawat tamang sagot may XP \u2014 sunod-sunod na tama ay bonus points!",
+    qzMeaning: "Meaning Quiz \u2014 Thai script \u2192 piliin ang kahulugan",
+    qzListening: "Listening Quiz \u2014 makinig sa Thai, piliin ang kahulugan",
+    qzScramble: "Sentence Scramble \u2014 buuin ang Thai sentence",
+    qzCloze: "Listening Cloze \u2014 pakinggan, punan ang blank",
+    qzReplay: "i-replay ang audio", qzEnd: "Tapusin ang quiz", qzAgain: "ulitin",
+    ltTones: "Tones", ltTrace: "tracing", ltWrite: "sulat", ltCulture: "kultura",
+    ptRp: "Roleplay", ptDeck: "Study Deck",
+    ttSound: "Soundboard", ttDecode: "Decoder",
+    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1 burahin ang deck",
+    exportFaves: "kopyahin ang favorites backup",
+    genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
+    hideRoman: "itago ang romanization (advanced practice)",
+    pinoyPhon: "Pinoy Phonetics guide",
+    streetTalk: "Street Talk (casual na Thai)",
+    cvFlip: "Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
+    voiceAutoPickNote: "Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.",
+    testTtsBtn: "Subukan ang AI voice (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
+    voiceLabNote1: "Libre: gumawa ng voice sa",
+    voiceLabNote2: "\u2192 Save to My Voices \u2192 i-paste ang Voice ID dito. Blank = default (Mali).",
+    chipMale: "Khrap (lalaki)", chipFemale: "Kha (babae)", chipCasual: "Casual", statMarathonRev: "Reverse best"
+  },
+  en: {
+    mQuestion: "Question",
+    mAskLetter: "Which letter is",
+    mLabelRev: "How do you say this in Thai?",
+    mLabelRoman: "Read the romanization \u2014 which Thai script matches?",
+    mLabelMeaning: "What does it mean?",
+    mLabelListening: "Listen \u2014 what does it mean?",
+    mTapReplay: "Tap \u201cReplay audio\u201d if you missed it",
+    mScrambleSub: "build the Thai sentence",
+    mClozeSub: "which syllable is missing?",
+    mTilesHint: "Tap the tiles below to build it\u2026",
+    inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
+    ctrlEnter: "Ctrl + Enter to translate",
+    translate: "Translate",
+    speak: "Speak",
+    listen: "Listen",
+    polyTitle: "Politeness & Speaker Gender Helper",
+    polyCasual: "Casual",
+    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "Auto-append",
+    histTitle: "Recent & Saved",
+    tabRecent: "Recent",
+    tabFaves: "Favorites",
+    clearRecent: "\U0001F5D1 Clear Recent (keeps favorites)",
+    scanTitle: "\U0001F4F8 Scan Thai Text",
+    scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
+    camStart: "\U0001F4F7 Start camera",
+    camFlip: "\U0001F504 Flip camera",
+    scanBtn: "\U0001F50D Scan text",
+    uploadPhoto: "\U0001F4C1 Upload photo",
+    scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
+    scanTTitle: "\U0001F310 Translate the scanned text",
+    textIsIn: "Text is in\u2026",
+    translateTo: "Translate to\u2026",
+    scanSegThai: "Thai (TH + EN)",
+    scanSegEng: "English",
+    scanTgtTl: "Tagalog",
+    scanTgtEn: "English",
+    scanTgtBoth: "\u2194 Both",
+    explore: "Explore",
+    mvTalk: "Talk",
+    mvTutor: "Tutor",
+    mvScan: "Scan",
+    mvLearn: "Learn",
+    mvPlay: "Play",
+    mvTools: "Tools",
+    settingsTitle: "Settings",
+    appLangLabel: "App language",
+    voiceLabel: "Speaker voice",
+    navTranslate: "Translate", navBook: "Book", navCards: "Cards", navQuiz: "Quiz", navMore: "More",
+    fcTitle: "Flashcards", fcAll: "All phrases", fcFaves: "Favorites & saved",
+    fcAgain: "Again", fcFlip: "Flip", fcKnow: "Got it",
+    statXp: "Total XP", statStreak: "Streak", statBest: "Best streak",
+    statMarathon: "Marathon best", statGames: "Games played", statCoins: "Coins",
+    qzTitle: "Quiz Mode",
+    qzIntro: "Choose a quiz type. Correct answers earn XP \u2014 consecutive correct answers build your streak for bonus points!",
+    qzMeaning: "Meaning Quiz \u2014 Thai script \u2192 pick the meaning",
+    qzListening: "Listening Quiz \u2014 hear Thai, pick the meaning",
+    qzScramble: "Sentence Scramble \u2014 build the Thai sentence",
+    qzCloze: "Listening Cloze \u2014 listen, fill in the blank",
+    qzReplay: "Replay audio", qzEnd: "End quiz", qzAgain: "Play again",
+    ltTones: "Tones", ltTrace: "Tracing", ltWrite: "Write", ltCulture: "Culture",
+    ptRp: "Roleplay", ptDeck: "Study Deck",
+    ttSound: "Soundboard", ttDecode: "Decoder",
+    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1 Clear deck",
+    exportFaves: "Copy favorites backup",
+    genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
+    hideRoman: "Hide romanization (advanced practice)",
+    pinoyPhon: "Pinoy Phonetics guide",
+    streetTalk: "Street Talk register (casual spoken Thai)",
+    cvFlip: "Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
+    voiceAutoPickNote: "A female Thai voice is picked automatically. If it still sounds male on your phone, choose here.",
+    testTtsBtn: "Test AI voice (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
+    voiceLabNote1: "Free: create a voice at",
+    voiceLabNote2: "\u2192 Save to My Voices \u2192 paste the Voice ID here. Blank = default (Mali).",
+    chipMale: "Khrap (male)", chipFemale: "Kha (female)", chipCasual: "Casual", statMarathonRev: "Reverse best"
+  },
+  th: {
+    mQuestion: "\u0E04\u0E33\u0E16\u0E32\u0E21",
+    mAskLetter: "\u0E2D\u0E31\u0E01\u0E29\u0E23\u0E44\u0E2B\u0E19\u0E04\u0E37\u0E2D",
+    mLabelRev: "\u0E1E\u0E39\u0E14\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E27\u0E48\u0E32\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23?",
+    mLabelRoman: "\u0E2D\u0E48\u0E32\u0E19\u0E04\u0E33\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07 \u2014 \u0E2D\u0E31\u0E01\u0E29\u0E23\u0E44\u0E17\u0E22\u0E15\u0E31\u0E27\u0E44\u0E2B\u0E19\u0E15\u0E23\u0E07?",
+    mLabelMeaning: "\u0E2B\u0E21\u0E32\u0E22\u0E04\u0E27\u0E32\u0E21\u0E27\u0E48\u0E32\u0E2D\u0E30\u0E44\u0E23?",
+    mLabelListening: "\u0E1F\u0E31\u0E07 \u2014 \u0E2B\u0E21\u0E32\u0E22\u0E04\u0E27\u0E32\u0E21\u0E27\u0E48\u0E32\u0E2D\u0E30\u0E44\u0E23?",
+    mTapReplay: "\u0E01\u0E14 \u201cReplay audio\u201d \u0E16\u0E49\u0E32\u0E1E\u0E25\u0E32\u0E14",
+    mScrambleSub: "\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E43\u0E2B\u0E49\u0E16\u0E39\u0E01",
+    mClozeSub: "\u0E1E\u0E22\u0E32\u0E07\u0E04\u0E4C\u0E44\u0E2B\u0E19\u0E2B\u0E32\u0E22\u0E44\u0E1B?",
+    mTilesHint: "\u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u2026",
+    inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
+    ctrlEnter: "Ctrl + Enter \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25",
+    translate: "\u0E41\u0E1B\u0E25",
+    speak: "\u0E1E\u0E39\u0E14",
+    listen: "\u0E1F\u0E31\u0E07",
+    polyTitle: "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E20\u0E32\u0E1E\u0E41\u0E25\u0E30\u0E40\u0E1E\u0E28\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
+    polyCasual: "\u0E44\u0E21\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23",
+    polyMale: "\u0E0A\u0E32\u0E22 \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "\u0E2B\u0E0D\u0E34\u0E07 \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "\u0E40\u0E15\u0E34\u0E21\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34",
+    histTitle: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E30\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
+    tabRecent: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
+    tabFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
+    clearRecent: "\U0001F5D1 \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
+    scanTitle: "\U0001F4F8 \u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
+    scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
+    camStart: "\U0001F4F7 \u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    camFlip: "\U0001F504 \u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    scanBtn: "\U0001F50D \u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
+    uploadPhoto: "\U0001F4C1 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
+    scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
+    scanTTitle: "\U0001F310 \u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
+    textIsIn: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u2026",
+    translateTo: "\u0E41\u0E1B\u0E25\u0E40\u0E1B\u0E47\u0E19\u2026",
+    scanSegThai: "\u0E44\u0E17\u0E22 (TH + EN)",
+    scanSegEng: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
+    scanTgtTl: "\u0E15\u0E32\u0E01\u0E32\u0E25\u0E47\u0E2D\u0E01",
+    scanTgtEn: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
+    scanTgtBoth: "\u2194 \u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07",
+    explore: "\u0E40\u0E21\u0E19\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21",
+    mvTalk: "\u0E04\u0E38\u0E22",
+    mvTutor: "\u0E15\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C",
+    mvScan: "\u0E2A\u0E41\u0E01\u0E19",
+    mvLearn: "\u0E40\u0E23\u0E35\u0E22\u0E19",
+    mvPlay: "\u0E40\u0E25\u0E48\u0E19",
+    mvTools: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D",
+    settingsTitle: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
+    appLangLabel: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E41\u0E2D\u0E1B",
+    voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
+    navTranslate: "แปล", navBook: "เล่ม", navCards: "บัตร", navQuiz: "แบบทดสอบ", navMore: "เพิ่มเติม",
+    fcTitle: "บัตรคำ", fcAll: "ทุกประโยค", fcFaves: "รายการโปรด",
+    fcAgain: "ไม่ทราบ", fcFlip: "พลิก", fcKnow: "ทราบแล้ว",
+    statXp: "XP รวม", statStreak: "ต่อที", statBest: "สถิติสูงสุด",
+    statMarathon: "สถิติมาราทอน", statGames: "จำนวนเกม", statCoins: "เหรียญ",
+    qzTitle: "แบบทดสอบ",
+    qzIntro: "เลือกแบบทดสอบ — ตอบถูกได้ XP ตอบถูกต่อเนื่องได้โบนัส!",
+    qzMeaning: "ทดสอบความหมาย — อ่านตัวอักษรไทย",
+    qzListening: "ทดสอบฟัง — ฟังภาษาไทยแล้วเลือกความหมาย",
+    qzScramble: "เรียงประโยคให้ถูกต้อง",
+    qzCloze: "ฟังแล้วเติมคำที่หายไป",
+    qzReplay: "เปิดเสียงอีกครั้ง", qzEnd: "จบการทดสอบ", qzAgain: "เล่นอีกครั้ง",
+    ltTones: "วรรณยุกต์", ltTrace: "ลากตาม", ltWrite: "เขียน", ltCulture: "วัฒนธรรม",
+    ptRp: "สมมติบทบาท", ptDeck: "บัตรทบทวน",
+    ttSound: "เสียงเรียกใช้", ttDecode: "ตัวถอดความหมาย",
+    deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "ล้างบัตร",
+    exportFaves: "คัดลอกรายการโปรดที่บันทึกไว้",
+    genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
+    hideRoman: "ซ่อนคำอ่านภาษาไทย",
+    pinoyPhon: "คำอ่านแบบฟิลิปินส์",
+    streetTalk: "ภาษาพูดตามท้องถนน",
+    cvFlip: "พลิก", cvClear: "ล้าง", cvExit: "ออก",
+    voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
+    testTtsBtn: "\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
+    voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
+    voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
+    chipMale: "\u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b",
+    statMarathonRev: "สถิติกลับ"
+  }
+};
 writeDrillStart();
 renderWrite();
 
@@ -5217,221 +5464,7 @@ updateLangBadges();
 /* ============================================================
    APP UI LANGUAGE (Filipino / English / Thai)
    ============================================================ */
-const APP_LANG_KEY = "jt_app_lang";
-let appLang = "fil";
-try{
-  appLang = localStorage.getItem(APP_LANG_KEY) || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "fil");
-}catch(_){ }
-const I18N = {
-  fil: {
-    inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
-    ctrlEnter: "Ctrl + Enter para mag-translate",
-    translate: "Isalin",
-    speak: "Magsalita",
-    listen: "Pakinggan",
-    polyTitle: "Politeness & Speaker Gender Helper",
-    polyCasual: "Casual",
-    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
-    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
-    autoAppend: "Auto-kabit",
-    histTitle: "Recent & Saved",
-    tabRecent: "Recent",
-    tabFaves: "Favorites",
-    clearRecent: "\U0001F5D1 Clear Recent (naka-save ang favorites)",
-    scanTitle: "\U0001F4F8 I-scan ang Thai Text",
-    scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
-    camStart: "\U0001F4F7 I-on ang camera",
-    camFlip: "\U0001F504 Palit camera",
-    scanBtn: "\U0001F50D I-scan ang text",
-    uploadPhoto: "\U0001F4C1 Pumili ng larawan",
-    scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
-    scanTTitle: "\U0001F310 Isalin ang na-scan na text",
-    textIsIn: "Ang text ay sa\u2026",
-    translateTo: "Isalin sa\u2026",
-    scanSegThai: "Thai (TH + EN)",
-    scanSegEng: "English",
-    scanTgtTl: "Tagalog",
-    scanTgtEn: "English",
-    scanTgtBoth: "\u2194 Pareho",
-    explore: "Mag-explore",
-    mvTalk: "Talk",
-    mvTutor: "Tutor",
-    mvScan: "Scan",
-    mvLearn: "Learn",
-    mvPlay: "Play",
-    mvTools: "Tools",
-    settingsTitle: "Settings",
-    appLangLabel: "Wika ng app",
-    voiceLabel: "Boses ng speaker",
-    navTranslate: "Isalin", navBook: "Book", navCards: "Kards", navQuiz: "Quiz", navMore: "Higit pa",
-    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda Lahat ng phrases", fcFaves: "Favorites at na-save",
-    fcAgain: "ulit", fcFlip: "\ud83d\udd04 baliktarin", fcKnow: "gets ko",
-    statXp: "kabuuang XP", statStreak: "\ud83d\udd25 streak", statBest: "\ud83c\udfc6 pinakamahabang streak",
-    statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae laro", statCoins: "\ud83e\ude99 coins",
-    qzTitle: "\ud83c\udfaf Quiz Mode",
-    qzIntro: "Pumili ng quiz. Bawat tamang sagot may XP \u2014 sunod-sunod na tama ay bonus points!",
-    qzMeaning: "\ud83d\udcd6 Meaning Quiz \u2014 Thai script \u2192 piliin ang kahulugan",
-    qzListening: "\ud83c\udfa7 Listening Quiz \u2014 makinig sa Thai, piliin ang kahulugan",
-    qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 buuin ang Thai sentence",
-    qzCloze: "\ud83d\udc42 Listening Cloze \u2014 pakinggan, punan ang blank",
-    qzReplay: "\ud83d\udd0a i-replay ang audio", qzEnd: "Tapusin ang quiz", qzAgain: "\ud83d\udd01 ulitin",
-    ltTones: "\ud83c\udfb5 Tones", ltTrace: "tracing", ltWrite: "\ud83d\udcdd sulat", ltCulture: "\ud83c\udf09 kultura",
-    ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
-    ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
-    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1 burahin ang deck",
-    exportFaves: "\ud83d\udce4 kopyahin ang favorites backup",
-    genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
-    hideRoman: "\ud83d\ude48 itago ang romanization (advanced practice)",
-    pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
-    streetTalk: "\ud83d\udde3 Street Talk (casual na Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
-    voiceAutoPickNote: "Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.",
-    testTtsBtn: "\ud83c\udfa4 Subukan ang AI voice (Mali)",
-    ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
-    voiceLabNote1: "Libre: gumawa ng voice sa",
-    voiceLabNote2: "\u2192 Save to My Voices \u2192 i-paste ang Voice ID dito. Blank = default (Mali).",
-    chipMale: "Khrap (lalaki)", chipFemale: "Kha (babae)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "Reverse best"
-  },
-  en: {
-    inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
-    ctrlEnter: "Ctrl + Enter to translate",
-    translate: "Translate",
-    speak: "Speak",
-    listen: "Listen",
-    polyTitle: "Politeness & Speaker Gender Helper",
-    polyCasual: "Casual",
-    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
-    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
-    autoAppend: "Auto-append",
-    histTitle: "Recent & Saved",
-    tabRecent: "Recent",
-    tabFaves: "Favorites",
-    clearRecent: "\U0001F5D1 Clear Recent (keeps favorites)",
-    scanTitle: "\U0001F4F8 Scan Thai Text",
-    scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
-    camStart: "\U0001F4F7 Start camera",
-    camFlip: "\U0001F504 Flip camera",
-    scanBtn: "\U0001F50D Scan text",
-    uploadPhoto: "\U0001F4C1 Upload photo",
-    scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
-    scanTTitle: "\U0001F310 Translate the scanned text",
-    textIsIn: "Text is in\u2026",
-    translateTo: "Translate to\u2026",
-    scanSegThai: "Thai (TH + EN)",
-    scanSegEng: "English",
-    scanTgtTl: "Tagalog",
-    scanTgtEn: "English",
-    scanTgtBoth: "\u2194 Both",
-    explore: "Explore",
-    mvTalk: "Talk",
-    mvTutor: "Tutor",
-    mvScan: "Scan",
-    mvLearn: "Learn",
-    mvPlay: "Play",
-    mvTools: "Tools",
-    settingsTitle: "Settings",
-    appLangLabel: "App language",
-    voiceLabel: "Speaker voice",
-    navTranslate: "Translate", navBook: "Book", navCards: "Cards", navQuiz: "Quiz", navMore: "More",
-    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda All phrases", fcFaves: "Favorites & saved",
-    fcAgain: "Again", fcFlip: "\ud83d\udd04 Flip", fcKnow: "Got it",
-    statXp: "Total XP", statStreak: "\ud83d\udd25 Streak", statBest: "\ud83c\udfc6 Best streak",
-    statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae Games played", statCoins: "\ud83e\ude99 Coins",
-    qzTitle: "\ud83c\udfaf Quiz Mode",
-    qzIntro: "Choose a quiz type. Correct answers earn XP \u2014 consecutive correct answers build your streak for bonus points!",
-    qzMeaning: "\ud83d\udcd6 Meaning Quiz \u2014 Thai script \u2192 pick the meaning",
-    qzListening: "\ud83c\udfa7 Listening Quiz \u2014 hear Thai, pick the meaning",
-    qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 build the Thai sentence",
-    qzCloze: "\ud83d\udc42 Listening Cloze \u2014 listen, fill in the blank",
-    qzReplay: "\ud83d\udd0a Replay audio", qzEnd: "End quiz", qzAgain: "\ud83d\udd01 Play again",
-    ltTones: "\ud83c\udfb5 Tones", ltTrace: "Tracing", ltWrite: "\ud83d\udcdd Write", ltCulture: "\ud83c\udf09 Culture",
-    ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
-    ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
-    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1 Clear deck",
-    exportFaves: "\ud83d\udce4 Copy favorites backup",
-    genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
-    hideRoman: "\ud83d\ude48 Hide romanization (advanced practice)",
-    pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
-    streetTalk: "\ud83d\udde3 Street Talk register (casual spoken Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
-    voiceAutoPickNote: "A female Thai voice is picked automatically. If it still sounds male on your phone, choose here.",
-    testTtsBtn: "\ud83c\udfa4 Test AI voice (Mali)",
-    ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
-    voiceLabNote1: "Free: create a voice at",
-    voiceLabNote2: "\u2192 Save to My Voices \u2192 paste the Voice ID here. Blank = default (Mali).",
-    chipMale: "Khrap (male)", chipFemale: "Kha (female)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "Reverse best"
-  },
-  th: {
-    inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
-    ctrlEnter: "Ctrl + Enter \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25",
-    translate: "\u0E41\u0E1B\u0E25",
-    speak: "\u0E1E\u0E39\u0E14",
-    listen: "\u0E1F\u0E31\u0E07",
-    polyTitle: "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E20\u0E32\u0E1E\u0E41\u0E25\u0E30\u0E40\u0E1E\u0E28\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
-    polyCasual: "\u0E44\u0E21\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23",
-    polyMale: "\u0E0A\u0E32\u0E22 \u2022 \u0E04\u0E23\u0E31\u0E1A",
-    polyFemale: "\u0E2B\u0E0D\u0E34\u0E07 \u2022 \u0E04\u0E48\u0E30",
-    autoAppend: "\u0E40\u0E15\u0E34\u0E21\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34",
-    histTitle: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E30\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
-    tabRecent: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
-    tabFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
-    clearRecent: "\U0001F5D1 \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
-    scanTitle: "\U0001F4F8 \u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
-    scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
-    camStart: "\U0001F4F7 \u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
-    camFlip: "\U0001F504 \u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
-    scanBtn: "\U0001F50D \u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
-    uploadPhoto: "\U0001F4C1 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
-    scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
-    scanTTitle: "\U0001F310 \u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
-    textIsIn: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u2026",
-    translateTo: "\u0E41\u0E1B\u0E25\u0E40\u0E1B\u0E47\u0E19\u2026",
-    scanSegThai: "\u0E44\u0E17\u0E22 (TH + EN)",
-    scanSegEng: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
-    scanTgtTl: "\u0E15\u0E32\u0E01\u0E32\u0E25\u0E47\u0E2D\u0E01",
-    scanTgtEn: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
-    scanTgtBoth: "\u2194 \u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07",
-    explore: "\u0E40\u0E21\u0E19\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21",
-    mvTalk: "\u0E04\u0E38\u0E22",
-    mvTutor: "\u0E15\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C",
-    mvScan: "\u0E2A\u0E41\u0E01\u0E19",
-    mvLearn: "\u0E40\u0E23\u0E35\u0E22\u0E19",
-    mvPlay: "\u0E40\u0E25\u0E48\u0E19",
-    mvTools: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D",
-    settingsTitle: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
-    appLangLabel: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E41\u0E2D\u0E1B",
-    voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
-    navTranslate: "แปล", navBook: "เล่ม", navCards: "บัตร", navQuiz: "แบบทดสอบ", navMore: "เพิ่มเติม",
-    fcTitle: "บัตรคำ", fcAll: "ทุกประโยค", fcFaves: "รายการโปรด",
-    fcAgain: "ไม่ทราบ", fcFlip: "พลิก", fcKnow: "ทราบแล้ว",
-    statXp: "XP รวม", statStreak: "ต่อที", statBest: "สถิติสูงสุด",
-    statMarathon: "สถิติมาราทอน", statGames: "จำนวนเกม", statCoins: "เหรียญ",
-    qzTitle: "แบบทดสอบ",
-    qzIntro: "เลือกแบบทดสอบ — ตอบถูกได้ XP ตอบถูกต่อเนื่องได้โบนัส!",
-    qzMeaning: "ทดสอบความหมาย — อ่านตัวอักษรไทย",
-    qzListening: "ทดสอบฟัง — ฟังภาษาไทยแล้วเลือกความหมาย",
-    qzScramble: "เรียงประโยคให้ถูกต้อง",
-    qzCloze: "ฟังแล้วเติมคำที่หายไป",
-    qzReplay: "เปิดเสียงอีกครั้ง", qzEnd: "จบการทดสอบ", qzAgain: "เล่นอีกครั้ง",
-    ltTones: "วรรณยุกต์", ltTrace: "ลากตาม", ltWrite: "เขียน", ltCulture: "วัฒนธรรม",
-    ptRp: "สมมติบทบาท", ptDeck: "บัตรทบทวน",
-    ttSound: "เสียงเรียกใช้", ttDecode: "ตัวถอดความหมาย",
-    deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "ล้างบัตร",
-    exportFaves: "คัดลอกรายการโปรดที่บันทึกไว้",
-    genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
-    hideRoman: "ซ่อนคำอ่านภาษาไทย",
-    pinoyPhon: "คำอ่านแบบฟิลิปินส์",
-    streetTalk: "ภาษาพูดตามท้องถนน",
-    cvFlip: "พลิก", cvClear: "ล้าง", cvExit: "ออก",
-    voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
-    testTtsBtn: "\ud83c\udfa4 \u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
-    ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
-    voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
-    voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
-    chipMale: "\u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b",
-    statMarathonRev: "สถิติกลับ"
-  }
-};
+
 function applyAppLang(){
   const d = I18N[appLang] || I18N.fil;
   document.querySelectorAll("[data-i18n]").forEach(el=>{
@@ -5455,6 +5488,15 @@ function applyAppLang(){
     try{ renderRpList(); }catch(_){ }
     try{ renderFlashDeck(); }catch(_){ }
     try{ statRender(); }catch(_){ }
+    try{
+      const qp = document.getElementById("quizPlay");
+      if(quiz && quiz.questions && quiz.questions.length && qp && qp.style.display === "block"){
+        if(quiz.type === "scramble") renderScrambleQ();
+        else if(quiz.type === "cloze") renderClozeQ();
+        else if(quiz.type === "marathon" || quiz.type === "marathon_rev") renderMarathonQ();
+        else renderQuizQ();
+      }
+    }catch(_){ }
   }
 }
 const appLangSeg = document.getElementById("appLangSeg");
