@@ -496,16 +496,40 @@ body.welcome-lock { overflow: hidden; }
 }
 .acct-namerow input:focus { border-color: var(--primary, #4F8A4B); }
 
+/* Support / Donate: highlighted banner button in main view */
+.support-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 12px 0 4px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2, #6FA05F) 100%);
+  color: var(--text-on-accent, #FFFFFF);
+  box-shadow: 0 6px 18px rgba(79, 138, 75, 0.30);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.support-banner:active { transform: scale(0.97); box-shadow: 0 3px 10px rgba(79, 138, 75, 0.25); }
+.support-banner img { width: 19px; height: 19px; }
+.support-banner span { color: inherit; }
+
 /* Support / Donate modal */
 .sup-qr {
   background: #FFFFFF;
-  padding: 10px;
+  padding: 12px;
   border-radius: 16px;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 12px auto 10px;
-  max-width: 260px;
+  margin: 14px auto 12px;
+  max-width: 320px;
   box-shadow: 0 2px 10px rgba(20, 40, 20, 0.08);
 }
-.sup-qr img { max-width: 220px; width: 100%; height: auto; border-radius: 10px; display: block; }
+.sup-qr img { max-width: 290px; width: 100%; height: auto; border-radius: 10px; display: block; }

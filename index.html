@@ -650,6 +650,8 @@
       <div class="muted" id="micStatus" style="margin-top:8px;text-align:center;min-height:1.2em"></div>
     </div>
 
+    <button class="support-banner" id="supportBtn"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"><span data-i18n="supBtn">Support / Donate</span></button>
+
     <div class="card" id="politenessCard">
       <h2><img src="./assets/ui/icons/ic_sparkle.svg" alt="" style="width:18px;height:18px;vertical-align:-3px"> <span data-i18n="polyTitle">Politeness &amp; Speaker Gender Helper</span>
         <button class="info-btn" id="polyInfoBtn" title="Cultural note">i</button>
@@ -1055,7 +1057,6 @@
 
     <div>
       <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_export.svg" alt="" class="ui-ico"><span data-i18n="exportFaves">Copy favorites backup</span></button>
-      <button class="btn btn-ghost btn-sm" id="supportBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"><span data-i18n="supBtn">Support / Donate</span></button>
     </div>
 
     <div id="voiceAdvanced" style="display:none">
@@ -1171,19 +1172,16 @@
       <h2 data-i18n="supTitle">Support Juan to Thai</h2>
       <button class="icon-btn" id="closeSupport" aria-label="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
-    <p class="muted" style="font-size:.85rem;margin-bottom:12px" data-i18n="supMsg">Libre ang app na ito! Ang kahit anong tulong ay malaking bagay para sa server, voice API, at bagong features.</p>
     <div class="seg" id="supTabs" style="margin-bottom:4px">
       <button data-sup="gcash" class="on">GCash</button>
       <button data-sup="bpi">BPI</button>
     </div>
     <div class="sup-pane" id="supPaneGcash">
       <div class="sup-qr"><img src="./assets/ui/gcash-qr.png" alt="GCash QR code"></div>
-      <p class="muted sup-scanonly" style="text-align:center;font-size:.78rem" data-i18n="supScanOnly">I-scan na lang ang QR code sa tabi.</p>
       <button class="btn btn-primary sup-copy" id="copyGcash" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
     </div>
     <div class="sup-pane" id="supPaneBpi" style="display:none">
       <div class="sup-qr"><img src="./assets/ui/bpi-qr.png" alt="BPI QR code"></div>
-      <p class="muted sup-scanonly" style="text-align:center;font-size:.78rem" data-i18n="supScanOnly">I-scan na lang ang QR code sa tabi.</p>
       <button class="btn btn-primary sup-copy" id="copyBpi" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
     </div>
   </div>
@@ -1222,7 +1220,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.16";
+  var JTT_VERSION = "8.17";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
