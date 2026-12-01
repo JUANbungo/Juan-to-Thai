@@ -605,6 +605,7 @@
     <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app"><img src="./assets/ui/icons/ic_install.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme"><img src="./assets/ui/icons/ic_palette.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings"><img src="./assets/ui/icons/ic_settings.svg" alt="" class="ui-ico"></button>
+    <button class="icon-btn" id="acctBtn" aria-label="Account" title="Account"></button>
   </div>
 </header>
 
@@ -1126,7 +1127,29 @@
       <button data-mv="learn"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><br><span data-i18n="mvLearn">Learn</span></button>
       <button data-mv="play"><img src="./assets/ui/icons/ic_play.svg" alt="" class="ui-ico"><br><span data-i18n="mvPlay">Play</span></button>
       <button data-mv="tools"><img src="./assets/ui/icons/ic_tools.svg" alt="" class="ui-ico"><br><span data-i18n="mvTools">Tools</span></button>
+      <button id="lbMoreBtn"><img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"><br><span data-i18n="mvLb">Ranks</span></button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== ACCOUNT & FRIENDS (Firebase) ==================== -->
+<div class="modal-backdrop" id="lockModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="lockTitle">Locked feature</h2>
+      <button class="icon-btn" id="closeLock"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+    </div>
+    <p class="muted" style="margin-bottom:14px" data-i18n="lockMsg">Sign in with Google to unlock this feature and sync your progress across devices.</p>
+    <button class="btn btn-primary" id="lockGoogleBtn" style="width:100%"><img src="./assets/ui/icons/ic_user.svg" alt="" class="ui-ico"><span data-i18n="continueGoogle">Continue with Google</span></button>
+  </div>
+</div>
+<div class="modal-backdrop" id="acctModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="acctTitle">Account &amp; Friends</h2>
+      <button class="icon-btn" id="closeAcct"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+    </div>
+    <div id="acctBody"></div>
   </div>
 </div>
 
@@ -1158,9 +1181,12 @@
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
 <script src="./assets/ui/js/ui_icons.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.8";
+  var JTT_VERSION = "8.9";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1334,6 +1360,7 @@ function persistSaved(){ localStorage.setItem(LS.saved, JSON.stringify(state.sav
 function persistScore(){
   localStorage.setItem(LS.xp, String(state.xp));
   localStorage.setItem(LS.best, String(state.bestStreak));
+  jttCloudSync();
 }
 
 /* ============================================================
@@ -2718,6 +2745,7 @@ function quizPool(){
 }
 function startQuiz(type){
   sfxClick();
+  if((type === "marathon" || type === "marathon_rev") && jttLocked()){ openLockModal(); return; }
   if(type === "scramble") return startScramble();
   if(type === "marathon") return startMarathon();
   if(type === "marathon_rev") return startMarathon("rev");
@@ -2818,6 +2846,7 @@ function finishQuiz(){
     if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; newRecord = true; }
     localStorage.setItem(key, JSON.stringify(ms));
     renderMarathonStats();
+    jttCloudSync();
   }
   const emoji = pct === 100 ? "🏆" : pct >= 70 ? "🎉" : pct >= 40 ? "💪" : "📚";
   document.getElementById("quizPlay").style.display = "none";
@@ -2847,6 +2876,7 @@ function endQuizEarly(){
     if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; toast("🏆 Bagong high score: " + quiz.correct + "!"); }
     localStorage.setItem(key, JSON.stringify(ms));
     renderMarathonStats();
+    jttCloudSync();
   }
   quiz = null;
   document.getElementById("quizPlay").style.display = "none";
@@ -4274,7 +4304,7 @@ renderDecoder();
    COINS & REWARDS (Batch C)
    ============================================================ */
 state.coins = parseInt(localStorage.getItem("jt_coins") || "0", 10);
-function persistCoins(){ localStorage.setItem("jt_coins", String(state.coins)); }
+function persistCoins(){ localStorage.setItem("jt_coins", String(state.coins)); jttCloudSync(); }
 function updateCoinsPill(){
   const p = document.getElementById("coinsPill");
   if(p){ p.style.display = ""; p.innerHTML = '<img src="./assets/ui/icons/ic_coin.svg" alt="" class="ui-ico-sm"> ' + state.coins; }
@@ -5153,6 +5183,22 @@ const I18N = {
     mScrambleSub: "buuin ang Thai sentence",
     mClozeSub: "anong syllable ang kulang?",
     mTilesHint: "I-tap ang tiles saibaba para bumuo\u2026",
+    signIn: "Sign in",
+    mvLb: "Ranks",
+    acctTitle: "Account & Friends",
+    guestMsg: "Sign in with Google to unlock the AI Voice Tutor, Marathon Quiz, and Friends Leaderboard \u2014 and sync your XP across devices.",
+    lockTitle: "Naka-lock ito",
+    lockMsg: "Sign in with Google to unlock this feature and sync your progress across devices.",
+    continueGoogle: "Continue with Google",
+    signOut: "Sign out",
+    copyCode: "Copy code",
+    yourCode: "Your friend code",
+    addFriendPh: "Friend code (hal. JTT-4829)",
+    addFriendBtn: "Add",
+    friendsLb: "Friends Leaderboard",
+    lbEmpty: "Wala pang friends \u2014 i-share ang code mo!",
+    lbLoading: "Kinukuha ang rankings\u2026",
+    cloudOffline: "Cloud sync unavailable right now",
     inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter para mag-translate",
     translate: "Isalin",
@@ -5232,6 +5278,22 @@ const I18N = {
     mScrambleSub: "build the Thai sentence",
     mClozeSub: "which syllable is missing?",
     mTilesHint: "Tap the tiles below to build it\u2026",
+    signIn: "Sign in",
+    mvLb: "Ranks",
+    acctTitle: "Account & Friends",
+    guestMsg: "Sign in with Google to unlock the AI Voice Tutor, Marathon Quiz, and Friends Leaderboard \u2014 and sync your XP across devices.",
+    lockTitle: "Locked feature",
+    lockMsg: "Sign in with Google to unlock this feature and sync your progress across devices.",
+    continueGoogle: "Continue with Google",
+    signOut: "Sign out",
+    copyCode: "Copy code",
+    yourCode: "Your friend code",
+    addFriendPh: "Friend code (e.g. JTT-4829)",
+    addFriendBtn: "Add",
+    friendsLb: "Friends Leaderboard",
+    lbEmpty: "No friends yet \u2014 share your code!",
+    lbLoading: "Loading rankings\u2026",
+    cloudOffline: "Cloud sync unavailable right now",
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter to translate",
     translate: "Translate",
@@ -5311,6 +5373,22 @@ const I18N = {
     mScrambleSub: "\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22\u0E43\u0E2B\u0E49\u0E16\u0E39\u0E01",
     mClozeSub: "\u0E1E\u0E22\u0E32\u0E07\u0E04\u0E4C\u0E44\u0E2B\u0E19\u0E2B\u0E32\u0E22\u0E44\u0E1B?",
     mTilesHint: "\u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u2026",
+    signIn: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A",
+    mvLb: "\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
+    acctTitle: "\u0E1A\u0E31\u0E0D\u0E0A\u0E35 & \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19",
+    guestMsg: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E49\u0E27\u0E22 Google \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01 AI Voice Tutor, Marathon Quiz \u0E41\u0E25\u0E30\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A \u0E41\u0E25\u0E30\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E02\u0E49\u0E32\u0E21\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C",
+    lockTitle: "\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E25\u0E47\u0E2D\u0E01",
+    lockMsg: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E49\u0E27\u0E22 Google \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E41\u0E25\u0E30\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E02\u0E49\u0E32\u0E21\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C",
+    continueGoogle: "\u0E14\u0E33\u0E40\u0E19\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E14\u0E49\u0E27\u0E22 Google",
+    signOut: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E23\u0E30\u0E1A\u0E1A",
+    copyCode: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E23\u0E2B\u0E31\u0E2A",
+    yourCode: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
+    addFriendPh: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E0A\u0E48\u0E19 JTT-4829)",
+    addFriendBtn: "\u0E40\u0E1E\u0E34\u0E48\u0E21",
+    friendsLb: "\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
+    lbEmpty: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 \u2014 \u0E41\u0E0A\u0E23\u0E4C\u0E42\u0E04\u0E49\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13!",
+    lbLoading: "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u2026",
+    cloudOffline: "\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E25\u0E32\u0E27\u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49",
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
     ctrlEnter: "Ctrl + Enter \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25",
     translate: "\u0E41\u0E1B\u0E25",
@@ -5386,6 +5464,7 @@ renderWrite();
 
 
 function goToView(target){
+  if(target === "tutor" && jttLocked()){ sfxClick(); openLockModal(); return; }
   if(target === "more"){
     sfxClick();
     document.getElementById("moreSheet").classList.add("show");
@@ -5488,6 +5567,7 @@ function applyAppLang(){
     try{ renderRpList(); }catch(_){ }
     try{ renderFlashDeck(); }catch(_){ }
     try{ statRender(); }catch(_){ }
+    try{ renderAcctBtn(); }catch(_){ }
     try{
       const qp = document.getElementById("quizPlay");
       if(quiz && quiz.questions && quiz.questions.length && qp && qp.style.display === "block"){
@@ -5586,6 +5666,329 @@ if("serviceWorker" in navigator){
   });
 }
 let deferredInstall = null;
+/* ============================================================
+   FIREBASE AUTH + CLOUD XP SYNC + FRIENDS LEADERBOARD
+   ============================================================ */
+const JTT_FIREBASE_CFG = {
+  apiKey: "AIzaSyCAobKt4bxggP8u-YKgXqfjdFet2zqOY7Q",
+  authDomain: "juan-to-thai-bf1b2.firebaseapp.com",
+  projectId: "juan-to-thai-bf1b2",
+  storageBucket: "juan-to-thai-bf1b2.firebasestorage.app",
+  messagingSenderId: "542337421091",
+  appId: "1:542337421091:web:6a4447f59d1d2ac2bb8696",
+  measurementId: "G-GMDCVG0HFJ"
+};
+let jttUser = null, jttProfile = null, jttAuth = null, jttDb = null;
+let jttCloudOk = false;
+try{
+  if(typeof firebase !== "undefined" && firebase.initializeApp){
+    firebase.initializeApp(JTT_FIREBASE_CFG);
+    jttAuth = firebase.auth();
+    jttDb = firebase.firestore();
+    jttCloudOk = true;
+  }
+}catch(e){ jttCloudOk = false; }
+
+function jttLocked(){ return !jttCloudOk || !jttUser || !jttProfile; }
+
+function openLockModal(){
+  const m = document.getElementById("lockModal");
+  if(m) m.classList.add("show");
+}
+function closeAcctModal(){
+  const m = document.getElementById("acctModal");
+  if(m) m.classList.remove("show");
+}
+
+async function jttSignIn(){
+  if(!jttCloudOk){ toast("Cloud sign-in is not available right now"); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try{
+    await jttAuth.signInWithPopup(provider);
+  }catch(e){
+    const code = (e && e.code) || "";
+    if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
+      try{ await jttAuth.signInWithRedirect(provider); }catch(_e2){ toast("Sign-in failed"); }
+    } else if(code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request"){
+      toast("Sign-in failed: " + (code || "error"));
+    }
+  }
+}
+
+async function jttSignOut(){
+  try{ if(jttAuth) await jttAuth.signOut(); }catch(e){ }
+  jttUser = null; jttProfile = null;
+  renderAcctBtn(); closeAcctModal();
+  toast("Signed out");
+}
+
+function jttGenCode(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  try{
+    const arr = new Uint32Array(4);
+    crypto.getRandomValues(arr);
+    for(let i = 0; i < 4; i++) s += chars[arr[i] % chars.length];
+  }catch(e){
+    for(let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return "JTT-" + s;
+}
+
+function jttMergedStats(){
+  return {
+    xp: state.xp || 0,
+    bestStreak: state.bestStreak || 0,
+    marathonBest: (marathonStats("jt_marathon") || {}).best || 0,
+    marathonRevBest: (marathonStats("jt_marathon_rev") || {}).best || 0,
+    coins: state.coins || 0
+  };
+}
+
+function jttApplyCloudMax(d){
+  const take = (a, b) => Math.max(a || 0, b || 0);
+  let changed = false;
+  const nx = take(state.xp, d.xp); if(nx !== state.xp){ state.xp = nx; changed = true; }
+  const nb = take(state.bestStreak, d.bestStreak); if(nb !== state.bestStreak){ state.bestStreak = nb; changed = true; }
+  const nc = take(state.coins, d.coins); if(nc !== state.coins){ state.coins = nc; changed = true; }
+  [["jt_marathon", d.marathonBest], ["jt_marathon_rev", d.marathonRevBest]].forEach(pair => {
+    const ms = marathonStats(pair[0]) || {};
+    const merged = take(ms.best, pair[1]);
+    if(merged !== ms.best){ ms.best = merged; localStorage.setItem(pair[0], JSON.stringify(ms)); changed = true; }
+  });
+  if(changed){ persistScore(); persistCoins(); statRender(); renderMarathonStats(); updateCoinsPill(); }
+}
+
+let jttSyncTimer = null;
+function jttCloudSync(){
+  if(!jttCloudOk || !jttUser || !jttProfile || jttProfile.offline) return;
+  clearTimeout(jttSyncTimer);
+  jttSyncTimer = setTimeout(async () => {
+    try{
+      const s = jttMergedStats();
+      await jttDb.collection("users").doc(jttUser.uid).set({
+        displayName: jttUser.displayName || jttProfile.displayName || "Learner",
+        photoURL: jttUser.photoURL || jttProfile.photoURL || "",
+        xp: s.xp, bestStreak: s.bestStreak,
+        marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
+        coins: s.coins,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      jttProfile.xp = s.xp; jttProfile.bestStreak = s.bestStreak;
+      jttProfile.marathonBest = s.marathonBest; jttProfile.marathonRevBest = s.marathonRevBest;
+      jttProfile.coins = s.coins;
+      const am = document.getElementById("acctModal");
+      if(am && am.classList.contains("show")) renderLeaderboard();
+    }catch(e){ }
+  }, 1200);
+}
+
+async function jttEnsureProfile(user){
+  const ref = jttDb.collection("users").doc(user.uid);
+  try{
+    const snap = await ref.get();
+    if(!snap.exists){
+      let code = jttGenCode();
+      for(let i = 0; i < 5; i++){
+        const dupe = await jttDb.collection("users").where("friendCode", "==", code).limit(1).get();
+        if(dupe.empty) break;
+        code = jttGenCode();
+      }
+      const s = jttMergedStats();
+      await ref.set({
+        uid: user.uid,
+        displayName: user.displayName || "Learner",
+        photoURL: user.photoURL || "",
+        friendCode: code,
+        xp: s.xp, bestStreak: s.bestStreak,
+        marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
+        coins: s.coins,
+        friends: [],
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      jttProfile = (await ref.get()).data() || {};
+      jttProfile.friendCode = code;
+    } else {
+      const d = snap.data() || {};
+      jttApplyCloudMax(d);
+      await ref.set({
+        displayName: user.displayName || d.displayName || "Learner",
+        photoURL: user.photoURL || d.photoURL || "",
+        xp: state.xp, bestStreak: state.bestStreak,
+        marathonBest: (marathonStats("jt_marathon") || {}).best || 0,
+        marathonRevBest: (marathonStats("jt_marathon_rev") || {}).best || 0,
+        coins: state.coins,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      jttProfile = (await ref.get()).data() || d;
+    }
+  }catch(e){
+    jttProfile = { uid: user.uid, displayName: user.displayName || "Learner", photoURL: user.photoURL || "", friendCode: "", friends: [], offline: true, xp: state.xp, bestStreak: state.bestStreak, coins: state.coins };
+  }
+  renderAcctBtn(); renderAcct();
+}
+
+function renderAcctBtn(){
+  const btn = document.getElementById("acctBtn");
+  if(!btn) return;
+  const L = I18N[appLang] || I18N.fil;
+  if(jttUser && jttUser.photoURL){
+    btn.innerHTML = '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:34px;height:34px;border-radius:50%;display:block;object-fit:cover">';
+  } else if(jttUser){
+    btn.innerHTML = '<span class="acct-avatar">' + uiIcon("ic_user") + '</span>';
+  } else {
+    btn.innerHTML = '<span class="acct-pill">' + uiIcon("ic_user") + '<span>' + esc(L.signIn) + '</span></span>';
+  }
+}
+
+function renderAcct(){
+  const box = document.getElementById("acctBody");
+  if(!box) return;
+  const L = I18N[appLang] || I18N.fil;
+  if(!jttUser){
+    box.innerHTML =
+      '<p class="muted" style="text-align:center;margin-bottom:14px">' + esc(L.guestMsg) + '</p>' +
+      '<button class="btn btn-primary" id="guestSignInBtn" style="width:100%">' + uiIcon("ic_user") + '<span>' + esc(L.continueGoogle) + '</span></button>';
+    return;
+  }
+  const p = jttProfile || {};
+  const s = jttMergedStats();
+  const ava = jttUser.photoURL
+    ? '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">'
+    : '<span class="acct-avatar lg">' + uiIcon("ic_user") + '</span>';
+  box.innerHTML =
+    '<div class="acct-profile">' + ava +
+      '<div class="acct-meta"><b>' + esc(jttUser.displayName || p.displayName || "Learner") + '</b>' +
+      (jttUser.email ? '<span class="muted" style="font-size:.78rem">' + esc(jttUser.email) + '</span>' : '') +
+      (p.offline ? '<span class="muted" style="font-size:.75rem">' + esc(L.cloudOffline) + '</span>' : '') +
+      '</div></div>' +
+    '<div class="acct-stats">' +
+      '<div class="acct-stat"><b>' + s.xp + '</b><span>XP</span></div>' +
+      '<div class="acct-stat"><b>' + s.bestStreak + '</b><span>' + esc(L.statStreak) + '</span></div>' +
+      '<div class="acct-stat"><b>' + s.marathonBest + '</b><span>Marathon</span></div>' +
+      '<div class="acct-stat"><b>' + s.coins + '</b><span>' + esc(L.statCoins) + '</span></div>' +
+    '</div>' +
+    '<div class="section-label">' + esc(L.yourCode) + '</div>' +
+    '<div class="acct-code-row"><span class="acct-code">' + esc(p.friendCode || "JTT-????") + '</span>' +
+      '<button class="chip-btn" id="copyCodeBtn">' + uiIcon("ic_copy") + '<span>' + esc(L.copyCode) + '</span></button></div>' +
+    '<div class="section-label">' + esc(L.friendsLb) + '</div>' +
+    '<div class="acct-addrow"><input id="friendCodeInput" placeholder="' + esc(L.addFriendPh) + '" autocomplete="off" maxlength="10">' +
+      '<button class="chip-btn" id="addFriendBtn">' + esc(L.addFriendBtn) + '</button></div>' +
+    '<div id="lbList" class="lb-list"><p class="muted" style="text-align:center;padding:10px">' + esc(L.lbLoading) + '</p></div>' +
+    '<button class="btn btn-ghost" id="signOutBtn" style="width:100%;margin-top:10px">' + uiIcon("ic_signout") + '<span>' + esc(L.signOut) + '</span></button>';
+}
+
+async function jttAddFriend(){
+  const inp = document.getElementById("friendCodeInput");
+  const L = I18N[appLang] || I18N.fil;
+  if(!inp) return;
+  const code = (inp.value || "").trim().toUpperCase();
+  if(!code){ toast("I-type ang friend code"); return; }
+  if(!jttCloudOk || !jttUser || !jttProfile || jttProfile.offline){ toast(L.cloudOffline); return; }
+  try{
+    const q = await jttDb.collection("users").where("friendCode", "==", code).limit(1).get();
+    if(q.empty){ toast("Walang user na ganyang friend code"); return; }
+    const doc = q.docs[0];
+    if(doc.id === jttUser.uid){ toast("Sarili mo yun haha"); return; }
+    if((jttProfile.friends || []).indexOf(doc.id) >= 0){ toast("Nasa friends list mo na siya"); return; }
+    await jttDb.collection("users").doc(jttUser.uid).update({ friends: firebase.firestore.FieldValue.arrayUnion(doc.id) });
+    jttProfile.friends = (jttProfile.friends || []).concat([doc.id]);
+    inp.value = "";
+    toast("Friend added: " + ((doc.data() || {}).displayName || code));
+    renderAcct(); renderLeaderboard();
+  }catch(e){ toast("Hindi naka-add \u2014 try again"); }
+}
+
+function renderLeaderboard(){
+  const wrap = document.getElementById("lbList");
+  if(!wrap) return;
+  const L = I18N[appLang] || I18N.fil;
+  if(!jttUser || !jttProfile){ wrap.innerHTML = ""; return; }
+  if(!jttCloudOk || jttProfile.offline){
+    wrap.innerHTML = '<p class="muted" style="text-align:center;padding:10px">' + esc(L.cloudOffline) + '</p>';
+    return;
+  }
+  wrap.innerHTML = '<p class="muted" style="text-align:center;padding:10px">' + esc(L.lbLoading) + '</p>';
+  const ids = [jttUser.uid].concat(jttProfile.friends || []);
+  const uniq = ids.filter((v, i) => ids.indexOf(v) === i).slice(0, 25);
+  Promise.all(uniq.map(id => jttDb.collection("users").doc(id).get().catch(() => null))).then(snaps => {
+    const rows = snaps.filter(s => s && s.exists).map(s => {
+      const d = s.data() || {};
+      return { id: s.id, name: d.displayName || "Learner", photo: d.photoURL || "", xp: d.xp || 0, best: d.bestStreak || 0 };
+    });
+    rows.sort((a, b) => b.xp - a.xp);
+    if(!rows.length){
+      wrap.innerHTML = '<p class="muted" style="text-align:center;padding:10px">' + esc(L.lbEmpty) + '</p>';
+      return;
+    }
+    wrap.innerHTML = rows.map((r, i) =>
+      '<div class="lb-row' + (r.id === jttUser.uid ? " me" : "") + '">' +
+        '<span class="lb-rank">#' + (i + 1) + '</span>' +
+        (r.photo ? '<img src="' + esc(r.photo) + '" alt="" class="lb-ava">' : '<span class="lb-ava">' + uiIcon("ic_user") + '</span>') +
+        '<span class="lb-name">' + esc(r.name) + '</span>' +
+        '<span class="lb-xp">' + r.xp + ' XP</span>' +
+        '<span class="lb-streak">' + uiIcon("ic_flame", "ui-ico-sm") + ' ' + r.best + '</span>' +
+      '</div>'
+    ).join("");
+  }).catch(() => {
+    wrap.innerHTML = '<p class="muted" style="text-align:center;padding:10px">' + esc(L.cloudOffline) + '</p>';
+  });
+}
+
+const acctBtnEl = document.getElementById("acctBtn");
+if(acctBtnEl) acctBtnEl.addEventListener("click", () => {
+  sfxClick();
+  if(!jttUser){ jttSignIn(); return; }
+  const am = document.getElementById("acctModal");
+  if(am){ am.classList.add("show"); renderAcct(); renderLeaderboard(); }
+});
+const lockModalEl = document.getElementById("lockModal");
+if(lockModalEl){
+  document.getElementById("closeLock").addEventListener("click", () => { sfxClick(); lockModalEl.classList.remove("show"); });
+  lockModalEl.addEventListener("click", e => { if(e.target === lockModalEl) lockModalEl.classList.remove("show"); });
+  document.getElementById("lockGoogleBtn").addEventListener("click", () => { sfxClick(); lockModalEl.classList.remove("show"); jttSignIn(); });
+}
+const acctModalEl = document.getElementById("acctModal");
+if(acctModalEl){
+  document.getElementById("closeAcct").addEventListener("click", () => { sfxClick(); closeAcctModal(); });
+  acctModalEl.addEventListener("click", e => { if(e.target === acctModalEl) closeAcctModal(); });
+}
+const acctBodyEl = document.getElementById("acctBody");
+if(acctBodyEl){
+  acctBodyEl.addEventListener("click", e => {
+    const gs = e.target.closest("#guestSignInBtn"); if(gs){ closeAcctModal(); jttSignIn(); return; }
+    const so = e.target.closest("#signOutBtn"); if(so){ jttSignOut(); return; }
+    const cc = e.target.closest("#copyCodeBtn"); if(cc){ copyToClipboard((jttProfile && jttProfile.friendCode) || ""); return; }
+    const af = e.target.closest("#addFriendBtn"); if(af){ jttAddFriend(); return; }
+  });
+  acctBodyEl.addEventListener("keydown", e => {
+    if(e.target && e.target.id === "friendCodeInput" && e.key === "Enter"){ e.preventDefault(); jttAddFriend(); }
+  });
+}
+const lbMoreBtnEl = document.getElementById("lbMoreBtn");
+if(lbMoreBtnEl) lbMoreBtnEl.addEventListener("click", () => {
+  sfxClick();
+  const ms = document.getElementById("moreSheet");
+  if(ms) ms.classList.remove("show");
+  const am = document.getElementById("acctModal");
+  if(am){ am.classList.add("show"); renderAcct(); renderLeaderboard(); }
+});
+
+if(jttCloudOk){
+  try{ jttAuth.getRedirectResult().catch(() => {}); }catch(e){ }
+  jttAuth.onAuthStateChanged(u => {
+    jttUser = u || null;
+    if(u){
+      jttEnsureProfile(u);
+    } else {
+      jttProfile = null;
+      renderAcctBtn(); closeAcctModal();
+    }
+  });
+}
+renderAcctBtn();
+
 const installBtn = document.getElementById("installBtn");
 function installBtnVisible(v){ installBtn.style.display = v ? "" : "none"; }
 window.addEventListener("beforeinstallprompt", (e)=>{

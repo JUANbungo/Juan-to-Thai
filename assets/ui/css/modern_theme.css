@@ -318,3 +318,108 @@ nav.bottom.jtt-bottom-nav button.on {
 /* Nav icon img (nav_more.svg) sizing parity with inline svg */
 nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
 .more-grid button > img.ui-ico { width: 30px; height: 30px; }
+
+/* ============================================================
+   Account & Friends (Firebase) — matcha green, theme-aware
+   ============================================================ */
+.acct-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--brand-primary);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.acct-pill img { width: 15px; height: 15px; filter: brightness(0) invert(1); }
+.acct-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+.acct-avatar img { width: 18px; height: 18px; }
+.acct-avatar.lg { width: 56px; height: 56px; }
+.acct-avatar.lg img { width: 26px; height: 26px; }
+.acct-profile { display: flex; align-items: center; gap: 12px; padding: 4px 0 12px; }
+.acct-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.acct-meta b { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.acct-stat {
+  background: var(--brand-soft);
+  border-radius: 14px;
+  padding: 10px 4px;
+  text-align: center;
+  color: var(--brand-primary);
+}
+.acct-stat b { display: block; font-size: 0.98rem; }
+.acct-stat span { font-size: 0.64rem; font-weight: 700; opacity: 0.85; }
+.acct-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.acct-code {
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  font-size: 1.05rem;
+  color: var(--brand-primary);
+}
+.acct-addrow { display: flex; gap: 8px; margin-bottom: 12px; }
+.acct-addrow input {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--border-subtle, #e4e0f0);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-primary, inherit);
+  background: var(--bg-card, #fff);
+}
+.acct-addrow button { flex: 0 0 auto; }
+.lb-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle, #e4e0f0);
+  background: var(--bg-card, #fff);
+}
+.lb-row.me {
+  outline: 2px solid var(--brand-primary);
+  background: var(--brand-soft);
+}
+.lb-rank { font-weight: 800; font-size: 0.8rem; color: var(--text-muted, #888); flex: 0 0 32px; }
+.lb-ava {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--brand-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.lb-ava img { width: 16px; height: 16px; }
+.lb-name { flex: 1; min-width: 0; font-weight: 700; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-xp { font-weight: 800; font-size: 0.8rem; color: var(--brand-primary); flex: 0 0 auto; }
+.lb-streak { font-weight: 700; font-size: 0.78rem; color: var(--text-muted, #888); display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }

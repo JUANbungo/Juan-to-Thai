@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v16";
+const CACHE_NAME = "juan-to-thai-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -27,6 +27,8 @@ const APP_SHELL = [
   "./assets/ui/icons/ic_casual.svg",
   "./assets/ui/icons/ic_male.svg",
   "./assets/ui/icons/ic_female.svg",
+  "./assets/ui/icons/ic_user.svg",
+  "./assets/ui/icons/ic_signout.svg",
   "./assets/ui/nav/nav_translate.svg",
   "./assets/ui/nav/nav_phrasebook.svg",
   "./assets/ui/nav/nav_cards.svg",
@@ -66,7 +68,11 @@ const NEVER_CACHE_HOSTS = [
   "generativelanguage.googleapis.com",
   "api.mymemory.translated.net",
   "api-b2b.backenster.com",
-  "juan-to-thai-api.datudaisy11.workers.dev"
+  "juan-to-thai-api.datudaisy11.workers.dev",
+  "www.gstatic.com",
+  "firebaseio.com",
+  "identitytoolkit.googleapis.com",
+  "firestore.googleapis.com"
 ];
 
 self.addEventListener("fetch", (event) => {
