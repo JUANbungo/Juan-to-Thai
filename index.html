@@ -1137,7 +1137,7 @@
   <img class="w-logo" src="./assets/ui/brand/app_icon_modern.svg" alt="Juan to Thai">
   <h1>Juan to Thai</h1>
   <div class="w-tag">Tagalog &bull; English &bull; Thai</div>
-  <button class="w-btn w-google" id="welcomeGoogleBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="continueGoogle">Continue with Google</span></button>
+  <button class="w-btn w-google" id="welcomeAuthBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="continueGoogle">Continue with Google</span></button>
   <button class="w-btn w-guest" id="welcomeGuestBtn"><span data-i18n="wGuest">Continue as Guest</span></button>
   <div class="w-note" data-i18n="wNote">You can still sign in later from the header.</div>
 </div>
@@ -1196,7 +1196,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.10";
+  var JTT_VERSION = "8.11";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -5211,6 +5211,7 @@ const I18N = {
     cloudOffline: "Cloud sync unavailable right now",
     wGuest: "Tuloy bilang Guest",
     wNote: "Pwede ka pa ring mag-sign in mamaya sa header.",
+    wContinueAs: "Tuloy bilang",
     inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter para mag-translate",
     translate: "Isalin",
@@ -5308,6 +5309,7 @@ const I18N = {
     cloudOffline: "Cloud sync unavailable right now",
     wGuest: "Continue as Guest",
     wNote: "You can still sign in later from the header.",
+    wContinueAs: "Continue as",
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter to translate",
     translate: "Translate",
@@ -5405,6 +5407,7 @@ const I18N = {
     cloudOffline: "\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E25\u0E32\u0E27\u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49",
     wGuest: "\u0E40\u0E02\u0E49\u0E32\u0E0A\u0E21\u0E41\u0E1A\u0E1A\u0E1C\u0E39\u0E49\u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E0A\u0E21",
     wNote: "\u0E04\u0E38\u0E13\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E25\u0E07\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E02\u0E49\u0E32\u0E43\u0E0A\u0E20\u0E32\u0E22\u0E2B\u0E25\u0E31\u0E07\u0E44\u0E14\u0E49",
+    wContinueAs: "\u0E40\u0E02\u0E49\u0E32\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E47\u0E19",
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
     ctrlEnter: "Ctrl + Enter \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25",
     translate: "\u0E41\u0E1B\u0E25",
@@ -5722,6 +5725,8 @@ async function jttSignIn(){
   provider.setCustomParameters({ prompt: "select_account" });
   try{
     await jttAuth.signInWithPopup(provider);
+    jttWelcomeSignin = false;
+    hideWelcome();
   }catch(e){
     const code = (e && e.code) || "";
     if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
@@ -5996,28 +6001,57 @@ if(jttCloudOk){
   jttAuth.onAuthStateChanged(u => {
     jttUser = u || null;
     if(u){
-      hideWelcome();
+      if(jttWelcomeSignin){ jttWelcomeSignin = false; hideWelcome(); }
+      renderWelcome();
       jttEnsureProfile(u);
     } else {
       jttProfile = null;
       renderAcctBtn(); closeAcctModal();
+      renderWelcome();
     }
   });
 }
 renderAcctBtn();
 
+let jttWelcomeSignin = false;
+const GOOGLE_G_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function showWelcome(){
   const w = document.getElementById("welcomeScreen");
-  if(w) w.classList.add("show");
+  if(w){ w.classList.add("show"); document.body.classList.add("welcome-lock"); }
+  renderWelcome();
 }
 function hideWelcome(){
   const w = document.getElementById("welcomeScreen");
   if(w) w.classList.remove("show");
+  document.body.classList.remove("welcome-lock");
 }
-const welcomeGoogleBtnEl = document.getElementById("welcomeGoogleBtn");
-if(welcomeGoogleBtnEl) welcomeGoogleBtnEl.addEventListener("click", () => { sfxClick(); jttSignIn(); });
+function renderWelcome(){
+  const btn = document.getElementById("welcomeAuthBtn");
+  if(!btn) return;
+  const L = I18N[appLang] || I18N.fil;
+  if(jttUser){
+    btn.innerHTML = (jttUser.photoURL ? '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">' : uiIcon("ic_user")) + '<span>' + esc(L.wContinueAs) + ' ' + esc(jttUser.displayName || "Learner") + '</span>';
+  } else {
+    btn.innerHTML = GOOGLE_G_SVG + '<span>' + esc(L.continueGoogle) + '</span>';
+  }
+}
+const welcomeAuthBtnEl = document.getElementById("welcomeAuthBtn");
+if(welcomeAuthBtnEl) welcomeAuthBtnEl.addEventListener("click", () => {
+  sfxClick();
+  if(jttUser){ hideWelcome(); return; }
+  jttWelcomeSignin = true;
+  jttSignIn();
+});
 const welcomeGuestBtnEl = document.getElementById("welcomeGuestBtn");
-if(welcomeGuestBtnEl) welcomeGuestBtnEl.addEventListener("click", () => { sfxClick(); hideWelcome(); });
+if(welcomeGuestBtnEl) welcomeGuestBtnEl.addEventListener("click", async () => {
+  sfxClick();
+  if(jttUser){
+    try{ if(jttAuth) await jttAuth.signOut(); }catch(e){ }
+    jttUser = null; jttProfile = null;
+    renderAcctBtn();
+  }
+  hideWelcome();
+});
 showWelcome();
 
 const installBtn = document.getElementById("installBtn");

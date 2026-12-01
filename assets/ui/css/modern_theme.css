@@ -472,3 +472,6 @@ nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
   border: 1.5px solid rgba(255, 255, 255, 0.55);
 }
 #welcomeScreen .w-note { color: rgba(255, 255, 255, 0.78); font-size: 0.72rem; font-weight: 600; max-width: 300px; margin-top: 4px; }
+
+/* Welcome gate: lock page scroll while the chooser is open */
+body.welcome-lock { overflow: hidden; }
