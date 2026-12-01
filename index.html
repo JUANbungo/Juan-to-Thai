@@ -1054,6 +1054,7 @@
       <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px" data-i18n="exportFaves">📤 Copy favorites backup</button>
     </div>
 
+    <div id="voiceAdvanced" style="display:none">
     <div class="section-label"><span data-i18n="voiceLabel">Speaker voice</span> <span class="muted">(Thai audio)</span></div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center">
       <select id="voiceSelect" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem"></select>
@@ -1063,6 +1064,7 @@
     <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%" data-i18n="testTtsBtn">🎤 Test Mali Voice (AI)</button>
     <input id="ttsVoiceInput" data-i18n-ph="ttsVoicePh" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
     <p class="muted" style="margin-top:4px;font-size:.72rem"><span data-i18n="voiceLabNote1">Libre: gumawa ng voice sa</span> <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> <span data-i18n="voiceLabNote2">→ Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</span></p>
+    </div>
 
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1394,9 +1396,9 @@ function updateApiPill(){
   const pill = document.getElementById("apiPill");
   const online = navigator.onLine !== false;
   if(online){
-    pill.textContent = "✨ AI (Cloud)"; pill.className = "api-pill online";
+    pill.textContent = "🟢 Online"; pill.className = "api-pill online";
   } else {
-    pill.textContent = "📴 Offline"; pill.className = "api-pill offline";
+    pill.textContent = "🔴 Offline"; pill.className = "api-pill offline";
   }
 }
 window.addEventListener("online", updateApiPill);
