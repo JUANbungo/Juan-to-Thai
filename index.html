@@ -608,7 +608,7 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
-<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.39">
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.40">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
@@ -1252,6 +1252,7 @@
       <button class="icon-btn" id="closeAcct" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div id="acctBody"></div>
+    <input type="file" id="acctPhotoInput" accept="image/*" hidden aria-label="Upload profile photo">
   </div>
 </div>
 
@@ -1328,13 +1329,13 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
-<script src="./assets/ui/js/ui_icons.js?v=8.39"></script>
+<script src="./assets/ui/js/ui_icons.js?v=8.40"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.39";
+  var JTT_VERSION = "8.40";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -4169,7 +4170,7 @@ async function tutorSend(userText){
   }
   tutorBusy = true;
   const status = document.getElementById("tutorStatus");
-  status.textContent = "⏳ Nag-iisip ang tutor…";
+  status.textContent = "Nag-iisip ang tutor…";
   tutorTurns.push({ role: "user", text: userText });
   if(tutorTurns.length > 12) tutorTurns = tutorTurns.slice(-12);
   const contents = [{ parts: [{ text: tutorSysPrompt() }] }];
@@ -4218,7 +4219,7 @@ async function tutorSend(userText){
     speak(parsed.thai_reply, tutorRate(), "th-TH");
     status.textContent = "";
   }catch(err){
-    status.textContent = "❌ Hindi nakasagot ang tutor (" + (err.message || "error") + "). I-check ang internet.";
+    status.textContent = "Hindi nakasagot ang tutor (" + (err.message || "error") + "). I-check ang internet.";
     sfxError();
   }finally{
     tutorBusy = false;
@@ -4235,7 +4236,7 @@ function tutorAddBubble(data){
   bubble.style.marginTop = "0";
   bubble.innerHTML =
     '<div style="display:flex;gap:8px;align-items:flex-start">' +
-      '<div style="font-size:1.6rem">' + p.avatar + "</div>" +
+      '<div style="width:34px;flex-shrink:0">' + uiIcon(p.avatar, "ui-ico-lg") + "</div>" +
       '<div style="flex:1;min-width:0">' +
         '<div class="thai-font" style="font-size:1.25rem;font-weight:600;word-break:break-word">' + esc(data.thai_reply) + "</div>" +
         '<div class="tutor-peek" id="' + id + '-peek" style="display:none;margin-top:8px;font-size:.9rem">' +
@@ -5790,6 +5791,8 @@ const I18N = {
     bkBad: "Sira ang backup file \u2014 hindi na-restore",
     bkRestored: "Na-restore ang backup \u2014 magre-reload\u2026",
     offlineToast: "Walang internet \u2014 offline mode muna.",
+    phDone: "Na-update ang profile photo",
+    phBadFile: "Hindi valid na image file",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "itago ang romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -5916,6 +5919,8 @@ const I18N = {
     bkBad: "Invalid backup file \u2014 restore cancelled",
     bkRestored: "Backup restored \u2014 reloading\u2026",
     offlineToast: "No internet \u2014 offline mode for now.",
+    phDone: "Profile photo updated",
+    phBadFile: "Invalid image file",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "Hide romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -6042,6 +6047,8 @@ const I18N = {
     bkBad: "\u0E44\u0E1F\u0E25\u0E4C\u0E2A\u0E33\u0E23\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E22\u0E01\u0E40\u0E25\u0E34\u0E01\u0E01\u0E32\u0E23\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19",
     bkRestored: "\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E43\u0E2B\u0E21\u0E48\u2026",
     offlineToast: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15 \u2014 \u0E42\u0E2B\u0E21\u0E14\u0E2D\u0E2D\u0E1F\u0E44\u0E25\u0E19\u0E4C\u0E01\u0E48\u0E2D\u0E19",
+    phDone: "\u0E2D\u0E31\u0E1B\u0E40\u0E14\u0E15\u0E23\u0E39\u0E1B\u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C\u0E41\u0E25\u0E49\u0E27",
+    phBadFile: "\u0E44\u0E1F\u0E25\u0E4C\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07",
     genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
     hideRoman: "ซ่อนคำอ่านภาษาไทย",
     pinoyPhon: "คำอ่านแบบฟิลิปินส์",
@@ -6576,13 +6583,17 @@ async function jttEnsureProfile(user){
   renderAcctBtn(); renderAcct();
 }
 
+function jttLocalAvatar(){
+  try{ return localStorage.getItem("jt_avatar") || ""; }catch(_){ return ""; }
+}
+
 function renderAcctBtn(){
   const btn = document.getElementById("acctBtn");
   if(!btn) return;
   btn.classList.toggle("as-pill", !jttUser);
   const L = I18N[appLang] || I18N.fil;
-  if(jttUser && jttUser.photoURL){
-    btn.innerHTML = '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:34px;height:34px;border-radius:50%;display:block;object-fit:cover">';
+  if(jttUser && (jttUser.photoURL || jttLocalAvatar())){
+    btn.innerHTML = '<img src="' + esc(jttUser.photoURL || jttLocalAvatar()) + '" alt="" style="width:34px;height:34px;border-radius:50%;display:block;object-fit:cover">';
   } else if(jttUser){
     btn.innerHTML = '<span class="acct-avatar">' + uiIcon("ic_user") + '</span>';
   } else {
@@ -6613,11 +6624,13 @@ function renderAcct(){
   }
   const p = jttProfile || {};
   const s = jttMergedStats();
-  const ava = jttUser.photoURL
-    ? '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">'
+  const myPhoto = jttUser.photoURL || jttLocalAvatar();
+  const ava = myPhoto
+    ? '<img src="' + esc(myPhoto) + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">'
     : '<span class="acct-avatar lg">' + uiIcon("ic_user") + '</span>';
   box.innerHTML =
     '<div class="acct-profile">' + ava +
+      '<button class="chip-btn" id="acctPhotoBtn" title="Change photo" style="margin-left:8px">' + uiIcon("ic_camera") + '</button>' +
       '<div class="acct-meta"><b>' + esc(p.displayName || jttUser.displayName || "Learner") + '</b>' +
       (p.offline ? '<span class="muted" style="font-size:.75rem">' + esc(L.cloudOffline) + '</span>' : '') +
       '</div></div>' +
@@ -6637,6 +6650,53 @@ function renderAcct(){
       '<button class="chip-btn" id="addFriendBtn">' + esc(L.addFriendBtn) + '</button></div>' +
     '<div id="lbList" class="lb-list"><p class="muted" style="text-align:center;padding:10px">' + esc(L.lbLoading) + '</p></div>' +
     '<button class="btn btn-ghost" id="signOutBtn" style="width:100%;margin-top:10px">' + uiIcon("ic_signout") + '<span>' + esc(L.signOut) + '</span></button>';
+}
+
+function jttReadImageFile(file, cb){
+  if(!file || !/^image\//.test(file.type)){ toast(TL("phBadFile")); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const size = 128;
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        const ctx = c.getContext("2d");
+        const min = Math.min(img.width, img.height);
+        const sx = (img.width - min) / 2, sy = (img.height - min) / 2;
+        ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+        let q = 0.85, url = c.toDataURL("image/jpeg", q);
+        while(url.length > 180000 && q > 0.4){ q -= 0.15; url = c.toDataURL("image/jpeg", q); }
+        cb(url);
+      }catch(_){ toast(TL("phBadFile")); }
+    };
+    img.onerror = () => toast(TL("phBadFile"));
+    img.src = r.result;
+  };
+  r.onerror = () => toast(TL("phBadFile"));
+  r.readAsDataURL(file);
+}
+
+function jttApplyUploadedPhoto(dataURL){
+  try{ localStorage.setItem("jt_avatar", dataURL); }catch(_){ }
+  if(jttUser){
+    jttUser.photoURL = dataURL;
+    if(jttUser.updateProfile){
+      try{ jttUser.updateProfile({ photoURL: dataURL }).then(()=>renderAcctBtn()).catch(()=>{ }); }catch(_){ }
+    }
+    if(jttCloudOk && (!jttProfile || !jttProfile.offline)){
+      try{
+        jttDb.collection("users").doc(jttUser.uid).set({
+          photoURL: dataURL,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(()=>{ });
+      }catch(_){ }
+    }
+    if(jttProfile) jttProfile.photoURL = dataURL;
+  }
+  renderAcctBtn(); renderAcct();
+  toast(TL("phDone"));
 }
 
 async function jttAddFriend(){
@@ -6790,6 +6850,7 @@ const acctBodyEl = document.getElementById("acctBody");
 if(acctBodyEl){
   acctBodyEl.addEventListener("click", e => {
     const sn = e.target.closest("#saveNameBtn"); if(sn){ jttSaveName(); return; }
+    const pb = e.target.closest("#acctPhotoBtn"); if(pb){ document.getElementById("acctPhotoInput").click(); return; }
     const gs = e.target.closest("#guestSignInBtn"); if(gs){ closeAcctModal(); jttSignIn(); return; }
     const et = e.target.closest("#acctEmailToggleBtn");
     if(et){
@@ -6821,6 +6882,14 @@ if(acctBodyEl){
     const cc = e.target.closest("#copyCodeBtn"); if(cc){ copyToClipboard((jttProfile && jttProfile.friendCode) || ""); return; }
     const af = e.target.closest("#addFriendBtn"); if(af){ jttAddFriend(); return; }
   });
+  const acctPhotoInput = document.getElementById("acctPhotoInput");
+  if(acctPhotoInput){
+    acctPhotoInput.addEventListener("change", () => {
+      const f = acctPhotoInput.files && acctPhotoInput.files[0];
+      acctPhotoInput.value = "";
+      if(f) jttReadImageFile(f, jttApplyUploadedPhoto);
+    });
+  }
   acctBodyEl.addEventListener("keydown", e => {
     if(e.target && e.target.id === "nameInput" && e.key === "Enter"){ e.preventDefault(); jttSaveName(); }
     if(e.target && e.target.id === "friendCodeInput" && e.key === "Enter"){ e.preventDefault(); jttAddFriend(); }
