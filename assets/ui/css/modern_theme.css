@@ -579,3 +579,38 @@ body.welcome-lock { overflow: hidden; }
   color: var(--primary, #4F8A4B);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
+
+/* --- Responsive header: keep every control on one row on phones --- */
+.logo-img { width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto; }
+.stat-sep { width: 1px; height: 12px; background: var(--header-chip-line, rgba(255,255,255,.35)); margin: 0 3px; display: inline-block; }
+header.jtt-header .header-row { flex-wrap: nowrap; }
+@media (max-width: 520px) {
+  header.jtt-header { padding: 10px 12px; }
+  header.jtt-header .header-row { gap: 6px; }
+  .logo-img { width: 34px; height: 34px; border-radius: 10px; }
+  .logo { gap: 8px; }
+  .logo h1 { font-size: 0.95rem; }
+  .logo .tagline { font-size: 0.6rem; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 11px; }
+  .icon-btn .ui-ico { width: 17px; height: 17px; }
+  .api-pill { height: 36px; padding: 0 8px; font-size: 0.62rem; gap: 4px; }
+  .api-pill .ui-ico-sm { width: 13px; height: 13px; }
+  #acctBtn.as-pill .acct-pill { height: 36px; padding: 0 10px; font-size: 0.72rem; gap: 5px; }
+  #acctBtn:not(.as-pill) { width: 36px; height: 36px; }
+  #acctBtn:not(.as-pill) img { width: 30px; height: 30px; }
+  #acctBtn:not(.as-pill) .acct-avatar { width: 36px; height: 36px; }
+  #statPill, #themeBtn, #exitBtn { display: none; }
+}
+@media (max-width: 400px) {
+  header.jtt-header .header-row { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; }
+  #acctBtn:not(.as-pill) { width: 34px; height: 34px; }
+  .logo h1 { font-size: 0.85rem; }
+  .logo .tagline { display: none; }
+  #installBtn { display: none; }
+  #acctBtn.as-pill .acct-pill { width: 34px; padding: 0; justify-content: center; }
+  #acctBtn.as-pill .acct-pill > span { display: none; }
+}
+@media (max-width: 350px) {
+  #apiPill { display: none !important; }
+}
