@@ -605,6 +605,7 @@
     <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app"><img src="./assets/ui/icons/ic_install.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme"><img src="./assets/ui/icons/ic_palette.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings"><img src="./assets/ui/icons/ic_settings.svg" alt="" class="ui-ico"></button>
+    <button class="icon-btn sup-heart" id="supportBtn" aria-label="Support" title="Support / Donate"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="acctBtn" aria-label="Account" title="Account"></button>
   </div>
 </header>
@@ -649,8 +650,6 @@
       </div>
       <div class="muted" id="micStatus" style="margin-top:8px;text-align:center;min-height:1.2em"></div>
     </div>
-
-    <button class="support-banner" id="supportBtn"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"><span data-i18n="supBtn">Support / Donate</span></button>
 
     <div class="card" id="politenessCard">
       <h2><img src="./assets/ui/icons/ic_sparkle.svg" alt="" style="width:18px;height:18px;vertical-align:-3px"> <span data-i18n="polyTitle">Politeness &amp; Speaker Gender Helper</span>
@@ -1172,16 +1171,17 @@
       <h2 data-i18n="supTitle">Support Juan to Thai</h2>
       <button class="icon-btn" id="closeSupport" aria-label="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
+    <img src="./assets/ui/brand/app_logo_circle.png" alt="" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto 10px;box-shadow:0 3px 10px rgba(0,0,0,0.18)">
     <div class="seg" id="supTabs" style="margin-bottom:4px">
       <button data-sup="gcash" class="on">GCash</button>
       <button data-sup="bpi">BPI</button>
     </div>
     <div class="sup-pane" id="supPaneGcash">
-      <div class="sup-qr"><img src="./assets/ui/gcash-qr.png" alt="GCash QR code"></div>
+      <img class="sup-qr-img" src="./assets/ui/gcash-qr.png" alt="GCash QR code">
       <button class="btn btn-primary sup-copy" id="copyGcash" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
     </div>
     <div class="sup-pane" id="supPaneBpi" style="display:none">
-      <div class="sup-qr"><img src="./assets/ui/bpi-qr.png" alt="BPI QR code"></div>
+      <img class="sup-qr-img" src="./assets/ui/bpi-qr.png" alt="BPI QR code">
       <button class="btn btn-primary sup-copy" id="copyBpi" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
     </div>
   </div>
@@ -1220,7 +1220,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.17";
+  var JTT_VERSION = "8.18";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();

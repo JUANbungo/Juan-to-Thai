@@ -496,40 +496,22 @@ body.welcome-lock { overflow: hidden; }
 }
 .acct-namerow input:focus { border-color: var(--primary, #4F8A4B); }
 
-/* Support / Donate: highlighted banner button in main view */
-.support-banner {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  margin: 12px 0 4px;
-  padding: 13px 18px;
-  border: none;
-  border-radius: 16px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.95rem;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2, #6FA05F) 100%);
-  color: var(--text-on-accent, #FFFFFF);
-  box-shadow: 0 6px 18px rgba(79, 138, 75, 0.30);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+/* Support / Donate: header heart button beside Settings */
+.sup-heart {
+  color: var(--primary, #4F8A4B);
+  background: var(--primary-soft, rgba(79, 138, 75, 0.14));
+  border-color: rgba(79, 138, 75, 0.38);
 }
-.support-banner:active { transform: scale(0.97); box-shadow: 0 3px 10px rgba(79, 138, 75, 0.25); }
-.support-banner img { width: 19px; height: 19px; }
-.support-banner span { color: inherit; }
+.sup-heart:active { background: rgba(79, 138, 75, 0.24); }
 
 /* Support / Donate modal */
-.sup-qr {
+.sup-qr-img {
+  display: block;
+  margin: 0 auto 12px;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 12px;
   background: #FFFFFF;
-  padding: 12px;
-  border-radius: 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 14px auto 12px;
-  max-width: 320px;
-  box-shadow: 0 2px 10px rgba(20, 40, 20, 0.08);
+  box-shadow: 0 2px 12px rgba(20, 40, 20, 0.10);
 }
-.sup-qr img { max-width: 290px; width: 100%; height: auto; border-radius: 10px; display: block; }
