@@ -540,7 +540,7 @@
       <img src="./assets/ui/brand/app_icon_modern.svg" alt="Juan to Thai" style="width:42px;height:42px;border-radius:12px;flex:0 0 auto">
       <div>
         <h1>Juan to Thai</h1>
-        <div class="tagline">Tagalog • English • Thai</div>
+        <div class="tagline">Tagalog • English • Thai · <span id="verChip" style="font-weight:800;opacity:.75"></span></div>
       </div>
     </div>
     <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="coinsPill" class="api-pill" style="display:none">🪙 0</span><span id="apiPill" class="api-pill offline">Offline</span>
@@ -1058,6 +1058,42 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
+<script>
+(function(){
+  var JTT_VERSION = "8.0";
+  window.JTT_VERSION = JTT_VERSION;
+  function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
+  window.jttHardReset = function(){
+    var done = 0, finish = function(){
+      done++;
+      if(done >= 2) location.replace(location.pathname + location.search + (location.search ? "&" : "?") + "v=" + Date.now());
+    };
+    try{
+      if("caches" in window){
+        caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}).then(finish, finish);
+      } else { finish(); }
+    }catch(e){ finish(); }
+    try{
+      if(navigator.serviceWorker){
+        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}).then(finish, finish);
+      } else { finish(); }
+    }catch(e){ finish(); }
+  };
+  function showFatal(msg){
+    try{
+      var b = document.getElementById("jttFatal"); if(b) return;
+      b = document.createElement("div");
+      b.id = "jttFatal";
+      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#7c2d2d;color:#fff;border-radius:14px;padding:14px;font:14px/1.4 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)";
+      b.innerHTML = '<b>Nagka-error ang app.</b> Kung ayaw gumana ng mga buttons, i-tap ang button sa ibaba.<br><span style="opacity:.85;font-size:12px">' + String(msg).slice(0,180) + '</span>' +
+        '<button onclick="jttHardReset()" style="margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:#fff;color:#7c2d2d;font-weight:800;cursor:pointer">Reset App (clear cache)</button>';
+      (document.body || document.documentElement).appendChild(b);
+    }catch(e){}
+  }
+  window.addEventListener("error", function(e){ if(!window.__jttReady) showFatal((e && e.message) || "unknown error"); });
+})();
+</script>
 <script>
 "use strict";
 
@@ -4563,9 +4599,37 @@ updateLangBadges();
 /* ============================================================
    PWA — service worker + install prompt
    ============================================================ */
+window.__jttReady = true;
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg)=>{
+      reg.addEventListener("updatefound", ()=>{
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener("statechange", ()=>{
+          if(nw.state === "installed" && navigator.serviceWorker.controller){
+            let bar = document.getElementById("jttUpdateBar");
+            if(bar) return;
+            bar = document.createElement("div");
+            bar.id = "jttUpdateBar";
+            bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:88px;z-index:99998;background:#4F8A4B;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+            bar.innerHTML = '<span>🔄 May bagong update!</span>';
+            const btn = document.createElement("button");
+            btn.textContent = "Refresh";
+            btn.style.cssText = "border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:#fff;color:#4F8A4B";
+            btn.onclick = ()=>{
+              let reloaded = false;
+              const go = ()=>{ if(!reloaded){ reloaded = true; location.reload(); } };
+              navigator.serviceWorker.addEventListener("controllerchange", go);
+              setTimeout(go, 1500);
+              if(reg.waiting) reg.waiting.postMessage("SKIP_WAITING");
+            };
+            bar.appendChild(btn);
+            document.body.appendChild(bar);
+          }
+        });
+      });
+    }).catch(()=>{});
   });
 }
 let deferredInstall = null;
