@@ -2669,8 +2669,23 @@ function popXp(n){
 document.getElementById("startMeaning").addEventListener("click", ()=>startQuiz("meaning"));
 document.getElementById("startListening").addEventListener("click", ()=>startQuiz("listening"));
 document.getElementById("quizQuit").addEventListener("click", endQuizEarly);
+function replayRevealsAnswer(){
+  if(!quiz) return false;
+  if(quiz.type === "scramble") return true;
+  if(quiz.type === "marathon"){
+    const m = quiz.currentMode || quiz.type;
+    return m === "rev" || m === "roman";
+  }
+  return false;
+}
+function setReplayVisible(on){
+  const b = document.getElementById("quizReplay");
+  if(b) b.style.display = on ? "" : "none";
+}
 document.getElementById("quizReplay").addEventListener("click", ()=>{
-  if(quiz && quiz.q) speak(quiz.q.th, 0.85);
+  if(!quiz || !quiz.q) return;
+  if(replayRevealsAnswer()){ toast("\U0001F507 Nakatago ang audio \u2014 sagutin mo muna! \U0001F609"); sfxClick(); return; }
+  speak(quiz.q.th, 0.85);
 });
 document.getElementById("resultAgain").addEventListener("click", ()=>{
   const t = quiz ? quiz.type : "meaning";
@@ -2706,6 +2721,7 @@ function renderQuizQ(){
   const item = quiz.questions[quiz.idx];
   quiz.currentOpts = item.opts;
   quiz.q = item.q;
+  setReplayVisible(true);
   const qp = document.getElementById("quizQuestion");
   const typeLabel = quiz.type === "listening"
     ? "🎧 Listen — what does it mean?"
@@ -4396,7 +4412,7 @@ function renderScrambleQ(){
     '<div class="q-ph">' + esc(meaning) + "</div>" +
     (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
   renderScrambleTiles();
-  setTimeout(()=>speak(item.q.th, 0.85), 250);
+  setReplayVisible(false);
 }
 function renderScrambleTiles(){
   const item = quiz.questions[quiz.idx];
@@ -4827,6 +4843,8 @@ function renderMarathonQ(){
   const item = quiz.questions[quiz.idx];
   quiz.currentOpts = item.opts;
   quiz.q = item.q;
+  quiz.currentMode = item.mode;
+  setReplayVisible(item.mode !== "rev" && item.mode !== "roman");
   const labels = {
     meaning: "📖 Ano ang ibig sabihin?",
     listening: "🎧 Makinig — ano ang ibig sabihin?",
