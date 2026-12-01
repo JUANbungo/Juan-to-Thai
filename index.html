@@ -608,7 +608,7 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
-<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.38">
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.39">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
@@ -629,6 +629,7 @@
     <button class="icon-btn sup-heart" id="supportBtn" aria-label="Support" title="Support / Donate"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="exitBtn" aria-label="Exit" title="Exit"><img src="./assets/ui/icons/ic_exit.svg" alt="" class="ui-ico"></button>
     <button class="icon-btn" id="acctBtn" aria-label="Account" title="Account"></button>
+    <span id="syncBadge" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span>Synced</span>
   </div>
 </header>
 
@@ -1108,7 +1109,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2 data-i18n="settingsTitle">Settings</h2>
-      <button class="icon-btn" id="closeSettings"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+      <button class="icon-btn" id="closeSettings" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
 
     <div class="section-label" data-i18n="appLangLabel">App language</div>
@@ -1118,8 +1119,10 @@
       <button data-alang="th">ไทย</button>
     </div>
 
-    <div>
-      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_export.svg" alt="" class="ui-ico"><span data-i18n="exportFaves">Copy favorites backup</span></button>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+      <button class="btn btn-ghost btn-sm" id="exportFavesBtn"><img src="./assets/ui/icons/ic_export.svg" alt="" class="ui-ico"><span data-i18n="bkFull">Download full backup (JSON)</span></button>
+      <button class="btn btn-ghost btn-sm" id="restoreBackupBtn"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="bkRestore">Restore from backup file</span></button>
+      <input type="file" id="restoreFileInput" accept="application/json,.json" hidden aria-label="Restore backup file">
     </div>
 
     <div style="display:flex;gap:8px;margin-top:6px">
@@ -1191,7 +1194,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2 data-i18n="explore">Explore</h2>
-      <button class="icon-btn" id="closeMore"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+      <button class="icon-btn" id="closeMore" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div class="more-grid">
       <button data-mv="convo"><img src="./assets/ui/icons/ic_talk.svg" alt="" class="ui-ico"><br><span data-i18n="mvTalk">Talk</span></button>
@@ -1236,7 +1239,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2 data-i18n="lockTitle">Locked feature</h2>
-      <button class="icon-btn" id="closeLock"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+      <button class="icon-btn" id="closeLock" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <p class="muted" style="margin-bottom:14px" data-i18n="lockMsg">Sign in with Google to unlock this feature and sync your progress across devices.</p>
     <button class="btn btn-primary" id="lockGoogleBtn" style="width:100%"><img src="./assets/ui/icons/ic_user.svg" alt="" class="ui-ico"><span data-i18n="continueGoogle">Continue with Google</span></button>
@@ -1246,7 +1249,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2 data-i18n="acctTitle">Account &amp; Friends</h2>
-      <button class="icon-btn" id="closeAcct"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+      <button class="icon-btn" id="closeAcct" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div id="acctBody"></div>
   </div>
@@ -1305,7 +1308,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2>Theme</h2>
-        <button class="icon-btn" id="closeTheme"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+        <button class="icon-btn" id="closeTheme" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
       </div>
       <div class="section-label">Unlockable Thai backgrounds</div>
       <div id="bgShop" style="display:grid;gap:8px;margin-bottom:12px"></div>
@@ -1325,13 +1328,13 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
-<script src="./assets/ui/js/ui_icons.js?v=8.38"></script>
+<script src="./assets/ui/js/ui_icons.js?v=8.39"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.38";
+  var JTT_VERSION = "8.39";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1686,21 +1689,56 @@ async function geminiTranslate(text, from, to, bridgeLang){
   };
 }
 
+let jttLastOfflineToast = 0;
+function jttOfflineNotice(){
+  if(navigator.onLine !== false) return;
+  const now = Date.now();
+  if(now - jttLastOfflineToast < 10000) return;
+  jttLastOfflineToast = now;
+  toast(TL("offlineToast"));
+}
+function jttChunkText(text, max){
+  if(text.length <= max) return [text];
+  const rough = text.replace(/([.!\u003F])\s+/g, "$1\n").split(/\n+/).filter(Boolean);
+  const out = [];
+  let buf = "";
+  rough.forEach(line => {
+    if(line.length <= max){
+      if(!buf){ buf = line; return; }
+      if((buf + " " + line).length <= max){ buf = buf + " " + line; return; }
+      out.push(buf); buf = line; return;
+    }
+    line.split(/\s+/).filter(Boolean).forEach(w => {
+      if(buf && (buf.length + 1 + w.length) > max){ out.push(buf); buf = ""; }
+      buf = buf ? buf + " " + w : w;
+      if(buf.length >= max){ out.push(buf); buf = ""; }
+    });
+  });
+  if(buf) out.push(buf);
+  return out.filter(Boolean);
+}
+
 async function myMemoryTranslate(text, from, to){
+  if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
   const s = SHORT_LANG[from === "auto" ? guessSourceLang(text) : from];
   const t = SHORT_LANG[to];
   if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
-  let res;
-  try{
-    res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
-  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
-  if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
-  let json;
-  try{ json = await res.json(); }
-  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
-  const out = (json && json.responseData && json.responseData.translatedText) || "";
-  if(!out || /^MYMEMORY WARNING|^QUERY LENGTH LIMIT|^INVALID/i.test(out)){
-    const e = new Error("MyMemory unavailable or quota reached"); e.kind = "api"; throw e;
+  const chunks = jttChunkText(text, 450);
+  let out = "";
+  for(let ci = 0; ci < chunks.length; ci++){
+    let res;
+    try{
+      res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(chunks[ci].slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
+    }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+    if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+    let json;
+    try{ json = await res.json(); }
+    catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+    const part = (json && json.responseData && json.responseData.translatedText) || "";
+    if(!part || /^MYMEMORY WARNING|^QUERY LENGTH LIMIT|^INVALID/i.test(part)){
+      const e = new Error("MyMemory unavailable or quota reached"); e.kind = "api"; throw e;
+    }
+    out += (out ? " " : "") + part;
   }
   return { text: out, translit: "" };
 }
@@ -1727,6 +1765,7 @@ async function translateHybrid(text, from, to, bridgeLang){
   const cached = transCache.get(ck);
   if(cached) return cached;
   const online = navigator.onLine !== false;
+  if(!online) jttOfflineNotice();
   let lastErr = null;
   if(online && !tierBlocked("gemini")){
     try{
@@ -3207,23 +3246,70 @@ function refreshLearningUI(){
 }
 refreshLearningUI();
 
+function jttBackupData(){
+  const data = {};
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(/^(jt_|juanToThai_)/.test(k)) data[k] = localStorage.getItem(k);
+    }
+  }catch(_){ }
+  return data;
+}
+
 document.getElementById("exportFavesBtn").addEventListener("click", ()=>{
-  const data = {
-    favorites: [...state.faves],
-    saved: state.saved,
-    xp: state.xp,
-    bestStreak: state.bestStreak
-  };
-  const text = JSON.stringify(data, null, 2);
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(
-      ()=>toast("Favorites backup copied to clipboard 📤"),
-      ()=>toast("Copy failed — clipboard blocked")
-    );
-  } else {
-    toast("Clipboard not available on this device");
-  }
+  try{
+    const payload = {
+      jttBackup: 1,
+      app: "Juan to Thai",
+      version: (typeof JTT_VERSION !== "undefined" ? JTT_VERSION : ""),
+      exportedAt: new Date().toISOString(),
+      data: jttBackupData()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "juan-to-thai-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    toast(TL("bkDone"));
+  }catch(e){ toast("Backup failed"); }
 });
+
+(function(){
+  const restoreInput = document.getElementById("restoreFileInput");
+  if(!restoreInput) return;
+  document.getElementById("restoreBackupBtn").addEventListener("click", ()=> restoreInput.click());
+  restoreInput.addEventListener("change", ()=>{
+    const f = restoreInput.files && restoreInput.files[0];
+    restoreInput.value = "";
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let obj = null;
+      try{ obj = JSON.parse(r.result); }catch(_){ }
+      if(!obj || obj.jttBackup !== 1 || !obj.data || typeof obj.data !== "object"){
+        toast(TL("bkBad"));
+        return;
+      }
+      try{
+        let n = 0;
+        Object.keys(obj.data).forEach(k => {
+          if(/^(jt_|juanToThai_)/.test(k) && typeof obj.data[k] === "string"){
+            localStorage.setItem(k, obj.data[k]);
+            n++;
+          }
+        });
+        if(!n){ toast(TL("bkBad")); return; }
+        toast(TL("bkRestored"));
+        setTimeout(()=>location.reload(), 1000);
+      }catch(_){ toast("Restore failed"); }
+    };
+    r.readAsText(f);
+  });
+})();
 
 function outLangCode(langKey){
   return langKey === "th_TH" ? "th-TH" : langKey === "tl_PH" ? "fil-PH" : "en-US";
@@ -5647,7 +5733,7 @@ const I18N = {
     statXpToday: "XP Ngayon",
     dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-post!",
     dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-post.",
-    postTitle: "Post mo ang araw mo",
+    postTitle: "Personal Journal mo ito (naka-save sa device mo)",
     postLocked: "Mag-quiz o mag-aral muna ngayong araw para makapag-post. Text at voice lang — bawal ang picture at video.",
     postPlaceholder: "I-share ang natutunan mo ngayon… (text lang, walang picture/video)",
     postRecord: "Voice",
@@ -5698,6 +5784,12 @@ const I18N = {
     ttSound: "Soundboard", ttDecode: "Decoder",
     deckReview: "\u25b6 i-review ang due cards", deckClear: "Burahin ang deck",
     exportFaves: "kopyahin ang favorites backup",
+    bkFull: "I-download ang buong backup (JSON)",
+    bkRestore: "I-restore mula sa backup file",
+    bkDone: "Na-download ang buong backup",
+    bkBad: "Sira ang backup file \u2014 hindi na-restore",
+    bkRestored: "Na-restore ang backup \u2014 magre-reload\u2026",
+    offlineToast: "Walang internet \u2014 offline mode muna.",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "itago ang romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -5767,7 +5859,7 @@ const I18N = {
     statXpToday: "XP Today",
     dailyDone: "Daily done — you can post now!",
     dailyNotDone: "No daily yet today — study or take a quiz to unlock posting.",
-    postTitle: "Share your day",
+    postTitle: "Your personal journal (saved on this device)",
     postLocked: "Complete today's daily first to post. Text and voice only — no pictures or videos.",
     postPlaceholder: "Share what you learned today… (text only, no pictures/videos)",
     postRecord: "Voice",
@@ -5818,6 +5910,12 @@ const I18N = {
     ttSound: "Soundboard", ttDecode: "Decoder",
     deckReview: "\u25b6 Review due cards", deckClear: "Clear deck",
     exportFaves: "Copy favorites backup",
+    bkFull: "Download full backup (JSON)",
+    bkRestore: "Restore from backup file",
+    bkDone: "Full backup downloaded",
+    bkBad: "Invalid backup file \u2014 restore cancelled",
+    bkRestored: "Backup restored \u2014 reloading\u2026",
+    offlineToast: "No internet \u2014 offline mode for now.",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "Hide romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -5887,7 +5985,7 @@ const I18N = {
     statXpToday: "XP วันนี้",
     dailyDone: "ทำภารกิจวันนี้แล้ว — โพสต์ได้เลย!",
     dailyNotDone: "ยังไม่ได้ทำภารกิจวันนี้ — เรียนหรือทำแบบทดสอบก่อนถึงจะโพสต์ได้",
-    postTitle: "แชร์วันนี้ของคุณ",
+    postTitle: "\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07)",
     postLocked: "ทำภารกิจประจำวันให้เสร็จก่อนจึงจะโพสต์ได้ ได้แค่ข้อความและเสียงเท่านั้น — ห้ามรูปภาพและวิดีโอ",
     postPlaceholder: "แชร์สิ่งที่คุณเรียนรู้วันนี้… (ข้อความเท่านั้น ห้ามรูป/วิดีโอ)",
     postRecord: "เสียง",
@@ -5937,7 +6035,13 @@ const I18N = {
     ptRp: "สมมติบทบาท", ptDeck: "บัตรทบทวน",
     ttSound: "เสียงเรียกใช้", ttDecode: "ตัวถอดความหมาย",
     deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "ล้างบัตร",
-    exportFaves: "คัดลอกรายการโปรดที่บันทึกไว้",
+    exportFaves: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
+    bkFull: "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14\u0E2A\u0E33\u0E23\u0E2D\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 (JSON)",
+    bkRestore: "\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E08\u0E32\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E2A\u0E33\u0E23\u0E2D\u0E07",
+    bkDone: "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E2A\u0E33\u0E23\u0E2D\u0E07\u0E40\u0E23\u0E35\u0E22\u0E1A\u0E23\u0E49\u0E2D\u0E22\u0E41\u0E25\u0E49\u0E27",
+    bkBad: "\u0E44\u0E1F\u0E25\u0E4C\u0E2A\u0E33\u0E23\u0E2D\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 \u2014 \u0E22\u0E01\u0E40\u0E25\u0E34\u0E01\u0E01\u0E32\u0E23\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19",
+    bkRestored: "\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E43\u0E2B\u0E21\u0E48\u2026",
+    offlineToast: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15 \u2014 \u0E42\u0E2B\u0E21\u0E14\u0E2D\u0E2D\u0E1F\u0E44\u0E25\u0E19\u0E4C\u0E01\u0E48\u0E2D\u0E19",
     genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
     hideRoman: "ซ่อนคำอ่านภาษาไทย",
     pinoyPhon: "คำอ่านแบบฟิลิปินส์",
@@ -5955,6 +6059,49 @@ const I18N = {
 writeDrillStart();
 renderWrite();
 
+
+var jttA11yIconLabels = {
+  "ic_speaker.svg": "Play audio", "ic_slow.svg": "Play slowly", "ic_phone.svg": "Show Thai text",
+  "ic_close.svg": "Close", "ic_star.svg": "Save to favorites", "ic_trash.svg": "Delete",
+  "ic_copy.svg": "Copy", "ic_bookmark.svg": "Save", "ic_swap.svg": "Swap languages",
+  "ic_mic.svg": "Speak", "ic_deck.svg": "Save to study deck", "ic_export.svg": "Download backup",
+  "ic_upload.svg": "Restore backup", "ic_install.svg": "Install app", "ic_palette.svg": "Themes",
+  "ic_settings.svg": "Settings", "ic_back.svg": "Back", "ic_heart.svg": "Support", "ic_flame.svg": "Streak",
+  "ic_coin.svg": "Coins", "ic_user.svg": "Account", "ic_camera.svg": "Camera", "ic_refresh.svg": "Refresh"
+};
+var jttA11yAttrLabels = [
+  ["data-culspeak", "Play audio"], ["data-culslow", "Play slowly"],
+  ["data-dec", "Play audio"], ["data-decslow", "Play slowly"],
+  ["data-declocal", "Show Thai text fullscreen"]
+];
+function jttA11ySweep(){
+  try{
+    document.querySelectorAll("img:not([alt])").forEach(function(i){ i.setAttribute("alt", ""); });
+    document.querySelectorAll("button").forEach(function(b){
+      const t = (b.textContent || "").trim();
+      if(t || b.getAttribute("aria-label") || b.getAttribute("title")) return;
+      let label = "";
+      for(let k = 0; k < jttA11yAttrLabels.length; k++){
+        if(b.hasAttribute(jttA11yAttrLabels[k][0])){ label = jttA11yAttrLabels[k][1]; break; }
+      }
+      if(!label){
+        const ico = b.querySelector("img");
+        const src = ico ? (ico.getAttribute("src") || "").split("/").pop() : "";
+        label = jttA11yIconLabels[src] || (src ? src.replace(/^ic_/, "").replace(/\.svg$/, "").replace(/_/g, " ") : "");
+      }
+      if(label) b.setAttribute("aria-label", label);
+    });
+  }catch(_){ }
+}
+if(typeof MutationObserver !== "undefined" && document.body){
+  let jttA11yQueued = false;
+  new MutationObserver(function(){
+    if(jttA11yQueued) return;
+    jttA11yQueued = true;
+    requestAnimationFrame(function(){ jttA11yQueued = false; jttA11ySweep(); });
+  }).observe(document.body, { childList: true, subtree: true });
+}
+jttA11ySweep();
 
 function goToView(target){
   if(target === "tutor" && jttLocked()){ sfxClick(); openLockModal(); return; }
@@ -6352,6 +6499,14 @@ function jttApplyCloudMax(d){
 }
 
 let jttSyncTimer = null;
+let jttSyncBadgeTimer = null;
+function jttShowSyncBadge(){
+  const b = document.getElementById("syncBadge");
+  if(!b) return;
+  b.classList.add("show");
+  clearTimeout(jttSyncBadgeTimer);
+  jttSyncBadgeTimer = setTimeout(()=>b.classList.remove("show"), 2600);
+}
 function jttCloudSync(){
   if(!jttCloudOk || !jttUser || !jttProfile || jttProfile.offline) return;
   clearTimeout(jttSyncTimer);
@@ -6369,6 +6524,7 @@ function jttCloudSync(){
       jttProfile.xp = s.xp; jttProfile.bestStreak = s.bestStreak;
       jttProfile.marathonBest = s.marathonBest; jttProfile.marathonRevBest = s.marathonRevBest;
       jttProfile.coins = s.coins;
+      jttShowSyncBadge();
       const am = document.getElementById("acctModal");
       if(am && am.classList.contains("show")) renderLeaderboard();
     }catch(e){ }
