@@ -735,9 +735,11 @@
         <button class="btn btn-ghost" id="startScramble" style="width:100%" data-i18n="qzScramble">🧩 Sentence Scramble</button>
         <button class="btn btn-ghost" id="startCloze" style="width:100%" data-i18n="qzCloze">👂 Listening Cloze</button>
         <button class="btn btn-primary" id="startMarathon" style="width:100%">🏃 Marathon Quiz — 1,000 tanong! · 🏆 best: <span id="marathonBestLabel">0</span></button>
+        <button class="btn btn-ghost" id="startMarathonRev" style="width:100%">🔄 Reverse Marathon — English/Fil → Thai · 🏆 best: <span id="marathonRevBestLabel">0</span></button>
       </div>
       <div class="quiz-stats" style="margin-top:12px">
         <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl" data-i18n="statMarathon">🏆 Marathon best</div></div>
+        <div class="stat-box"><div class="stat-num" id="statMarathonRev">0</div><div class="stat-lbl" data-i18n="statMarathonRev">🔄 Reverse best</div></div>
         <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl" data-i18n="statGames">🎮 Games played</div></div>
         <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl" data-i18n="statCoins">🪙 Coins</div></div>
       </div>
@@ -1157,7 +1159,7 @@
 <script src="./data/extras.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.2";
+  var JTT_VERSION = "8.3";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2674,9 +2676,9 @@ document.getElementById("quizQuit").addEventListener("click", endQuizEarly);
 function replayRevealsAnswer(){
   if(!quiz) return false;
   if(quiz.type === "scramble") return true;
-  if(quiz.type === "marathon"){
+  if(quiz.type === "marathon" || quiz.type === "marathon_rev"){
     const m = quiz.currentMode || quiz.type;
-    return m === "rev" || m === "roman";
+    return quiz.type === "marathon_rev" || m === "rev" || m === "roman";
   }
   return false;
 }
@@ -2701,6 +2703,7 @@ function startQuiz(type){
   sfxClick();
   if(type === "scramble") return startScramble();
   if(type === "marathon") return startMarathon();
+  if(type === "marathon_rev") return startMarathon("rev");
   if(type === "cloze") return startCloze();
   const pool = quizPool();
   if(pool.length < 4){
@@ -2783,11 +2786,12 @@ function finishQuiz(){
   const total = quiz.questions.length;
   const pct = Math.round(quiz.correct / total * 100);
   let newRecord = false;
-  if(quiz.type === "marathon"){
-    const ms = marathonStats();
+  if(quiz.type === "marathon" || quiz.type === "marathon_rev"){
+    const key = quiz.type === "marathon_rev" ? "jt_marathon_rev" : "jt_marathon";
+    const ms = marathonStats(key);
     ms.games = (ms.games || 0) + 1;
     if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; newRecord = true; }
-    localStorage.setItem("jt_marathon", JSON.stringify(ms));
+    localStorage.setItem(key, JSON.stringify(ms));
     renderMarathonStats();
   }
   const emoji = pct === 100 ? "🏆" : pct >= 70 ? "🎉" : pct >= 40 ? "💪" : "📚";
@@ -2800,17 +2804,23 @@ function finishQuiz(){
   else if(pct >= 70) detail = "Ang galing! Keep the streak going. ";
   else if(pct >= 40) detail = "Ayos lang yan — practice pa more. ";
   else detail = "Kaya mo yan! Review the phrasebook and try again. ";
-  detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp + (quiz.type === "marathon" ? " · Marathon best: " + marathonStats().best : "");
+  if(quiz.type === "marathon" || quiz.type === "marathon_rev"){
+    const key = quiz.type === "marathon_rev" ? "jt_marathon_rev" : "jt_marathon";
+    detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp + " · " + (quiz.type === "marathon_rev" ? "Reverse" : "Marathon") + " best: " + marathonStats(key).best;
+  } else {
+    detail += "Best streak: " + state.bestStreak + " · Total XP: " + state.xp;
+  }
   document.getElementById("resultDetail").textContent = detail;
   if(pct >= 70) sfxBigSuccess(); else sfxSuccess();
 }
 function endQuizEarly(){
   sfxClick();
-  if(quiz && quiz.type === "marathon" && quiz.idx > 0){
-    const ms = marathonStats();
+  if(quiz && (quiz.type === "marathon" || quiz.type === "marathon_rev") && quiz.idx > 0){
+    const key = quiz.type === "marathon_rev" ? "jt_marathon_rev" : "jt_marathon";
+    const ms = marathonStats(key);
     ms.games = (ms.games || 0) + 1;
     if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; toast("🏆 Bagong high score: " + quiz.correct + "!"); }
-    localStorage.setItem("jt_marathon", JSON.stringify(ms));
+    localStorage.setItem(key, JSON.stringify(ms));
     renderMarathonStats();
   }
   quiz = null;
@@ -3687,7 +3697,7 @@ const TUTOR_PERSONAS = {
     label: "Night Market Vendor",
     avatar: "🍡",
     role: "a friendly Thai night-market food vendor. Roleplay market situations: food, prices, bargaining — but stay conversational and warm.",
-    greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!"
+    greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!", statMarathonRev: "🔄 สถิติการกลับ"
   }
 };
 const TUTOR_LS = "jt_tutor_settings";
@@ -4797,9 +4807,9 @@ document.getElementById("themeBtn").addEventListener("click", ()=>setTimeout(ren
    MARATHON QUIZ — 1,000 questions + high score
    ============================================================ */
 const MARATHON_LEN = 1000;
-function marathonStats(){
+function marathonStats(key){
   try{
-    const s = JSON.parse(localStorage.getItem("jt_marathon") || "");
+    const s = JSON.parse(localStorage.getItem(key || "jt_marathon") || "");
     return { best: (s && s.best) || 0, games: (s && s.games) || 0 };
   }catch(e){ return { best: 0, games: 0 }; }
 }
@@ -4807,6 +4817,11 @@ function renderMarathonStats(){
   const s = marathonStats();
   const el = document.getElementById("statMarathon");
   if(el) el.textContent = s.best;
+  const r = marathonStats("jt_marathon_rev");
+  const rel = document.getElementById("statMarathonRev");
+  if(rel) rel.textContent = r.best;
+  const rlbl = document.getElementById("marathonRevBestLabel");
+  if(rlbl) rlbl.textContent = r.best;
   const g = document.getElementById("statGames");
   if(g) g.textContent = s.games;
   const c = document.getElementById("statCoins");
@@ -4814,9 +4829,9 @@ function renderMarathonStats(){
   const lbl = document.getElementById("marathonBestLabel");
   if(lbl) lbl.textContent = s.best;
 }
-function buildMarathonQuestions(){
+function buildMarathonQuestions(direction){
   const pool = quizPool();
-  const types = ["meaning", "listening", "rev", "lrev", "roman"];
+  const types = direction === "rev" ? ["rev", "roman"] : ["meaning", "listening"];
   const questions = [];
   let cycle = 0;
   while(questions.length < MARATHON_LEN && cycle < 60){
@@ -4831,10 +4846,10 @@ function buildMarathonQuestions(){
   }
   return questions;
 }
-function startMarathon(){
+function startMarathon(direction){
   const pool = quizPool();
   if(pool.length < 4){ toast("Need at least 4 phrases for a quiz 😅"); return; }
-  quiz = { type: "marathon", questions: buildMarathonQuestions(), idx: 0, correct: 0, streak: 0, q: null, currentOpts: [] };
+  quiz = { type: direction === "rev" ? "marathon_rev" : "marathon", direction: direction === "rev" ? "rev" : "fwd", questions: buildMarathonQuestions(direction), idx: 0, correct: 0, streak: 0, q: null, currentOpts: [] };
   document.getElementById("quizStartCard").style.display = "none";
   document.getElementById("quizResult").style.display = "none";
   document.getElementById("quizPlay").style.display = "block";
@@ -4847,14 +4862,16 @@ function renderMarathonQ(){
   quiz.q = item.q;
   quiz.currentMode = item.mode;
   setReplayVisible(item.mode !== "rev" && item.mode !== "roman");
-  const labels = {
-    meaning: "📖 Ano ang ibig sabihin?",
-    listening: "🎧 Makinig — ano ang ibig sabihin?",
+  const rev = quiz.direction === "rev";
+  const labels = rev ? {
     rev: "🔁 Paano ito sabihin sa Thai?",
-    lrev: "🎧 Makinig — alin ang tamang Thai script?",
     roman: "🔤 Basahin ang romanization — alin ang Thai script?"
+  } : {
+    meaning: "📖 Ano ang ibig sabihin?",
+    listening: "🎧 Makinig — ano ang ibig sabihin?"
   };
-  let html = '<div class="q-type">🏃 Marathon · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✅ ' + quiz.correct + '</div>' +
+  const modeName = rev ? (quiz.type === "marathon_rev" ? "Reverse Marathon" : "Marathon") : "Marathon";
+  let html = '<div class="q-type">🏃 ' + modeName + ' · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✅ ' + quiz.correct + '</div>' +
     '<div class="q-type">' + labels[item.mode] + "</div>";
   if(item.mode === "meaning"){
     html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
@@ -4864,29 +4881,27 @@ function renderMarathonQ(){
   } else if(item.mode === "rev"){
     html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
       (item.q.en && item.q.tl ? '<div class="q-ph">' + esc(item.q.tl) + "</div>" : "");
-  } else if(item.mode === "lrev"){
-    html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">' + esc(item.q.tl || item.q.en || "") + "</div>";
   } else {
     const rom = item.q.ph || romanizeThai(item.q.th);
     html += '<div class="q-script" style="font-size:1.4rem"><i>' + esc(rom) + "</i></div>";
   }
   document.getElementById("quizQuestion").innerHTML = html;
   document.getElementById("quizProgress").style.width = Math.min(100, Math.round(quiz.idx / quiz.questions.length * 100)) + "%";
-  const showThai = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
-  const optRoman = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
+  setReplayVisible(!rev);
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i)=>
     '<button class="opt-btn" data-qi="' + i + '">' +
-      (showThai
+      (rev
         ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>" +
-          (optRoman ? '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>" : "")
+          '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>"
         : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
     "</button>"
   ).join("");
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
-  if(item.mode === "listening" || item.mode === "lrev") setTimeout(()=>speak(item.q.th, 0.85), 250);
+  if(item.mode === "listening") setTimeout(()=>speak(item.q.th, 0.85), 250);
 }
 document.getElementById("startMarathon").addEventListener("click", ()=>startQuiz("marathon"));
+document.getElementById("startMarathonRev").addEventListener("click", ()=>startQuiz("marathon_rev"));
 renderMarathonStats();
 
 /* ============================================================
@@ -5249,7 +5264,7 @@ const I18N = {
     ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
     voiceLabNote1: "Libre: gumawa ng voice sa",
     voiceLabNote2: "\u2192 Save to My Voices \u2192 i-paste ang Voice ID dito. Blank = default (Mali).",
-    chipMale: "\u2642 Khrap (lalaki)", chipFemale: "\u2640 Kha (babae)", chipCasual: "\ud83d\ude0e Casual"
+    chipMale: "\u2642 Khrap (lalaki)", chipFemale: "\u2640 Kha (babae)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "🔄 Reverse best"
   },
   en: {
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
@@ -5318,7 +5333,7 @@ const I18N = {
     ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
     voiceLabNote1: "Free: create a voice at",
     voiceLabNote2: "\u2192 Save to My Voices \u2192 paste the Voice ID here. Blank = default (Mali).",
-    chipMale: "\u2642 Khrap (male)", chipFemale: "\u2640 Kha (female)", chipCasual: "\ud83d\ude0e Casual"
+    chipMale: "\u2642 Khrap (male)", chipFemale: "\u2640 Kha (female)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "🔄 Reverse best"
   },
   th: {
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
