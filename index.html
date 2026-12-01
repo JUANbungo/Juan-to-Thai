@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.22";
+  var JTT_VERSION = "8.23";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2491,9 +2491,9 @@ function speakThai(text, rate, romanFallback){
     playTtsBlob(url, rate);
   }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH", romanFallback); });
 }
-function prefetchTts(text){
+function prefetchTts(text, rate){
   if(!text || navigator.onLine === false) return;
-  const key = "1|" + getTtsVoiceId() + "|" + text;
+  const key = (rate || 1) + "|" + getTtsVoiceId() + "|" + text;
   if(ttsBlobCache.get(key)) return;
   fetchT(API_PROXY_URL + "/tts", {
     method: "POST",
@@ -6227,8 +6227,8 @@ function showWelcome(){
   const w = document.getElementById("welcomeScreen");
   if(w){ w.classList.add("show"); document.body.classList.add("welcome-lock"); }
   renderWelcome();
-  try{ prefetchTts("สวัสดีค่ะ เชิญค่ะ"); }catch(e){}
-  try{ prefetchTts("ขอบคุณค่ะ"); }catch(e){}
+  try{ prefetchTts("สวัสดีค่ะ เชิญค่ะ", 0.95); }catch(e){}
+  try{ prefetchTts("ขอบคุณค่ะ", 0.95); }catch(e){}
 }
 function hideWelcome(){
   const w = document.getElementById("welcomeScreen");
