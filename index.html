@@ -1059,16 +1059,16 @@
       <select id="voiceSelect" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem"></select>
       <button class="btn btn-ghost btn-sm" id="voicePreviewBtn">&#128266;</button>
     </div>
-    <p class="muted" style="margin-top:6px;font-size:.76rem">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
-    <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%">🎤 Test Mali Voice (AI)</button>
-    <input id="ttsVoiceInput" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
-    <p class="muted" style="margin-top:4px;font-size:.72rem">Libre: gumawa ng voice sa <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> → Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</p>
+    <p class="muted" style="margin-top:6px;font-size:.76rem" data-i18n="voiceAutoPickNote">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
+    <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%" data-i18n="testTtsBtn">🎤 Test Mali Voice (AI)</button>
+    <input id="ttsVoiceInput" data-i18n-ph="ttsVoicePh" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
+    <p class="muted" style="margin-top:4px;font-size:.72rem"><span data-i18n="voiceLabNote1">Libre: gumawa ng voice sa</span> <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> <span data-i18n="voiceLabNote2">→ Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</span></p>
 
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="poly-chip" data-g="male">&#9794; Khrap (lalaki)</button>
-      <button class="poly-chip" data-g="female">&#9792; Kha (babae)</button>
-      <button class="poly-chip" data-g="casual">&#128526; Casual</button>
+      <button class="poly-chip" data-g="male"><span data-i18n="chipMale">&#9794; Khrap (lalaki)</span></button>
+      <button class="poly-chip" data-g="female"><span data-i18n="chipFemale">&#9792; Kha (babae)</span></button>
+      <button class="poly-chip" data-g="casual"><span data-i18n="chipCasual">&#128526; Casual</span></button>
     </div>
 
     <div class="section-label" data-i18n="learnPrefs">Learning preferences</div>
@@ -5223,7 +5223,13 @@ const I18N = {
     hideRoman: "\ud83d\ude48 itago ang romanization (advanced practice)",
     pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
     streetTalk: "\ud83d\udde3\ufe0f Street Talk (casual na Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit"
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit",
+    voiceAutoPickNote: "Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.",
+    testTtsBtn: "\ud83c\udfa4 Subukan ang AI voice (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
+    voiceLabNote1: "Libre: gumawa ng voice sa",
+    voiceLabNote2: "\u2192 Save to My Voices \u2192 i-paste ang Voice ID dito. Blank = default (Mali).",
+    chipMale: "\u2642 Khrap (lalaki)", chipFemale: "\u2640 Kha (babae)", chipCasual: "\ud83d\ude0e Casual"
   },
   en: {
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
@@ -5286,7 +5292,13 @@ const I18N = {
     hideRoman: "\ud83d\ude48 Hide romanization (advanced practice)",
     pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
     streetTalk: "\ud83d\udde3\ufe0f Street Talk register (casual spoken Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit"
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit",
+    voiceAutoPickNote: "A female Thai voice is picked automatically. If it still sounds male on your phone, choose here.",
+    testTtsBtn: "\ud83c\udfa4 Test AI voice (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
+    voiceLabNote1: "Free: create a voice at",
+    voiceLabNote2: "\u2192 Save to My Voices \u2192 paste the Voice ID here. Blank = default (Mali).",
+    chipMale: "\u2642 Khrap (male)", chipFemale: "\u2640 Kha (female)", chipCasual: "\ud83d\ude0e Casual"
   },
   th: {
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
@@ -5349,7 +5361,13 @@ const I18N = {
     hideRoman: "🙈 ซ่อนคำอ่านภาษาไทย",
     pinoyPhon: "🍍 คำอ่านแบบฟิลิปินส์",
     streetTalk: "🗣️ ภาษาพูดตามท้องถนน",
-    cvFlip: "🔄 พลิก", cvClear: "🗑️ ล้าง", cvExit: "✕ ออก"
+    cvFlip: "🔄 พลิก", cvClear: "🗑️ ล้าง", cvExit: "✕ ออก",
+    voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
+    testTtsBtn: "\ud83c\udfa4 \u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
+    ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
+    voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
+    voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
+    chipMale: "\u2642 \u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u2640 \u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b"
   }
 };
 function applyAppLang(){
