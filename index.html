@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.21";
+  var JTT_VERSION = "8.22";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2466,12 +2466,12 @@ function speak(text, rate, lang){
 function getTtsVoiceId(){
   try{ return (localStorage.getItem("jt_tts_voice") || "").trim(); }catch(_){ return ""; }
 }
-function speakThai(text, rate){
+function speakThai(text, rate, romanFallback){
   if(!text) return;
   const key = (rate || 1) + "|" + getTtsVoiceId() + "|" + text;
   const hit = ttsBlobCache.get(key);
   if(hit){ playTtsBlob(hit, rate); return; }
-  if(navigator.onLine === false){ speakLocal(text, rate, "th-TH"); return; }
+  if(navigator.onLine === false){ speakLocal(text, rate, "th-TH", romanFallback); return; }
   fetchT(API_PROXY_URL + "/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -2489,7 +2489,7 @@ function speakThai(text, rate){
     }
     ttsBlobCache.set(key, url);
     playTtsBlob(url, rate);
-  }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH"); });
+  }).catch(()=>{ toastTtsFail(); speakLocal(text, rate, "th-TH", romanFallback); });
 }
 function prefetchTts(text){
   if(!text || navigator.onLine === false) return;
@@ -2526,18 +2526,23 @@ function playTtsBlob(url, rate){
   ttsAudioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1));
   ttsAudioEl.play().catch(()=>{});
 }
-function speakLocal(text, rate, lang){
+function speakLocal(text, rate, lang, romanFallback){
   if(!("speechSynthesis" in window)){
     toast("Sorry — speech synthesis is not supported on this device 😢");
     return;
   }
   if(!text) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
   const target = lang || (THAI_RE.test(text) ? "th-TH" : "en-US");
-  u.lang = target;
   const v = voiceFor(target);
+  const noThaiVoice = target === "th-TH" && !v && romanFallback;
+  const u = new SpeechSynthesisUtterance(noThaiVoice ? romanFallback : text);
+  u.lang = target;
   if(v) u.voice = v;
+  else if(noThaiVoice){
+    const fv = voiceFor("en-US") || (speechSynthesis.getVoices() || [])[0];
+    if(fv){ u.voice = fv; u.lang = fv.lang; }
+  }
   u.rate = rate || 1.0;
   if(target === "th-TH"){
     const nm = ((v && v.name) || "").toLowerCase();
@@ -6143,7 +6148,7 @@ if(exitModalEl){
     exitModalEl.classList.remove("show");
     const bye = document.getElementById("exitBye");
     if(bye) bye.classList.add("show");
-    try{ speakThai("ขอบคุณค่ะ"); }catch(e){}
+    try{ speakThai("ขอบคุณค่ะ", 0.95, "khob khun kha"); }catch(e){}
     let left = 4;
     const cnt = document.getElementById("byeCount");
     if(cnt) cnt.textContent = "… " + left;
@@ -6230,7 +6235,7 @@ function hideWelcome(){
   const wasShown = !!(w && w.classList.contains("show"));
   if(w) w.classList.remove("show");
   document.body.classList.remove("welcome-lock");
-  if(wasShown){ try{ speakThai("สวัสดีค่ะ เชิญค่ะ"); }catch(e){} }
+  if(wasShown){ try{ speakThai("สวัสดีค่ะ เชิญค่ะ", 0.95, "sawatdee kha, chern kha"); }catch(e){} }
 }
 function renderWelcome(){
   renderWelcomeLang();
