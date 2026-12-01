@@ -426,12 +426,14 @@ nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
 
 /* ============================================================
    Welcome screen — choose Google sign-in or Guest at start
+   Shown by default from first paint (before any JS) so the app
+   UI never flashes behind it; JS only ever hides it.
    ============================================================ */
 #welcomeScreen {
   position: fixed;
   inset: 0;
   z-index: 100000;
-  display: none;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -440,7 +442,10 @@ nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
   text-align: center;
   background: linear-gradient(160deg, var(--brand-primary) 0%, var(--brand-hover) 100%);
 }
-#welcomeScreen.show { display: flex; }
+#welcomeScreen:not(.show) { display: none; }
+
+/* Welcome gate: lock page scroll while the chooser is open */
+body.welcome-lock { overflow: hidden; }
 #welcomeScreen .w-logo {
   width: 88px;
   height: 88px;
@@ -474,7 +479,6 @@ nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
 #welcomeScreen .w-note { color: rgba(255, 255, 255, 0.78); font-size: 0.72rem; font-weight: 600; max-width: 300px; margin-top: 4px; }
 
 /* Welcome gate: lock page scroll while the chooser is open */
-body.welcome-lock { overflow: hidden; }
 
 /* Header account button: auto-width when showing the Sign in pill so it
    lines up cleanly with the fixed 40px icon buttons instead of overflowing. */

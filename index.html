@@ -737,7 +737,7 @@
         <button class="btn btn-ghost" id="startListening" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzListening">Listening Quiz — hear Thai, pick the meaning</span></button>
         <button class="btn btn-ghost" id="startScramble" style="width:100%"><img src="./assets/ui/icons/ic_puzzle.svg" alt="" class="ui-ico"><span data-i18n="qzScramble">Sentence Scramble</span></button>
         <button class="btn btn-ghost" id="startCloze" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzCloze">Listening Cloze</span></button>
-        <button class="btn btn-primary" id="startMarathon" style="width:100%"><img src="./assets/ui/icons/ic_target.svg" alt="" class="ui-ico"> Marathon Quiz — 1,000 tanong! · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonBestLabel">0</span></button>
+        <button class="btn btn-primary" id="startMarathon" style="width:100%"><img src="./assets/ui/icons/ic_target.svg" alt="" class="ui-ico"> Marathon Quiz — Thai → English/Fil · 1,000 tanong! · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonBestLabel">0</span></button>
         <button class="btn btn-ghost" id="startMarathonRev" style="width:100%"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"> Reverse Marathon — English/Fil → Thai · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonRevBestLabel">0</span></button>
       </div>
       <div class="quiz-stats" style="margin-top:12px">
@@ -1135,7 +1135,7 @@
 </div>
 
 <!-- ==================== WELCOME / CHOOSE MODE ==================== -->
-<div id="welcomeScreen">
+<div id="welcomeScreen" class="show">
   <img class="w-logo" src="./assets/ui/brand/app_logo.png" alt="Juan to Thai">
   <h1>Juan to Thai</h1>
   <div class="w-tag">Tagalog &bull; English &bull; Thai</div>
@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.26";
+  var JTT_VERSION = "8.27";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
