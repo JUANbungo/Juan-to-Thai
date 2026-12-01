@@ -578,32 +578,32 @@
         </div>
       </div>
 
-      <textarea id="srcInput" placeholder="I-type ang gusto mong i-translate… e.g. Magkano po ito?" maxlength="500"></textarea>
+      <textarea id="srcInput" placeholder="I-type ang gusto mong i-translate… e.g. Magkano po ito?" data-i18n-ph="inputPh" maxlength="500"></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px">
         <span class="muted" id="charCount">0 / 500</span>
-        <span class="muted">Ctrl + Enter to translate</span>
+        <span class="muted" data-i18n="ctrlEnter">Ctrl + Enter to translate</span>
       </div>
-      <button class="btn btn-primary jtt-btn-primary" id="translateBtn">Translate</button>
+      <button class="btn btn-primary jtt-btn-primary" id="translateBtn" data-i18n="translate">Translate</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px">
-        <button class="btn btn-ghost jtt-btn-secondary" id="micBtn"><img src="./assets/ui/icons/ic_mic.svg" alt="">Speak</button>
-        <button class="btn btn-ghost jtt-btn-secondary" id="hearSrcBtn"><img src="./assets/ui/icons/ic_speaker.svg" alt="">Listen</button>
+        <button class="btn btn-ghost jtt-btn-secondary" id="micBtn"><img src="./assets/ui/icons/ic_mic.svg" alt=""><span data-i18n="speak">Speak</span></button>
+        <button class="btn btn-ghost jtt-btn-secondary" id="hearSrcBtn"><img src="./assets/ui/icons/ic_speaker.svg" alt=""><span data-i18n="listen">Listen</span></button>
       </div>
       <div class="muted" id="micStatus" style="margin-top:8px;text-align:center;min-height:1.2em"></div>
     </div>
 
     <div class="card" id="politenessCard">
-      <h2><img src="./assets/ui/icons/ic_sparkle.svg" alt="" style="width:18px;height:18px;vertical-align:-3px"> Politeness &amp; Speaker Gender Helper
+      <h2><img src="./assets/ui/icons/ic_sparkle.svg" alt="" style="width:18px;height:18px;vertical-align:-3px"> <span data-i18n="polyTitle">Politeness &amp; Speaker Gender Helper</span>
         <button class="info-btn" id="polyInfoBtn" title="Cultural note">i</button>
       </h2>
       <div class="poly-row">
         <div class="seg" id="polySeg">
-          <button data-poly="casual" class="on jtt-pill-chip"><img src="./assets/ui/icons/ic_casual.svg" alt="">Casual</button>
-          <button data-poly="male" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_male.svg" alt="">Male • ครับ</button>
-          <button data-poly="female" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_female.svg" alt="">Female • ค่ะ</button>
+          <button data-poly="casual" class="on jtt-pill-chip"><img src="./assets/ui/icons/ic_casual.svg" alt=""><span data-i18n="polyCasual">Casual</span></button>
+          <button data-poly="male" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_male.svg" alt=""><span data-i18n="polyMale">Male • ครับ</span></button>
+          <button data-poly="female" class="jtt-pill-chip"><img src="./assets/ui/icons/ic_female.svg" alt=""><span data-i18n="polyFemale">Female • ค่ะ</span></button>
         </div>
         <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">
           <input type="checkbox" id="polyAppend" checked style="width:17px;height:17px;accent-color:var(--primary)">
-          Auto-append
+          <span data-i18n="autoAppend">Auto-append</span>
         </label>
       </div>
       <div class="poly-preview" id="polyPreview"></div>
@@ -619,16 +619,16 @@
     <div id="outputArea"></div>
     <div class="card" id="histCard" style="display:none;margin-top:12px">
       <div class="hist-head" id="histHead">
-        <h2 style="font-size:1.05rem"><img src="./assets/ui/icons/ic_bookmark.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"> Recent &amp; Saved</h2>
+        <h2 style="font-size:1.05rem"><img src="./assets/ui/icons/ic_bookmark.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"> <span data-i18n="histTitle">Recent &amp; Saved</span></h2>
         <span id="histChevron" class="muted">▸</span>
       </div>
       <div id="histBody" style="display:none;margin-top:12px">
         <div class="seg" id="histTabs" style="margin-bottom:10px">
-          <button data-htab="recent" class="on">Recent</button>
-          <button data-htab="faves">⭐ Favorites</button>
+          <button data-htab="recent" class="on"><span data-i18n="tabRecent">Recent</span></button>
+          <button data-htab="faves"><span data-i18n="tabFaves">⭐ Favorites</span></button>
         </div>
         <div id="histList"></div>
-        <button class="btn btn-danger btn-sm" id="clearRecentBtn" style="width:100%;margin-top:6px">🗑️ Clear Recent (keeps ⭐ favorites)</button>
+        <button class="btn btn-danger btn-sm" id="clearRecentBtn" style="width:100%;margin-top:6px" data-i18n="clearRecent">🗑️ Clear Recent (keeps ⭐ favorites)</button>
       </div>
     </div>
 
@@ -746,36 +746,38 @@
   <!-- ==================== SCAN (CAMERA OCR) ==================== -->
   <section id="view-scan" class="view">
     <div class="card">
-      <h2>📷 Scan Thai Text</h2>
-      <p class="muted" style="margin-bottom:10px">I-tutok ang camera sa Thai text — signage, menu, label — tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.</p>
+      <h2 data-i18n="scanTitle">📷 Scan Thai Text</h2>
+      <p class="muted" style="margin-bottom:10px" data-i18n="scanDesc">I-tutok ang camera sa Thai text — signage, menu, label — tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.</p>
       <div class="scan-viewport" id="scanViewport">
         <video id="scanVideo" playsinline muted></video>
         <div class="scan-frame"></div>
         <div class="scan-hint" id="scanHint">Camera is off</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
-        <button class="btn btn-primary" id="camStartBtn" style="width:100%">📷 Start camera</button>
-        <button class="btn btn-ghost" id="camFlipBtn" style="width:100%">🔄 Flip camera</button>
+        <button class="btn btn-primary" id="camStartBtn" style="width:100%" data-i18n="camStart">📷 Start camera</button>
+        <button class="btn btn-ghost" id="camFlipBtn" style="width:100%" data-i18n="camFlip">🔄 Flip camera</button>
       </div>
-      <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled>🔍 Scan text</button>
+      <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px" data-i18n="uploadPhoto">📁 Upload photo</button>
+      <input type="file" id="scanFileInput" accept="image/*" hidden style="display:none">
+      <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled data-i18n="scanBtn">🔍 Scan text</button>
       <div class="progress-bar" id="scanProgressWrap" style="display:none;margin-top:12px"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="muted" id="scanStatus" style="margin-top:8px"></div>
     </div>
 
     <div class="card">
-      <h2>🌐 Translate the scanned text</h2>
-      <div class="section-label">Text is in…</div>
+      <h2 data-i18n="scanTTitle">🌐 Translate the scanned text</h2>
+      <div class="section-label" data-i18n="textIsIn">Text is in…</div>
       <div class="seg" id="scanLangSeg" style="margin-bottom:10px">
-        <button data-lang="th" class="on">Thai (TH + EN)</button>
-        <button data-lang="eng">English</button>
+        <button data-lang="th" class="on"><span data-i18n="scanSegThai">Thai (TH + EN)</span></button>
+        <button data-lang="eng"><span data-i18n="scanSegEng">English</span></button>
       </div>
-      <div class="section-label">Translate to…</div>
+      <div class="section-label" data-i18n="translateTo">Translate to…</div>
       <div class="seg" id="scanTargetSeg" style="margin-bottom:10px">
-        <button data-tgt="tl_PH" class="on">Tagalog</button>
-        <button data-tgt="en_US">English</button>
-        <button data-tgt="both">↔ Both</button>
+        <button data-tgt="tl_PH" class="on"><span data-i18n="scanTgtTl">Tagalog</span></button>
+        <button data-tgt="en_US"><span data-i18n="scanTgtEn">English</span></button>
+        <button data-tgt="both"><span data-i18n="scanTgtBoth">↔ Both</span></button>
       </div>
-      <textarea id="scanText" placeholder="Lalabas dito ang nabasang Thai text — o i-type/i-paste nang manual…" style="min-height:80px"></textarea>
+      <textarea id="scanText" placeholder="Lalabas dito ang nabasang Thai text — o i-type/i-paste nang manual…" data-i18n-ph="scanPh" style="min-height:80px"></textarea>
       <button class="btn btn-primary" id="scanTranslateBtn" style="margin-top:10px">🌐 Translate</button>
       <div id="scanOutput"></div>
     </div>
@@ -954,15 +956,22 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>⚙️ Settings</h2>
+      <h2 data-i18n="settingsTitle">⚙️ Settings</h2>
       <button class="icon-btn" id="closeSettings" style="background:#f1ecfb;color:var(--ink)">✕</button>
+    </div>
+
+    <div class="section-label" data-i18n="appLangLabel">App language</div>
+    <div class="seg" id="appLangSeg" style="margin-bottom:6px">
+      <button data-alang="fil" class="on">Filipino</button>
+      <button data-alang="en">English</button>
+      <button data-alang="th">ไทย</button>
     </div>
 
     <div>
       <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px">📤 Copy favorites backup</button>
     </div>
 
-    <div class="section-label">Speaker voice <span class="muted">(Thai audio)</span></div>
+    <div class="section-label"><span data-i18n="voiceLabel">Speaker voice</span> <span class="muted">(Thai audio)</span></div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center">
       <select id="voiceSelect" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem"></select>
       <button class="btn btn-ghost btn-sm" id="voicePreviewBtn">&#128266;</button>
@@ -1017,16 +1026,16 @@
 <div class="modal-backdrop" id="moreSheet">
   <div class="modal">
     <div class="modal-head">
-      <h2>✨ Explore</h2>
+      <h2 data-i18n="explore">✨ Explore</h2>
       <button class="icon-btn" id="closeMore" style="background:#f1ecfb;color:var(--ink)">✕</button>
     </div>
     <div class="more-grid">
-      <button data-mv="convo">🗣️<br>Talk</button>
-      <button data-mv="tutor">🧑‍🏫<br>Tutor</button>
-      <button data-mv="scan">📷<br>Scan</button>
-      <button data-mv="learn">🎓<br>Learn</button>
-      <button data-mv="play">🎮<br>Play</button>
-      <button data-mv="tools">🧰<br>Tools</button>
+      <button data-mv="convo">🗣️<br><span data-i18n="mvTalk">Talk</span></button>
+      <button data-mv="tutor">🧑‍🏫<br><span data-i18n="mvTutor">Tutor</span></button>
+      <button data-mv="scan">📷<br><span data-i18n="mvScan">Scan</span></button>
+      <button data-mv="learn">🎓<br><span data-i18n="mvLearn">Learn</span></button>
+      <button data-mv="play">🎮<br><span data-i18n="mvPlay">Play</span></button>
+      <button data-mv="tools">🧰<br><span data-i18n="mvTools">Tools</span></button>
     </div>
   </div>
 </div>
@@ -2674,6 +2683,7 @@ function scanViewOpened(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     setScanStatus("Camera is not available here (needs HTTPS, e.g. GitHub Pages). Use manual paste below. 📋");
   }
+  loadTesseract().catch(()=>{});
 }
 
 function loadTesseract(){
@@ -2724,7 +2734,7 @@ async function startCamera(){
     camStream = null;
     camOn(false);
     sfxError();
-    setScanStatus("Camera error: " + err.name + " — check permissions, or paste text manually below.");
+    setScanStatus("Camera error: " + err.name + " — i-allow ang camera sa browser settings, o gumamit ng 📁 Upload photo sa ibaba.");
   }
 }
 document.getElementById("camStartBtn").addEventListener("click", ()=>{
@@ -2754,6 +2764,39 @@ document.getElementById("scanTargetSeg").addEventListener("click", e=>{
 });
 document.getElementById("scanTranslateBtn").addEventListener("click", scanTranslate);
 
+document.getElementById("uploadPhotoBtn").addEventListener("click", ()=>{
+  sfxClick();
+  document.getElementById("scanFileInput").click();
+});
+document.getElementById("scanFileInput").addEventListener("change", (e)=>{
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!f) return;
+  const img = new Image();
+  const url = URL.createObjectURL(f);
+  img.onload = async ()=>{
+    try{
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 1600 / img.naturalWidth);
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      sfxClick();
+      await ocrFromCanvas(canvas);
+    }catch(err){
+      URL.revokeObjectURL(url);
+      setScanProgress(0, "");
+      setScanStatus("Hindi ma-process ang larawan — i-type o i-paste na lang ang text sa baba.");
+    }
+  };
+  img.onerror = ()=>{
+    URL.revokeObjectURL(url);
+    setScanStatus("Hindi ma-load ang larawan — subukan ulit o i-type nang manual.");
+  };
+  img.src = url;
+});
+
 async function scanImage(){
   if(!scanVideo.videoWidth){
     toast("Buksan muna ang camera 📷");
@@ -2765,6 +2808,10 @@ async function scanImage(){
   canvas.width = Math.round(scanVideo.videoWidth * scale);
   canvas.height = Math.round(scanVideo.videoHeight * scale);
   canvas.getContext("2d").drawImage(scanVideo, 0, 0, canvas.width, canvas.height);
+  await ocrFromCanvas(canvas);
+}
+
+async function ocrFromCanvas(canvas){
   setScanProgress(0.05, "Loading OCR engine… (unang beses: ~10-15 MB download)");
   try{
     await loadTesseract();
@@ -4599,6 +4646,166 @@ updateLangBadges();
 /* ============================================================
    PWA — service worker + install prompt
    ============================================================ */
+
+/* ============================================================
+   APP UI LANGUAGE (Filipino / English / Thai)
+   ============================================================ */
+const APP_LANG_KEY = "jt_app_lang";
+let appLang = "fil";
+try{
+  appLang = localStorage.getItem(APP_LANG_KEY) || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "fil");
+}catch(_){ }
+const I18N = {
+  fil: {
+    inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
+    ctrlEnter: "Ctrl + Enter para mag-translate",
+    translate: "Isalin",
+    speak: "Magsalita",
+    listen: "Pakinggan",
+    polyTitle: "Politeness & Speaker Gender Helper",
+    polyCasual: "Casual",
+    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "Auto-kabit",
+    histTitle: "Recent & Saved",
+    tabRecent: "Recent",
+    tabFaves: "\u2B50 Favorites",
+    clearRecent: "\U0001F5D1\uFE0F Clear Recent (naka-save ang \u2B50 favorites)",
+    scanTitle: "\U0001F4F8 I-scan ang Thai Text",
+    scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
+    camStart: "\U0001F4F7 I-on ang camera",
+    camFlip: "\U0001F504 Palit camera",
+    scanBtn: "\U0001F50D I-scan ang text",
+    uploadPhoto: "\U0001F4C1 Pumili ng larawan",
+    scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
+    scanTTitle: "\U0001F310 Isalin ang na-scan na text",
+    textIsIn: "Ang text ay sa\u2026",
+    translateTo: "Isalin sa\u2026",
+    scanSegThai: "Thai (TH + EN)",
+    scanSegEng: "English",
+    scanTgtTl: "Tagalog",
+    scanTgtEn: "English",
+    scanTgtBoth: "\u2194 Pareho",
+    explore: "\u2728 Mag-explore",
+    mvTalk: "Talk",
+    mvTutor: "Tutor",
+    mvScan: "Scan",
+    mvLearn: "Learn",
+    mvPlay: "Play",
+    mvTools: "Tools",
+    settingsTitle: "\u2699\uFE0F Settings",
+    appLangLabel: "Wika ng app",
+    voiceLabel: "Boses ng speaker"
+  },
+  en: {
+    inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
+    ctrlEnter: "Ctrl + Enter to translate",
+    translate: "Translate",
+    speak: "Speak",
+    listen: "Listen",
+    polyTitle: "Politeness & Speaker Gender Helper",
+    polyCasual: "Casual",
+    polyMale: "Male \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "Female \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "Auto-append",
+    histTitle: "Recent & Saved",
+    tabRecent: "Recent",
+    tabFaves: "\u2B50 Favorites",
+    clearRecent: "\U0001F5D1\uFE0F Clear Recent (keeps \u2B50 favorites)",
+    scanTitle: "\U0001F4F8 Scan Thai Text",
+    scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
+    camStart: "\U0001F4F7 Start camera",
+    camFlip: "\U0001F504 Flip camera",
+    scanBtn: "\U0001F50D Scan text",
+    uploadPhoto: "\U0001F4C1 Upload photo",
+    scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
+    scanTTitle: "\U0001F310 Translate the scanned text",
+    textIsIn: "Text is in\u2026",
+    translateTo: "Translate to\u2026",
+    scanSegThai: "Thai (TH + EN)",
+    scanSegEng: "English",
+    scanTgtTl: "Tagalog",
+    scanTgtEn: "English",
+    scanTgtBoth: "\u2194 Both",
+    explore: "\u2728 Explore",
+    mvTalk: "Talk",
+    mvTutor: "Tutor",
+    mvScan: "Scan",
+    mvLearn: "Learn",
+    mvPlay: "Play",
+    mvTools: "Tools",
+    settingsTitle: "\u2699\uFE0F Settings",
+    appLangLabel: "App language",
+    voiceLabel: "Speaker voice"
+  },
+  th: {
+    inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
+    ctrlEnter: "Ctrl + Enter \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25",
+    translate: "\u0E41\u0E1B\u0E25",
+    speak: "\u0E1E\u0E39\u0E14",
+    listen: "\u0E1F\u0E31\u0E07",
+    polyTitle: "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E20\u0E32\u0E1E\u0E41\u0E25\u0E30\u0E40\u0E1E\u0E28\u0E02\u0E2D\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
+    polyCasual: "\u0E44\u0E21\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E32\u0E07\u0E01\u0E32\u0E23",
+    polyMale: "\u0E0A\u0E32\u0E22 \u2022 \u0E04\u0E23\u0E31\u0E1A",
+    polyFemale: "\u0E2B\u0E0D\u0E34\u0E07 \u2022 \u0E04\u0E48\u0E30",
+    autoAppend: "\u0E40\u0E15\u0E34\u0E21\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34",
+    histTitle: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E30\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
+    tabRecent: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
+    tabFaves: "\u2B50 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
+    clearRecent: "\U0001F5D1\uFE0F \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u2B50 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
+    scanTitle: "\U0001F4F8 \u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
+    scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
+    camStart: "\U0001F4F7 \u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    camFlip: "\U0001F504 \u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    scanBtn: "\U0001F50D \u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
+    uploadPhoto: "\U0001F4C1 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
+    scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
+    scanTTitle: "\U0001F310 \u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
+    textIsIn: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u2026",
+    translateTo: "\u0E41\u0E1B\u0E25\u0E40\u0E1B\u0E47\u0E19\u2026",
+    scanSegThai: "\u0E44\u0E17\u0E22 (TH + EN)",
+    scanSegEng: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
+    scanTgtTl: "\u0E15\u0E32\u0E01\u0E32\u0E25\u0E47\u0E2D\u0E01",
+    scanTgtEn: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
+    scanTgtBoth: "\u2194 \u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07",
+    explore: "\u2728 \u0E40\u0E21\u0E19\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21",
+    mvTalk: "\u0E04\u0E38\u0E22",
+    mvTutor: "\u0E15\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C",
+    mvScan: "\u0E2A\u0E41\u0E01\u0E19",
+    mvLearn: "\u0E40\u0E23\u0E35\u0E22\u0E19",
+    mvPlay: "\u0E40\u0E25\u0E48\u0E19",
+    mvTools: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D",
+    settingsTitle: "\u2699\uFE0F \u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
+    appLangLabel: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E41\u0E2D\u0E1B",
+    voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14"
+  }
+};
+function applyAppLang(){
+  const d = I18N[appLang] || I18N.fil;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(d[k] !== undefined) el.textContent = d[k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    const k = el.getAttribute("data-i18n-ph");
+    if(d[k] !== undefined) el.setAttribute("placeholder", d[k]);
+  });
+  const seg = document.getElementById("appLangSeg");
+  if(seg) seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.alang === appLang));
+  try{ localStorage.setItem(APP_LANG_KEY, appLang); }catch(_){ }
+}
+const appLangSeg = document.getElementById("appLangSeg");
+if(appLangSeg){
+  appLangSeg.addEventListener("click", (e)=>{
+    const b = e.target.closest("button[data-alang]");
+    if(!b) return;
+    appLang = b.dataset.alang;
+    sfxClick();
+    applyAppLang();
+  });
+}
+applyAppLang();
+
 window.__jttReady = true;
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
