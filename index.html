@@ -1159,7 +1159,7 @@
 <script src="./data/extras.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.3";
+  var JTT_VERSION = "8.4";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2675,7 +2675,6 @@ document.getElementById("startListening").addEventListener("click", ()=>startQui
 document.getElementById("quizQuit").addEventListener("click", endQuizEarly);
 function replayRevealsAnswer(){
   if(!quiz) return false;
-  if(quiz.type === "scramble") return true;
   if(quiz.type === "marathon" || quiz.type === "marathon_rev"){
     const m = quiz.currentMode || quiz.type;
     return quiz.type === "marathon_rev" || m === "rev" || m === "roman";
@@ -2755,7 +2754,14 @@ function answerQuiz(i, btn){
   document.querySelectorAll("#quizOpts .opt-btn").forEach(b=>{
     b.disabled = true;
     const oi = parseInt(b.dataset.qi, 10);
-    if(opts[oi].id === quiz.q.id) b.classList.add("correct");
+    if(opts[oi].id === quiz.q.id){
+      b.classList.add("correct");
+      if(quiz.type === "marathon_rev" && quiz.currentMode === "roman" && !b.dataset.romShown){
+        b.dataset.romShown = "1";
+        const r = opts[oi].ph || romanizeThai(opts[oi].th);
+        if(r) b.insertAdjacentHTML("beforeend", '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(r) + "</i></span>");
+      }
+    }
   });
   if(correct){
     quiz.correct++;
@@ -4424,7 +4430,8 @@ function renderScrambleQ(){
     '<div class="q-ph">' + esc(meaning) + "</div>" +
     (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
   renderScrambleTiles();
-  setReplayVisible(false);
+  setReplayVisible(true);
+  setTimeout(()=>{ try{ speak(item.q.th, 0.85); }catch(_){ } }, 250);
 }
 function renderScrambleTiles(){
   const item = quiz.questions[quiz.idx];
@@ -4893,7 +4900,7 @@ function renderMarathonQ(){
     '<button class="opt-btn" data-qi="' + i + '">' +
       (rev
         ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>" +
-          '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>"
+          (item.mode === "roman" ? "" : '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>")
         : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
     "</button>"
   ).join("");
