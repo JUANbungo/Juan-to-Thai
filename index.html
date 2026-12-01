@@ -608,7 +608,7 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
-<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.37">
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.38">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
@@ -1217,6 +1217,17 @@
   </div>
   <button class="w-btn w-google" id="welcomeAuthBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="continueGoogle">Continue with Google</span></button>
   <button class="w-btn w-guest" id="welcomeGuestBtn"><span data-i18n="wGuest">Continue as Guest</span></button>
+  <button class="w-btn w-guest" id="welcomeEmailBtn"><span data-i18n="emBtn">Email o mag-register</span></button>
+  <div id="welEmailForm" data-mode="register" style="display:none;width:100%;max-width:320px">
+    <input id="welEmName" type="text" autocomplete="name" maxlength="30" data-i18n-ph="emName" placeholder="Pangalan mo (sa profile)" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:inherit;margin-bottom:8px">
+    <input id="welEmEmail" type="email" autocomplete="email" data-i18n-ph="emEmail" placeholder="Email" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:inherit;margin-bottom:8px">
+    <input id="welEmPass" type="password" autocomplete="current-password" data-i18n-ph="emPass" placeholder="Password (6+ na karakter)" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:inherit;margin-bottom:9px">
+    <button class="w-btn w-google" id="welEmGo" style="width:100%"><span data-i18n="emGoReg">Gumawa ng account</span></button>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:.78rem">
+      <button id="welEmSwitch" style="background:none;border:none;color:rgba(255,255,255,.92);text-decoration:underline;cursor:pointer;font:inherit;padding:0"><span data-i18n="emHave">May account na? Sign in</span></button>
+      <button id="welEmForgot" style="background:none;border:none;color:rgba(255,255,255,.75);text-decoration:underline;cursor:pointer;font:inherit;padding:0"><span data-i18n="emForgot">Nakalimutan ang password?</span></button>
+    </div>
+  </div>
   <div class="w-note" data-i18n="wNote">You can still sign in later from the header.</div>
 </div>
 
@@ -1314,13 +1325,13 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
-<script src="./assets/ui/js/ui_icons.js?v=8.37"></script>
+<script src="./assets/ui/js/ui_icons.js?v=8.38"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.37";
+  var JTT_VERSION = "8.38";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -5600,7 +5611,7 @@ const I18N = {
     copyCode: "Copy code",
     yourCode: "Your friend code",
     editNamePh: "Bagong pangalan mo", saveName: "I-save ang pangalan", nameSaved: "Na-save ang pangalan",
-    tTypeFirst: "Mag-type muna ng tekstong isasalin", tVoiceFallback: "AI voice unavailable \u2014 device voice muna. Check ang Settings.", tAudioHidden: "Nakatago ang audio \u2014 sagutin mo muna!", tNewHigh: "Bagong high score: ", tOpenCamera: "Buksan muna ang camera", tNoTextScan: "Walang teksto na isasalin", tSentTranslator: "Naipadala sa Translator \u2014 pindutin ang Translate", tVoiceTryChrome: "Voice input is not supported \u2014 subukan ang Chrome o Android WebView", tMicAllow: "Pinayagan ang microphone access para gumana ang voice input", tNoSpeech: "Walang nadama na pananalita \u2014 subukan ulit", tNoTextRead: "Walang teksto na babasahin", tClearedRecent: "Na-clear ang recent", tNeedGemini: "Kailangan ng Gemini API key", tNoRecord: "Hindi supported ang recording sa browser na ito", tRecorded: "Naka-record! Pakinggan ang dalawa side-by-side", tRecordSay: "Record na! Sabihin: ", tMicDenied: "Hindi na-access ang mic \u2014 check permissions", tAlreadyDeck: "Nasa Study Deck na ang phrase na ito", tSavedDeck: "Saved to Study Deck \u2014 i-review sa Play tab", tNoDue: "Walang due cards \u2014 balik ka mamaya!", tDeckDone: "Deck review tapos! ", tDeckEmpty: "Empty na ang deck", tDeckCleared: "Cleared ang Study Deck", tWrongSyl: "Mali \u2014 ang tamang syllable ay naka-highlight", tNeedCoins: "Kulang ang coins \u2014 kailangan ng ", tPractice: "Practice mo ang {w} \u2014 sundan ang guide!", tCopied: "Nakopya na", tCopyFail: "Hindi nakopya", tVoiceServer: "Hindi maabot ang AI voice server", tVoiceOk: "Mali voice gumagana!", tTypeNewName: "I-type ang bagong pangalan", tTypeFriendCode: "I-type ang friend code", tNoUser: "Walang user na ganyang friend code", tSelfCode: "Sarili mo yun haha", tAlreadyFriend: "Nasa friends list mo na siya", tAddFail: "Hindi naka-add \u2014 try again", tInstalled: "Na-install na ang Juan to Thai", tCorrectP: "Tama! ", tWrongAns: "Mali \u2014 tama: ", tWrongHl: "Mali \u2014 naka-highlight ang tamang sagot", ttSoundIntro: "i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.", supTitle: "Suportahan ang Juan to Thai", supMsg: "Libre ang app na ito! Ang kahit anong tulong ay malaking bagay para sa server, voice API, at bagong features.", supCopy: "Kopyahin ang Number", supCopied: "Nakopya!", supScanOnly: "I-scan na lang ang QR code sa tabi.", supBtn: "Suporta / Donasyon", setThemeRow: "Tema", setExitRow: "Lumabas", exitTitle: "Lalabas ka na ba?", exitMsg: "Salamat sa pag-aaral ng Thai!", exitYes: "Oo, labas", exitNo: "Hindi, stay ako", byeTitle: "Salamat sa paggamit ng Juan to Thai!", byeSub: "Khob khun kha — kita kits ulit!",
+    tTypeFirst: "Mag-type muna ng tekstong isasalin", tVoiceFallback: "AI voice unavailable \u2014 device voice muna. Check ang Settings.", tAudioHidden: "Nakatago ang audio \u2014 sagutin mo muna!", tNewHigh: "Bagong high score: ", tOpenCamera: "Buksan muna ang camera", tNoTextScan: "Walang teksto na isasalin", tSentTranslator: "Naipadala sa Translator \u2014 pindutin ang Translate", tVoiceTryChrome: "Voice input is not supported \u2014 subukan ang Chrome o Android WebView", tMicAllow: "Pinayagan ang microphone access para gumana ang voice input", tNoSpeech: "Walang nadama na pananalita \u2014 subukan ulit", tNoTextRead: "Walang teksto na babasahin", tClearedRecent: "Na-clear ang recent", tNeedGemini: "Kailangan ng Gemini API key", tNoRecord: "Hindi supported ang recording sa browser na ito", tRecorded: "Naka-record! Pakinggan ang dalawa side-by-side", tRecordSay: "Record na! Sabihin: ", tMicDenied: "Hindi na-access ang mic \u2014 check permissions", tAlreadyDeck: "Nasa Study Deck na ang phrase na ito", tSavedDeck: "Saved to Study Deck \u2014 i-review sa Play tab", tNoDue: "Walang due cards \u2014 balik ka mamaya!", tDeckDone: "Deck review tapos! ", tDeckEmpty: "Empty na ang deck", tDeckCleared: "Cleared ang Study Deck", tWrongSyl: "Mali \u2014 ang tamang syllable ay naka-highlight", tNeedCoins: "Kulang ang coins \u2014 kailangan ng ", tPractice: "Practice mo ang {w} \u2014 sundan ang guide!", tCopied: "Nakopya na", tCopyFail: "Hindi nakopya", tVoiceServer: "Hindi maabot ang AI voice server", tVoiceOk: "Mali voice gumagana!", tTypeNewName: "I-type ang bagong pangalan", tTypeFriendCode: "I-type ang friend code", tNoUser: "Walang user na ganyang friend code", tSelfCode: "Sarili mo yun haha", tAlreadyFriend: "Nasa friends list mo na siya", tAddFail: "Hindi naka-add \u2014 try again", tInstalled: "Na-install na ang Juan to Thai", tCorrectP: "Tama! ", tWrongAns: "Mali \u2014 tama: ", tWrongHl: "Mali \u2014 naka-highlight ang tamang sagot", ttSoundIntro: "i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.", supTitle: "Suportahan ang Juan to Thai", supMsg: "Libre ang app na ito! Ang kahit anong tulong ay malaking bagay para sa server, voice API, at bagong features.", supCopy: "Kopyahin ang Number", supCopied: "Nakopya!", supScanOnly: "I-scan na lang ang QR code sa tabi.", supBtn: "Suporta / Donasyon", setThemeRow: "Tema", setExitRow: "Lumabas", emBtn: "Email o mag-register", emEmail: "Email", emPass: "Password (6+ na karakter)", emName: "Pangalan mo (sa profile)", emGoReg: "Gumawa ng account", emGoLog: "Sign in", emHave: "May account na? Sign in", emNone: "Wala pang account? Gumawa", emForgot: "Nakalimutan ang password?", exitTitle: "Lalabas ka na ba?", exitMsg: "Salamat sa pag-aaral ng Thai!", exitYes: "Oo, labas", exitNo: "Hindi, stay ako", byeTitle: "Salamat sa paggamit ng Juan to Thai!", byeSub: "Khob khun kha — kita kits ulit!",
     addFriendPh: "Friend code (hal. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5720,7 +5731,7 @@ const I18N = {
     copyCode: "Copy code",
     yourCode: "Your friend code",
     editNamePh: "Your display name", saveName: "Save name", nameSaved: "Name saved",
-    tTypeFirst: "Type something to translate first", tVoiceFallback: "AI voice unavailable \u2014 using your device voice. Check Settings.", tAudioHidden: "Audio is hidden \u2014 answer first!", tNewHigh: "New high score: ", tOpenCamera: "Open the camera first", tNoTextScan: "No text to translate", tSentTranslator: "Sent to Translator \u2014 tap Translate", tVoiceTryChrome: "Voice input is not supported \u2014 try Chrome or Android WebView", tMicAllow: "Allow microphone access so voice input works", tNoSpeech: "No speech detected \u2014 try again", tNoTextRead: "Nothing to read", tClearedRecent: "Recent list cleared", tNeedGemini: "A Gemini API key is needed", tNoRecord: "Recording is not supported in this browser", tRecorded: "Recorded! Listen to both side-by-side", tRecordSay: "Record now! Say: ", tMicDenied: "Could not access the mic \u2014 check permissions", tAlreadyDeck: "This phrase is already in the Study Deck", tSavedDeck: "Saved to Study Deck \u2014 review it in the Play tab", tNoDue: "No due cards \u2014 come back later!", tDeckDone: "Deck review done! ", tDeckEmpty: "The deck is empty", tDeckCleared: "Study Deck cleared", tWrongSyl: "Wrong \u2014 the correct syllable is highlighted", tNeedCoins: "Not enough coins \u2014 need ", tPractice: "Practice {w} \u2014 follow the guide!", tCopied: "Copied", tCopyFail: "Copy failed", tVoiceServer: "Cannot reach the AI voice server", tVoiceOk: "Mali voice works!", tTypeNewName: "Type your new name", tTypeFriendCode: "Type a friend code", tNoUser: "No user with that friend code", tSelfCode: "That's you haha", tAlreadyFriend: "Already on your friends list", tAddFail: "Could not add \u2014 try again", tInstalled: "Juan to Thai installed", tCorrectP: "Correct! ", tWrongAns: "Wrong \u2014 correct: ", tWrongHl: "Wrong \u2014 the correct answer is highlighted", ttSoundIntro: "Tap the play button to hear it instantly, or Show Local to show it to a vendor/driver. Everything works even without internet.", supTitle: "Support Juan to Thai", supMsg: "This app is free! Any help goes a long way for the server, voice API, and new features.", supCopy: "Copy Number", supCopied: "Copied!", supScanOnly: "Just scan the QR code instead.", supBtn: "Support / Donate", setThemeRow: "Theme", setExitRow: "Exit", exitTitle: "Exit the app?", exitMsg: "Thanks for learning Thai!", exitYes: "Yes, exit", exitNo: "No, stay", byeTitle: "Thanks for using Juan to Thai!", byeSub: "Khob khun kha — see you next time!",
+    tTypeFirst: "Type something to translate first", tVoiceFallback: "AI voice unavailable \u2014 using your device voice. Check Settings.", tAudioHidden: "Audio is hidden \u2014 answer first!", tNewHigh: "New high score: ", tOpenCamera: "Open the camera first", tNoTextScan: "No text to translate", tSentTranslator: "Sent to Translator \u2014 tap Translate", tVoiceTryChrome: "Voice input is not supported \u2014 try Chrome or Android WebView", tMicAllow: "Allow microphone access so voice input works", tNoSpeech: "No speech detected \u2014 try again", tNoTextRead: "Nothing to read", tClearedRecent: "Recent list cleared", tNeedGemini: "A Gemini API key is needed", tNoRecord: "Recording is not supported in this browser", tRecorded: "Recorded! Listen to both side-by-side", tRecordSay: "Record now! Say: ", tMicDenied: "Could not access the mic \u2014 check permissions", tAlreadyDeck: "This phrase is already in the Study Deck", tSavedDeck: "Saved to Study Deck \u2014 review it in the Play tab", tNoDue: "No due cards \u2014 come back later!", tDeckDone: "Deck review done! ", tDeckEmpty: "The deck is empty", tDeckCleared: "Study Deck cleared", tWrongSyl: "Wrong \u2014 the correct syllable is highlighted", tNeedCoins: "Not enough coins \u2014 need ", tPractice: "Practice {w} \u2014 follow the guide!", tCopied: "Copied", tCopyFail: "Copy failed", tVoiceServer: "Cannot reach the AI voice server", tVoiceOk: "Mali voice works!", tTypeNewName: "Type your new name", tTypeFriendCode: "Type a friend code", tNoUser: "No user with that friend code", tSelfCode: "That's you haha", tAlreadyFriend: "Already on your friends list", tAddFail: "Could not add \u2014 try again", tInstalled: "Juan to Thai installed", tCorrectP: "Correct! ", tWrongAns: "Wrong \u2014 correct: ", tWrongHl: "Wrong \u2014 the correct answer is highlighted", ttSoundIntro: "Tap the play button to hear it instantly, or Show Local to show it to a vendor/driver. Everything works even without internet.", supTitle: "Support Juan to Thai", supMsg: "This app is free! Any help goes a long way for the server, voice API, and new features.", supCopy: "Copy Number", supCopied: "Copied!", supScanOnly: "Just scan the QR code instead.", supBtn: "Support / Donate", setThemeRow: "Theme", setExitRow: "Exit", emBtn: "Email or Register", emEmail: "Email", emPass: "Password (6+ characters)", emName: "Your name (for profile)", emGoReg: "Create account", emGoLog: "Sign in", emHave: "Already have an account? Sign in", emNone: "No account yet? Create one", emForgot: "Forgot password?", exitTitle: "Exit the app?", exitMsg: "Thanks for learning Thai!", exitYes: "Yes, exit", exitNo: "No, stay", byeTitle: "Thanks for using Juan to Thai!", byeSub: "Khob khun kha — see you next time!",
     addFriendPh: "Friend code (e.g. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5840,7 +5851,7 @@ const I18N = {
     copyCode: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E23\u0E2B\u0E31\u0E2A",
     yourCode: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
     editNamePh: "\u0E0A\u0E37\u0E48\u0E2D\u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07", saveName: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D", nameSaved: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27",
-    tTypeFirst: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25\u0E01\u0E48\u0E2D\u0E19", tVoiceFallback: "AI voice \u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E43\u0E0A\u0E49\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E41\u0E17\u0E19 \u0E15\u0E23\u0E27\u0E08\u0E43\u0E19 Settings", tAudioHidden: "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E44\u0E27\u0E49 \u2014 \u0E15\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19!", tNewHigh: "\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E43\u0E2B\u0E21\u0E48: ", tOpenCamera: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19", tNoTextScan: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25", tSentTranslator: "\u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48 Translator \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E14 Translate", tVoiceTryChrome: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A voice input \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E0A\u0E49 Chrome \u0E2B\u0E23\u0E37\u0E2D Android WebView", tMicAllow: "\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E34\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E0A\u0E49 voice input", tNoSpeech: "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tNoTextRead: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E2D\u0E48\u0E32\u0E19", tClearedRecent: "\u0E25\u0E49\u0E32\u0E07\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27", tNeedGemini: "\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49 Gemini API key", tNoRecord: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07", tRecorded: "\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27! \u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E40\u0E04\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", tRecordSay: "\u0E2D\u0E31\u0E14\u0E40\u0E25\u0E22! \u0E1E\u0E39\u0E14\u0E27\u0E48\u0E32: ", tMicDenied: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C", tAlreadyDeck: "\u0E27\u0E25\u0E35\u0E19\u0E35\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27", tSavedDeck: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E17\u0E1A\u0E17\u0E27\u0E19\u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A Play", tNoDue: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1A\u0E31\u0E15\u0E23\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E1A\u0E17\u0E27\u0E19 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E21\u0E32\u0E43\u0E2B\u0E21\u0E48\u0E19\u0E30!", tDeckDone: "\u0E17\u0E1A\u0E17\u0E27\u0E19\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27! ", tDeckEmpty: "\u0E40\u0E14\u0E47\u0E01\u0E27\u0E48\u0E32\u0E07\u0E40\u0E1B\u0E25\u0E48\u0E32\u0E41\u0E25\u0E49\u0E27", tDeckCleared: "\u0E25\u0E49\u0E32\u0E07 Study Deck \u0E41\u0E25\u0E49\u0E27", tWrongSyl: "\u0E1C\u0E34\u0E14 \u2014 \u0E1E\u0E22\u0E32\u0E07\u0E04\u0E4C\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", tNeedCoins: "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E21\u0E48\u0E1E\u0E2D \u2014 \u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ", tPractice: "\u0E1D\u0E36\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07 {w} \u2014 \u0E15\u0E32\u0E21\u0E04\u0E39\u0E48\u0E21\u0E37\u0E2D!", tCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27", tCopyFail: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08", tVoiceServer: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49", tVoiceOk: "\u0E40\u0E2A\u0E35\u0E22\u0E07 Mali \u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27!", tTypeNewName: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E0A\u0E37\u0E48\u0E2D\u0E43\u0E2B\u0E21\u0E48\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13", tTypeFriendCode: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19", tNoUser: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E17\u0E35\u0E48\u0E21\u0E35\u0E23\u0E2B\u0E31\u0E2A\u0E19\u0E35\u0E49", tSelfCode: "\u0E19\u0E31\u0E48\u0E19\u0E04\u0E37\u0E2D\u0E04\u0E38\u0E13\u0E40\u0E2D\u0E07\u0E2E\u0E48\u0E32\u0E46", tAlreadyFriend: "\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E41\u0E25\u0E49\u0E27", tAddFail: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tInstalled: "\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07 Juan to Thai \u0E41\u0E25\u0E49\u0E27", tCorrectP: "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! ", tWrongAns: "\u0E1C\u0E34\u0E14 \u2014 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: ", tWrongHl: "\u0E1C\u0E34\u0E14 \u2014 \u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", ttSoundIntro: "\u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21\u0E40\u0E25\u0E48\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E19\u0E17\u0E35 \u0E2B\u0E23\u0E37\u0E2D\u0E43\u0E0A\u0E49 Show Local \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E42\u0E0A\u0E27\u0E4C\u0E1E\u0E48\u0E2D\u0E04\u0E49\u0E32/\u0E04\u0E19\u0E02\u0E31\u0E1A \u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15", supTitle: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 Juan to Thai", supMsg: "\u0E41\u0E2D\u0E1B\u0E19\u0E35\u0E49\u0E1F\u0E23\u0E35! \u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E04\u0E48\u0E32\u0E22\u0E31\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C \u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E41\u0E25\u0E30\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49", supCopy: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02", supCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27!", supScanOnly: "\u0E41\u0E2A\u0E01\u0E19\u0E41\u0E0A\u0E15\u0E23\u0E07 QR code \u0E41\u0E17\u0E19", supBtn: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 / \u0E1A\u0E23\u0E34\u0E08\u0E32\u0E04", setThemeRow: "\u0E18\u0e35\u0e21", setExitRow: "\u0e2d\u0e2d\u0e01", exitTitle: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E41\u0E2D\u0E1B?", exitMsg: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22!", exitYes: "\u0E2D\u0E2D\u0E01", exitNo: "\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E48\u0E2D", byeTitle: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49 Juan to Thai!", byeSub: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E04\u0E48\u0E30 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E08\u0E2D\u0E01\u0E31\u0E19\u0E43\u0E2B\u0E21\u0E48!",
+    tTypeFirst: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25\u0E01\u0E48\u0E2D\u0E19", tVoiceFallback: "AI voice \u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E43\u0E0A\u0E49\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E41\u0E17\u0E19 \u0E15\u0E23\u0E27\u0E08\u0E43\u0E19 Settings", tAudioHidden: "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E44\u0E27\u0E49 \u2014 \u0E15\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19!", tNewHigh: "\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E43\u0E2B\u0E21\u0E48: ", tOpenCamera: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19", tNoTextScan: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25", tSentTranslator: "\u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48 Translator \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E14 Translate", tVoiceTryChrome: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A voice input \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E0A\u0E49 Chrome \u0E2B\u0E23\u0E37\u0E2D Android WebView", tMicAllow: "\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E34\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E0A\u0E49 voice input", tNoSpeech: "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tNoTextRead: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E2D\u0E48\u0E32\u0E19", tClearedRecent: "\u0E25\u0E49\u0E32\u0E07\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27", tNeedGemini: "\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49 Gemini API key", tNoRecord: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07", tRecorded: "\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27! \u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E40\u0E04\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", tRecordSay: "\u0E2D\u0E31\u0E14\u0E40\u0E25\u0E22! \u0E1E\u0E39\u0E14\u0E27\u0E48\u0E32: ", tMicDenied: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C", tAlreadyDeck: "\u0E27\u0E25\u0E35\u0E19\u0E35\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27", tSavedDeck: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E17\u0E1A\u0E17\u0E27\u0E19\u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A Play", tNoDue: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1A\u0E31\u0E15\u0E23\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E1A\u0E17\u0E27\u0E19 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E21\u0E32\u0E43\u0E2B\u0E21\u0E48\u0E19\u0E30!", tDeckDone: "\u0E17\u0E1A\u0E17\u0E27\u0E19\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27! ", tDeckEmpty: "\u0E40\u0E14\u0E47\u0E01\u0E27\u0E48\u0E32\u0E07\u0E40\u0E1B\u0E25\u0E48\u0E32\u0E41\u0E25\u0E49\u0E27", tDeckCleared: "\u0E25\u0E49\u0E32\u0E07 Study Deck \u0E41\u0E25\u0E49\u0E27", tWrongSyl: "\u0E1C\u0E34\u0E14 \u2014 \u0E1E\u0E22\u0E32\u0E07\u0E04\u0E4C\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", tNeedCoins: "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E21\u0E48\u0E1E\u0E2D \u2014 \u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ", tPractice: "\u0E1D\u0E36\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07 {w} \u2014 \u0E15\u0E32\u0E21\u0E04\u0E39\u0E48\u0E21\u0E37\u0E2D!", tCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27", tCopyFail: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08", tVoiceServer: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49", tVoiceOk: "\u0E40\u0E2A\u0E35\u0E22\u0E07 Mali \u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27!", tTypeNewName: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E0A\u0E37\u0E48\u0E2D\u0E43\u0E2B\u0E21\u0E48\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13", tTypeFriendCode: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19", tNoUser: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E17\u0E35\u0E48\u0E21\u0E35\u0E23\u0E2B\u0E31\u0E2A\u0E19\u0E35\u0E49", tSelfCode: "\u0E19\u0E31\u0E48\u0E19\u0E04\u0E37\u0E2D\u0E04\u0E38\u0E13\u0E40\u0E2D\u0E07\u0E2E\u0E48\u0E32\u0E46", tAlreadyFriend: "\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E41\u0E25\u0E49\u0E27", tAddFail: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tInstalled: "\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07 Juan to Thai \u0E41\u0E25\u0E49\u0E27", tCorrectP: "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! ", tWrongAns: "\u0E1C\u0E34\u0E14 \u2014 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: ", tWrongHl: "\u0E1C\u0E34\u0E14 \u2014 \u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", ttSoundIntro: "\u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21\u0E40\u0E25\u0E48\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E19\u0E17\u0E35 \u0E2B\u0E23\u0E37\u0E2D\u0E43\u0E0A\u0E49 Show Local \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E42\u0E0A\u0E27\u0E4C\u0E1E\u0E48\u0E2D\u0E04\u0E49\u0E32/\u0E04\u0E19\u0E02\u0E31\u0E1A \u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15", supTitle: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 Juan to Thai", supMsg: "\u0E41\u0E2D\u0E1B\u0E19\u0E35\u0E49\u0E1F\u0E23\u0E35! \u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E04\u0E48\u0E32\u0E22\u0E31\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C \u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E41\u0E25\u0E30\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49", supCopy: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02", supCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27!", supScanOnly: "\u0E41\u0E2A\u0E01\u0E19\u0E41\u0E0A\u0E15\u0E23\u0E07 QR code \u0E41\u0E17\u0E19", supBtn: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 / \u0E1A\u0E23\u0E34\u0E08\u0E32\u0E04", setThemeRow: "\u0E18\u0e35\u0e21", setExitRow: "\u0e2d\u0e2d\u0e01", emBtn: "\u0e2d\u0e35\u0e40\u0e21\u0e25 \u0e2b\u0e23\u0e37\u0e2d \u0e2a\u0e21\u0e31\u0e04\u0e23", emEmail: "\u0e2d\u0e35\u0e40\u0e21\u0e25", emPass: "\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19 (6+ \u0e15\u0e31\u0e27)", emName: "\u0e0a\u0e37\u0e48\u0e2d\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13", emGoReg: "\u0e2a\u0e21\u0e31\u0e04\u0e23\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01", emGoLog: "\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a", emHave: "\u0e21\u0e35\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e41\u0e25\u0e49\u0e27? \u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a", emNone: "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1a\u0e31\u0e0d\u0e0a\u0e35? \u0e2a\u0e21\u0e31\u0e04\u0e23\u0e40\u0e25\u0e22", emForgot: "\u0e25\u0e37\u0e21\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19?", exitTitle: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E41\u0E2D\u0E1B?", exitMsg: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22!", exitYes: "\u0E2D\u0E2D\u0E01", exitNo: "\u0E2D\u0E22\u0E39\u0E48\u0E15\u0E48\u0E2D", byeTitle: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49 Juan to Thai!", byeSub: "\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E04\u0E48\u0E30 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E08\u0E2D\u0E01\u0E31\u0E19\u0E43\u0E2B\u0E21\u0E48!",
     addFriendPh: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E0A\u0E48\u0E19 JTT-4829)",
     addFriendBtn: "\u0E40\u0E1E\u0E34\u0E48\u0E21",
     friendsLb: "\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
@@ -6197,8 +6208,8 @@ async function jttSignIn(){
     hideWelcome();
   }catch(e){
     const code = (e && e.code) || "";
-    if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
-      try{ await jttAuth.signInWithRedirect(provider); }catch(_e2){ toast("Sign-in failed — please try again"); }
+    if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported"){
+      try{ sessionStorage.setItem("jt_signin_redirect", "1"); await jttAuth.signInWithRedirect(provider); }catch(_e2){ toast("Sign-in failed — please try again"); }
     } else if(code === "auth/unauthorized-domain"){
       toast("This site is not yet authorized for sign-in — try again later");
     } else if(code === "auth/operation-not-allowed"){
@@ -6213,6 +6224,70 @@ async function jttSignIn(){
   }finally{
     jttSigningIn = false;
   }
+}
+
+function jttEmailError(e){
+  const code = (e && e.code) || "";
+  const map = {
+    "auth/email-already-in-use": "May account na gumagamit ng email na ito — sign in na lang.",
+    "auth/invalid-email": "Hindi valid ang email address.",
+    "auth/weak-password": "Mahina ang password — gumamit ng 6+ na karakter.",
+    "auth/missing-password": "Ilagay ang password.",
+    "auth/wrong-password": "Mali ang password.",
+    "auth/invalid-credential": "Mali ang email o password.",
+    "auth/user-not-found": "Walang account sa email na ito — register muna.",
+    "auth/too-many-requests": "Masyadong maraming attempt — hintay ng konti.",
+    "auth/network-request-failed": "Network error — check ang internet.",
+    "auth/operation-not-allowed": "Naka-disable ang Email sign-in — enable ang Email/Password provider sa Firebase console.",
+    "auth/admin-restricted-operation": "Naka-disable ang Email sign-in — enable ang Email/Password provider sa Firebase console."
+  };
+  return map[code] || ("Sign-in failed: " + (code || "error"));
+}
+
+async function jttEmailAuth(prefix, mode){
+  if(!jttCloudOk){ toast("Cloud sign-in is not available right now — check your internet"); return; }
+  const emailEl = document.getElementById(prefix + "EmEmail");
+  const passEl = document.getElementById(prefix + "EmPass");
+  const nameEl = document.getElementById(prefix + "EmName");
+  const email = (emailEl && emailEl.value || "").trim();
+  const pass = (passEl && passEl.value) || "";
+  const name = ((nameEl && nameEl.value) || "").trim().replace(/\s+/g, " ").slice(0, 30);
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast(jttEmailError({ code: "auth/invalid-email" })); return; }
+  if(pass.length < 6){ toast(jttEmailError({ code: "auth/weak-password" })); return; }
+  const goBtn = document.getElementById(prefix + "EmGo");
+  if(goBtn) goBtn.disabled = true;
+  try{
+    if(mode === "register"){
+      const cred = await jttAuth.createUserWithEmailAndPassword(email, pass);
+      try{ await cred.user.updateProfile({ displayName: name || email.split("@")[0] }); }catch(_e){}
+      if(jttProfile) jttProfile.displayName = name || email.split("@")[0];
+      try{
+        await jttDb.collection("users").doc(cred.user.uid).set({ displayName: name || email.split("@")[0], updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      }catch(_e){}
+    } else {
+      if(prefix === "wel") jttWelcomeSignin = true;
+      await jttAuth.signInWithEmailAndPassword(email, pass);
+    }
+    if(prefix === "wel"){ jttWelcomeSignin = false; hideWelcome(); }
+    renderAcctBtn(); closeAcctModal();
+  }catch(e){
+    toast(jttEmailError(e));
+  }finally{
+    if(goBtn) goBtn.disabled = false;
+  }
+}
+
+function jttApplyEmailMode(prefix){
+  const form = document.getElementById(prefix + "EmailForm");
+  if(!form) return;
+  const mode = form.dataset.mode || "register";
+  const L = I18N[appLang] || I18N.fil;
+  const nameEl = document.getElementById(prefix + "EmName");
+  if(nameEl) nameEl.style.display = mode === "register" ? "" : "none";
+  const goEl = document.getElementById(prefix + "EmGo");
+  if(goEl){ const sp = goEl.querySelector("span"); if(sp) sp.textContent = mode === "register" ? L.emGoReg : L.emGoLog; }
+  const swEl = document.getElementById(prefix + "EmSwitch");
+  if(swEl){ const sp = swEl.querySelector("span"); if(sp) sp.textContent = mode === "register" ? L.emHave : L.emNone; }
 }
 
 async function jttSignOut(){
@@ -6366,7 +6441,18 @@ function renderAcct(){
   if(!jttUser){
     box.innerHTML =
       '<p class="muted" style="text-align:center;margin-bottom:14px">' + esc(L.guestMsg) + '</p>' +
-      '<button class="btn btn-primary" id="guestSignInBtn" style="width:100%">' + uiIcon("ic_user") + '<span>' + esc(L.continueGoogle) + '</span></button>';
+      '<button class="btn btn-primary" id="guestSignInBtn" style="width:100%">' + uiIcon("ic_user") + '<span>' + esc(L.continueGoogle) + '</span></button>' +
+      '<button class="btn btn-ghost btn-sm" id="acctEmailToggleBtn" style="width:100%;margin-top:8px"><span>' + esc(L.emBtn) + '</span></button>' +
+      '<div id="acctEmailForm" data-mode="register" style="display:none;margin-top:9px">' +
+        '<input id="acctEmName" type="text" autocomplete="name" maxlength="30" placeholder="' + esc(L.emName) + '" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-bottom:7px">' +
+        '<input id="acctEmEmail" type="email" autocomplete="email" placeholder="' + esc(L.emEmail) + '" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-bottom:7px">' +
+        '<input id="acctEmPass" type="password" autocomplete="current-password" placeholder="' + esc(L.emPass) + '" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-bottom:8px">' +
+        '<button class="btn btn-primary" id="acctEmGo" style="width:100%"><span>' + esc(L.emGoReg) + '</span></button>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:.78rem">' +
+          '<button id="acctEmSwitch" style="background:none;border:none;color:var(--primary);text-decoration:underline;cursor:pointer;font:inherit;padding:0"><span>' + esc(L.emHave) + '</span></button>' +
+          '<button id="acctEmForgot" style="background:none;border:none;color:var(--text-muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0"><span>' + esc(L.emForgot) + '</span></button>' +
+        '</div>' +
+      '</div>';
     return;
   }
   const p = jttProfile || {};
@@ -6549,6 +6635,32 @@ if(acctBodyEl){
   acctBodyEl.addEventListener("click", e => {
     const sn = e.target.closest("#saveNameBtn"); if(sn){ jttSaveName(); return; }
     const gs = e.target.closest("#guestSignInBtn"); if(gs){ closeAcctModal(); jttSignIn(); return; }
+    const et = e.target.closest("#acctEmailToggleBtn");
+    if(et){
+      const f = document.getElementById("acctEmailForm");
+      if(f){ const show = f.style.display === "none"; f.style.display = show ? "" : "none"; if(show) jttApplyEmailMode("acct"); }
+      return;
+    }
+    const esw = e.target.closest("#acctEmSwitch");
+    if(esw){
+      const f = document.getElementById("acctEmailForm");
+      if(f){ f.dataset.mode = (f.dataset.mode || "register") === "register" ? "login" : "register"; jttApplyEmailMode("acct"); }
+      return;
+    }
+    const ego = e.target.closest("#acctEmGo");
+    if(ego){
+      const f = document.getElementById("acctEmailForm");
+      jttEmailAuth("acct", f ? (f.dataset.mode || "register") : "register");
+      return;
+    }
+    const efg = e.target.closest("#acctEmForgot");
+    if(efg){
+      const email = ((document.getElementById("acctEmEmail") || {}).value || "").trim();
+      if(!email){ toast("Ilagay muna ang email mo sa field"); return; }
+      if(!jttCloudOk){ toast("Cloud sign-in is not available right now — check your internet"); return; }
+      jttAuth.sendPasswordResetEmail(email).then(() => toast("Naipadala ang reset email — check ang inbox mo")).catch((er) => toast(jttEmailError(er)));
+      return;
+    }
     const so = e.target.closest("#signOutBtn"); if(so){ jttSignOut(); return; }
     const cc = e.target.closest("#copyCodeBtn"); if(cc){ copyToClipboard((jttProfile && jttProfile.friendCode) || ""); return; }
     const af = e.target.closest("#addFriendBtn"); if(af){ jttAddFriend(); return; }
@@ -6568,11 +6680,23 @@ if(lbMoreBtnEl) lbMoreBtnEl.addEventListener("click", () => {
 });
 
 if(jttCloudOk){
-  try{ jttAuth.getRedirectResult().catch(() => {}); }catch(e){ }
+  try{
+    jttAuth.getRedirectResult().then((res) => {
+      sessionStorage.removeItem("jt_signin_redirect");
+      if(res && res.user){
+        const w = document.getElementById("welcomeScreen");
+        if(w && w.classList.contains("show")) hideWelcome();
+      }
+    }).catch(() => { sessionStorage.removeItem("jt_signin_redirect"); });
+  }catch(e){ }
   jttAuth.onAuthStateChanged(u => {
     jttUser = u || null;
     if(u){
-      if(jttWelcomeSignin){ jttWelcomeSignin = false; hideWelcome(); }
+      if(jttWelcomeSignin || sessionStorage.getItem("jt_signin_redirect") === "1"){
+        jttWelcomeSignin = false;
+        sessionStorage.removeItem("jt_signin_redirect");
+        hideWelcome();
+      }
       renderWelcome();
       jttEnsureProfile(u);
     } else {
@@ -6635,6 +6759,33 @@ if(welcomeLangSegEl) welcomeLangSegEl.addEventListener("click", (e) => {
   applyAppLang();
   renderWelcomeLang();
 });
+const welcomeEmailBtnEl = document.getElementById("welcomeEmailBtn");
+if(welcomeEmailBtnEl) welcomeEmailBtnEl.addEventListener("click", () => {
+  sfxClick();
+  const f = document.getElementById("welEmailForm");
+  if(!f) return;
+  const show = f.style.display === "none";
+  f.style.display = show ? "" : "none";
+  if(show) jttApplyEmailMode("wel");
+});
+(function(){
+  const sw = document.getElementById("welEmSwitch");
+  const form = document.getElementById("welEmailForm");
+  if(sw && form) sw.addEventListener("click", () => {
+    form.dataset.mode = (form.dataset.mode || "register") === "register" ? "login" : "register";
+    jttApplyEmailMode("wel");
+  });
+  const go = document.getElementById("welEmGo");
+  if(go) go.addEventListener("click", () => jttEmailAuth("wel", form ? (form.dataset.mode || "register") : "register"));
+  const fg = document.getElementById("welEmForgot");
+  if(fg) fg.addEventListener("click", async () => {
+    const email = ((document.getElementById("welEmEmail") || {}).value || "").trim();
+    if(!email){ toast("Ilagay muna ang email mo sa field"); return; }
+    if(!jttCloudOk){ toast("Cloud sign-in is not available right now — check your internet"); return; }
+    try{ await jttAuth.sendPasswordResetEmail(email); toast("Naipadala ang reset email — check ang inbox mo"); }
+    catch(e){ toast(jttEmailError(e)); }
+  });
+})();
 const welcomeGuestBtnEl = document.getElementById("welcomeGuestBtn");
 if(welcomeGuestBtnEl) welcomeGuestBtnEl.addEventListener("click", async () => {
   sfxClick();
