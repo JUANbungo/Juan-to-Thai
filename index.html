@@ -4858,7 +4858,7 @@ function renderMarathonStats(){
 }
 function buildMarathonQuestions(direction){
   const pool = quizPool();
-  const types = direction === "rev" ? ["rev", "roman"] : ["meaning", "listening"];
+  const types = direction === "rev" ? ["rev"] : ["meaning", "listening"];
   const questions = [];
   let cycle = 0;
   while(questions.length < MARATHON_LEN && cycle < 60){
