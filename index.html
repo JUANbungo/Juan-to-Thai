@@ -608,7 +608,7 @@
   .rp-rewards{margin-top:6px;font-size:.8rem;font-weight:700}
   .bg-shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 </style>
-<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.35">
+<link rel="stylesheet" href="./assets/ui/css/modern_theme.css?v=8.36">
 </head>
 <body data-theme="olive">
 <div id="bgScene" style="display:none;z-index:-1;position:fixed;inset:0;pointer-events:none"></div>
@@ -1150,7 +1150,7 @@
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="pinoyToggle"> <span data-i18n="pinoyPhon">&#127463;&#127475; Pinoy Phonetics guide</span></label>
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> <span data-i18n="streetTalk">&#129331; Street Talk register (casual spoken Thai)</span></label>
 
-    <div class="howto">
+    <div class="howto" style="display:none">
       <b>Translation engine:</b> ① <b>Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
       → ② <b>MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>Offline dictionary</b> (works with no internet).
       Thai audio uses <b>ElevenLabs (Mali voice)</b> via the same proxy, with your browser voice as automatic fallback.
@@ -1313,13 +1313,13 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
-<script src="./assets/ui/js/ui_icons.js?v=8.35"></script>
+<script src="./assets/ui/js/ui_icons.js?v=8.36"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.35";
+  var JTT_VERSION = "8.36";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
