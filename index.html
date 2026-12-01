@@ -1309,7 +1309,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.30";
+  var JTT_VERSION = "8.31";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -6559,7 +6559,12 @@ function hideWelcome(){
   const wasShown = !!(w && w.classList.contains("show"));
   if(w) w.classList.remove("show");
   document.body.classList.remove("welcome-lock");
-  if(wasShown){ playSfxFile("./assets/sfx/hello.mp3"); }
+  if(wasShown){
+    playSfxFile("./assets/sfx/hello.mp3");
+    document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.view === "home"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-home"));
+    try{ renderHome(); }catch(e){}
+  }
 }
 function renderWelcome(){
   renderWelcomeLang();
