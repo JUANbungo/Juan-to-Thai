@@ -536,3 +536,31 @@ body.welcome-lock { overflow: hidden; }
 #exitBye h2 { color: #FFFFFF; font-size: 1.3rem; font-weight: 800; max-width: 320px; }
 #exitBye .bye-sub { opacity: 0.92; font-size: 0.95rem; }
 #exitBye .bye-count { opacity: 0.7; font-size: 0.8rem; min-height: 1.2em; }
+
+/* Welcome screen language picker */
+#welcomeScreen .w-langseg {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+#welcomeScreen .w-langseg button {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+#welcomeScreen .w-langseg button.on {
+  background: #FFFFFF;
+  color: var(--primary, #4F8A4B);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
