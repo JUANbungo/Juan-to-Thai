@@ -1015,7 +1015,7 @@
       <button data-tt="decode"><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="ttDecode">Decoder</span></button>
     </div>
     <div id="pane-sound">
-      <div class="card"><p style="font-size:.9rem"><b>Offline Travel Soundboard</b> — i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</p></div>
+      <div class="card"><p style="font-size:.9rem"><b>Offline Travel Soundboard</b> — <span data-i18n="ttSoundIntro">i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</span></p></div>
       <div id="soundList"></div>
     </div>
     <div id="pane-decode" style="display:none">
@@ -1055,6 +1055,7 @@
 
     <div>
       <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_export.svg" alt="" class="ui-ico"><span data-i18n="exportFaves">Copy favorites backup</span></button>
+      <button class="btn btn-ghost btn-sm" id="supportBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_heart.svg" alt="" class="ui-ico"><span data-i18n="supBtn">Support / Donate</span></button>
     </div>
 
     <div id="voiceAdvanced" style="display:none">
@@ -1163,6 +1164,31 @@
   </div>
 </div>
 
+<!-- ==================== SUPPORT / DONATE MODAL ==================== -->
+<div class="modal-backdrop" id="supportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 data-i18n="supTitle">Support Juan to Thai</h2>
+      <button class="icon-btn" id="closeSupport" aria-label="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:12px" data-i18n="supMsg">Libre ang app na ito! Ang kahit anong tulong ay malaking bagay para sa server, voice API, at bagong features.</p>
+    <div class="seg" id="supTabs" style="margin-bottom:4px">
+      <button data-sup="gcash" class="on">GCash</button>
+      <button data-sup="bpi">BPI</button>
+    </div>
+    <div class="sup-pane" id="supPaneGcash">
+      <div class="sup-qr"><img src="./assets/ui/gcash-qr.png" alt="GCash QR code"></div>
+      <p class="muted sup-scanonly" style="text-align:center;font-size:.78rem" data-i18n="supScanOnly">I-scan na lang ang QR code sa tabi.</p>
+      <button class="btn btn-primary sup-copy" id="copyGcash" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
+    </div>
+    <div class="sup-pane" id="supPaneBpi" style="display:none">
+      <div class="sup-qr"><img src="./assets/ui/bpi-qr.png" alt="BPI QR code"></div>
+      <p class="muted sup-scanonly" style="text-align:center;font-size:.78rem" data-i18n="supScanOnly">I-scan na lang ang QR code sa tabi.</p>
+      <button class="btn btn-primary sup-copy" id="copyBpi" style="width:100%"><span data-i18n="supCopy">Kopyahin ang Number</span></button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
   <!-- ==================== THEME MODAL ==================== -->
@@ -1196,7 +1222,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.15";
+  var JTT_VERSION = "8.16";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1419,6 +1445,12 @@ function sfxFlip(){ tone(420, 0, 0.06, "triangle", 0.08); tone(640, 0.05, 0.07, 
 /* ============================================================
    TOAST / UI HELPERS
    ============================================================ */
+function TL(k, args){
+  const b = I18N[appLang] || I18N.fil;
+  let v = (b && b[k] !== undefined) ? b[k] : (I18N.fil[k] !== undefined ? I18N.fil[k] : k);
+  if(args) for(const a in args) v = v.split("{" + a + "}").join(args[a]);
+  return v;
+}
 let toastTimer = null;
 function toast(msg, ms){
   const el = document.getElementById("toast");
@@ -2215,7 +2247,7 @@ function applyPoliteness(thaiText){
 
 async function doTranslate(){
   const text = srcInput.value.trim();
-  if(!text){ toast("Mag-type muna ng tekstong isasalin ✍️"); return; }
+  if(!text){ toast(TL("tTypeFirst")); return; }
   sfxClick();
   const from = srcSel.value;
   const to = tgtSel.value;
@@ -2436,7 +2468,7 @@ let ttsFailToasted = false;
 function toastTtsFail(){
   if(ttsFailToasted) return;
   ttsFailToasted = true;
-  toast("🔇 AI voice unavailable — device voice muna. Check ⚙\uFE0F Settings.");
+  toast(TL("tVoiceFallback"));
 }
 function playTtsBlob(url, rate){
   try{ if(ttsAudioEl){ ttsAudioEl.pause(); } }catch(_){}
@@ -2746,7 +2778,7 @@ function setReplayVisible(on){
 }
 document.getElementById("quizReplay").addEventListener("click", ()=>{
   if(!quiz || !quiz.q) return;
-  if(replayRevealsAnswer()){ toast("\U0001F507 Nakatago ang audio \u2014 sagutin mo muna! \U0001F609"); sfxClick(); return; }
+  if(replayRevealsAnswer()){ toast(TL("tAudioHidden")); sfxClick(); return; }
   speak(quiz.q.th, 0.85);
 });
 document.getElementById("resultAgain").addEventListener("click", ()=>{
@@ -2842,12 +2874,12 @@ function answerQuiz(i, btn){
     addXp(pts);
     addCoins(1);
     sfxSuccess();
-    toast("Tama! 🔥 " + quiz.streak + " streak — +" + pts + " XP");
+    toast(TL("tCorrectP") + quiz.streak + " streak — +" + pts + " XP");
   } else {
     btn.classList.add("wrong");
     quiz.streak = 0;
     sfxError();
-    toast("Mali — the correct answer is highlighted");
+    toast(TL("tWrongHl"));
   }
   statRender();
   setTimeout(()=>{
@@ -2894,7 +2926,7 @@ function endQuizEarly(){
     const key = quiz.type === "marathon_rev" ? "jt_marathon_rev" : "jt_marathon";
     const ms = marathonStats(key);
     ms.games = (ms.games || 0) + 1;
-    if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; toast("🏆 Bagong high score: " + quiz.correct + "!"); }
+    if(quiz.correct > (ms.best || 0)){ ms.best = quiz.correct; toast(TL("tNewHigh") + quiz.correct + "!"); }
     localStorage.setItem(key, JSON.stringify(ms));
     renderMarathonStats();
     jttCloudSync();
@@ -3202,7 +3234,7 @@ document.getElementById("scanFileInput").addEventListener("change", (e)=>{
 
 async function scanImage(){
   if(!scanVideo.videoWidth){
-    toast("Buksan muna ang camera 📷");
+    toast(TL("tOpenCamera"));
     return;
   }
   sfxClick();
@@ -3247,7 +3279,7 @@ async function ocrFromCanvas(canvas){
 
 async function scanTranslate(){
   const text = scanTextInput.value.trim();
-  if(!text){ toast("Walang teksto na isasalin ✍️"); return; }
+  if(!text){ toast(TL("tNoTextScan")); return; }
   sfxClick();
   const out = document.getElementById("scanOutput");
   out.innerHTML = '<div class="busy-skeleton"></div><div class="busy-skeleton" style="width:70%"></div>';
@@ -3324,7 +3356,7 @@ function renderScanOutput(original, results){
     tgtSel.value = scanTarget === "both" ? "tl_PH" : scanTarget;
     renderPoliteness();
     document.querySelector('nav.bottom button[data-view="translate"]').click();
-    toast("Naipadala sa Translator — pindutin ang Translate 🌐");
+    toast(TL("tSentTranslator"));
   });
 }
 
@@ -3345,7 +3377,7 @@ function toggleMic(){
   const micStatus = document.getElementById("micStatus");
   if(!SR){
     sfxError();
-    toast("Voice input is not supported on this browser — subukan ang Chrome o Android WebView 🎙️");
+    toast(TL("tVoiceTryChrome"));
     return;
   }
   if(recogActive){
@@ -3374,9 +3406,9 @@ function toggleMic(){
   };
   recog.onerror = e=>{
     if(e.error === "not-allowed" || e.error === "service-not-allowed"){
-      toast("Pinayagan ang microphone access para gumana ang voice input 🎙️");
+      toast(TL("tMicAllow"));
     } else if(e.error === "no-speech"){
-      toast("Walang nadama na pananalita — subukan ulit 🎙️");
+      toast(TL("tNoSpeech"));
     } else {
       toast("Voice error: " + e.error);
     }
@@ -3397,7 +3429,7 @@ document.getElementById("micBtn").addEventListener("click", toggleMic);
 document.getElementById("hearSrcBtn").addEventListener("click", ()=>{
   sfxClick();
   const text = srcInput.value.trim();
-  if(!text){ toast("Walang teksto na babasahin ✍️"); return; }
+  if(!text){ toast(TL("tNoTextRead")); return; }
   let lang;
   if(THAI_RE.test(text)) lang = "th-TH";
   else if(srcSel.value === "th_TH") lang = "th-TH";
@@ -3538,7 +3570,7 @@ document.getElementById("histTabs").addEventListener("click", e=>{
 });
 document.getElementById("clearRecentBtn").addEventListener("click", ()=>{
   history = history.filter(h => h.pinned);
-  persistHistory(); renderHistory(); toast("Na-clear ang recent 🗑️");
+  persistHistory(); renderHistory(); toast(TL("tClearedRecent"));
 });
 
 /* ---- Show Local ---- */
@@ -3835,7 +3867,7 @@ function tutorSysPrompt(){
 async function tutorSend(userText){
   if(tutorBusy) return;
   if(!tutorCheckKey()){
-    toast("Kailangan ng Gemini API key 🔐");
+    toast(TL("tNeedGemini"));
     return;
   }
   tutorBusy = true;
@@ -4115,7 +4147,7 @@ function toneStopRec(){
 function toggleToneRec(i, btn){
   sfxClick();
   if(toneActive === i && toneRec && toneRec.state === "recording"){ toneRec.stop(); return; }
-  if(!navigator.mediaDevices || !window.MediaRecorder){ toast("Hindi supported ang recording sa browser na ito 😢"); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast(TL("tNoRecord")); return; }
   navigator.mediaDevices.getUserMedia({ audio:true }).then(stream=>{
     toneChunks = [];
     toneRec = new MediaRecorder(stream);
@@ -4133,13 +4165,13 @@ function toggleToneRec(i, btn){
       slot.querySelectorAll("[data-playthai]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.playthai].word, 1.0, "th-TH"); }));
       toneActive = null;
       sfxPop();
-      toast("Naka-record! Pakinggan ang dalawa side-by-side 🎧");
+      toast(TL("tRecorded"));
     };
     toneRec.start();
     btn.classList.add("listening");
     btn.textContent = "⏹ Stop";
-    toast("Record na! Sabihin: " + TONES[i].word + " (" + TONES[i].roman + ")");
-  }).catch(()=>{ toast("Hindi na-access ang mic 🎙️ — check permissions"); });
+    toast(TL("tRecordSay") +  TONES[i].word + " (" + TONES[i].roman + ")");
+  }).catch(()=>{ toast(TL("tMicDenied")); });
 }
 renderTones();
 
@@ -4363,11 +4395,11 @@ function saveDeck(d){
 function addToStudyDeck(th, ph, en, tl){
   if(!th) return;
   const deck = getDeck();
-  if(deck.some(c => c.th === th)){ toast("Nasa Study Deck na ang phrase na ito 🧠"); return; }
+  if(deck.some(c => c.th === th)){ toast(TL("tAlreadyDeck")); return; }
   deck.push({ th, ph: ph || "", en: en || "", tl: tl || "", box: 0, due: Date.now(), wrong: 0, added: Date.now() });
   saveDeck(deck);
   sfxPop();
-  toast("Saved to Study Deck 🧠 — i-review sa 🎮 Play tab");
+  toast(TL("tSavedDeck"));
 }
 let deckSession = null;
 function deckDue(deck){ return deck.filter(c => (c.due || 0) <= Date.now()); }
@@ -4383,7 +4415,7 @@ function renderDeckSummary(){
 function startDeckReview(){
   sfxClick();
   const deck = getDeck().filter(c => (c.due || 0) <= Date.now());
-  if(!deck.length){ toast("Walang due cards — balik ka mamaya! ⏰"); return; }
+  if(!deck.length){ toast(TL("tNoDue")); return; }
   deck.sort((a, b) => (b.wrong || 0) - (a.wrong || 0) || (a.due || 0) - (b.due || 0));
   deckSession = { cards: deck.slice(0, 15), idx: 0 };
   document.getElementById("deckReview").style.display = "block";
@@ -4446,15 +4478,15 @@ function finishDeckReview(){
   const s = deckSession;
   deckSession = null;
   document.getElementById("deckReview").style.display = "none";
-  if(s){ sfxSuccess(); toast("Deck review tapos! " + s.cards.length + " cards 💪"); }
+  if(s){ sfxSuccess(); toast(TL("tDeckDone") +  s.cards.length + " cards 💪"); }
   renderDeckSummary();
 }
 document.getElementById("deckReviewBtn").addEventListener("click", startDeckReview);
 document.getElementById("deckClearBtn").addEventListener("click", ()=>{
-  if(!getDeck().length){ toast("Empty na ang deck 🙈"); return; }
+  if(!getDeck().length){ toast(TL("tDeckEmpty")); return; }
   localStorage.removeItem("jt_studydeck");
   renderDeckSummary();
-  toast("Cleared ang Study Deck 🗑️");
+  toast(TL("tDeckCleared"));
 });
 
 /* ============================================================
@@ -4546,13 +4578,13 @@ function gradeScramble(){
     const pts = 10 + (quiz.streak - 1) * 5;
     addXp(pts); addCoins(1);
     sfxSuccess();
-    toast("Tama! 🧩 +" + pts + " XP");
+    toast(TL("tCorrectP") + "+" + pts + " XP");
     const w = document.getElementById("scrambleAnswer");
     if(w) w.classList.add("ok");
   } else {
     quiz.streak = 0;
     sfxError();
-    toast("Mali — tama: " + item.chunks.join(" · "));
+    toast(TL("tWrongAns") +  item.chunks.join(" · "));
     quiz.picked = item.chunks.map(ch => item.tiles.indexOf(ch)).filter(i => i >= 0);
     renderScrambleTiles();
     const w = document.getElementById("scrambleAnswer");
@@ -4618,12 +4650,12 @@ function answerCloze(i, btn){
     const pts = 10 + (quiz.streak - 1) * 5;
     addXp(pts); addCoins(1);
     sfxSuccess();
-    toast("Tama! 👂 +" + pts + " XP");
+    toast(TL("tCorrectP") + "+" + pts + " XP");
   } else {
     btn.classList.add("wrong");
     quiz.streak = 0;
     sfxError();
-    toast("Mali — ang tamang syllable ay naka-highlight");
+    toast(TL("tWrongSyl"));
   }
   statRender();
   setTimeout(()=>{
@@ -4861,7 +4893,7 @@ function buyBg(id){
   if(!b) return;
   const unlocked = bgUnlocked();
   if(unlocked.indexOf(id) >= 0) return;
-  if(state.coins < b.cost){ toast("Kulang ang coins — " + b.cost + " 🪙 ang kailangan"); return; }
+  if(state.coins < b.cost){ toast(TL("tNeedCoins") + b.cost); return; }
   addCoins(-b.cost);
   unlocked.push(id);
   localStorage.setItem("jt_bg_unlocked", JSON.stringify(unlocked));
@@ -5139,7 +5171,7 @@ function writePractice(ch){
   const btn = document.querySelector('#learnTabs button[data-lt="trace"]');
   if(btn) btn.click();
   if(typeof resizeTrace === "function") setTimeout(resizeTrace, 50);
-  toast("Practice mo ang " + ch + " — sundan ang guide!");
+  toast(TL("tPractice", { w: ch }));
 }
 let writeDrill = null;
 function writeDrillStart(){
@@ -5215,6 +5247,7 @@ const I18N = {
     copyCode: "Copy code",
     yourCode: "Your friend code",
     editNamePh: "Bagong pangalan mo", saveName: "I-save ang pangalan", nameSaved: "Na-save ang pangalan",
+    tTypeFirst: "Mag-type muna ng tekstong isasalin", tVoiceFallback: "AI voice unavailable \u2014 device voice muna. Check ang Settings.", tAudioHidden: "Nakatago ang audio \u2014 sagutin mo muna!", tNewHigh: "Bagong high score: ", tOpenCamera: "Buksan muna ang camera", tNoTextScan: "Walang teksto na isasalin", tSentTranslator: "Naipadala sa Translator \u2014 pindutin ang Translate", tVoiceTryChrome: "Voice input is not supported \u2014 subukan ang Chrome o Android WebView", tMicAllow: "Pinayagan ang microphone access para gumana ang voice input", tNoSpeech: "Walang nadama na pananalita \u2014 subukan ulit", tNoTextRead: "Walang teksto na babasahin", tClearedRecent: "Na-clear ang recent", tNeedGemini: "Kailangan ng Gemini API key", tNoRecord: "Hindi supported ang recording sa browser na ito", tRecorded: "Naka-record! Pakinggan ang dalawa side-by-side", tRecordSay: "Record na! Sabihin: ", tMicDenied: "Hindi na-access ang mic \u2014 check permissions", tAlreadyDeck: "Nasa Study Deck na ang phrase na ito", tSavedDeck: "Saved to Study Deck \u2014 i-review sa Play tab", tNoDue: "Walang due cards \u2014 balik ka mamaya!", tDeckDone: "Deck review tapos! ", tDeckEmpty: "Empty na ang deck", tDeckCleared: "Cleared ang Study Deck", tWrongSyl: "Mali \u2014 ang tamang syllable ay naka-highlight", tNeedCoins: "Kulang ang coins \u2014 kailangan ng ", tPractice: "Practice mo ang {w} \u2014 sundan ang guide!", tCopied: "Nakopya na", tCopyFail: "Hindi nakopya", tVoiceServer: "Hindi maabot ang AI voice server", tVoiceOk: "Mali voice gumagana!", tTypeNewName: "I-type ang bagong pangalan", tTypeFriendCode: "I-type ang friend code", tNoUser: "Walang user na ganyang friend code", tSelfCode: "Sarili mo yun haha", tAlreadyFriend: "Nasa friends list mo na siya", tAddFail: "Hindi naka-add \u2014 try again", tInstalled: "Na-install na ang Juan to Thai", tCorrectP: "Tama! ", tWrongAns: "Mali \u2014 tama: ", tWrongHl: "Mali \u2014 naka-highlight ang tamang sagot", ttSoundIntro: "i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.", supTitle: "Suportahan ang Juan to Thai", supMsg: "Libre ang app na ito! Ang kahit anong tulong ay malaking bagay para sa server, voice API, at bagong features.", supCopy: "Kopyahin ang Number", supCopied: "Nakopya!", supScanOnly: "I-scan na lang ang QR code sa tabi.", supBtn: "Suporta / Donasyon",
     addFriendPh: "Friend code (hal. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5313,6 +5346,7 @@ const I18N = {
     copyCode: "Copy code",
     yourCode: "Your friend code",
     editNamePh: "Your display name", saveName: "Save name", nameSaved: "Name saved",
+    tTypeFirst: "Type something to translate first", tVoiceFallback: "AI voice unavailable \u2014 using your device voice. Check Settings.", tAudioHidden: "Audio is hidden \u2014 answer first!", tNewHigh: "New high score: ", tOpenCamera: "Open the camera first", tNoTextScan: "No text to translate", tSentTranslator: "Sent to Translator \u2014 tap Translate", tVoiceTryChrome: "Voice input is not supported \u2014 try Chrome or Android WebView", tMicAllow: "Allow microphone access so voice input works", tNoSpeech: "No speech detected \u2014 try again", tNoTextRead: "Nothing to read", tClearedRecent: "Recent list cleared", tNeedGemini: "A Gemini API key is needed", tNoRecord: "Recording is not supported in this browser", tRecorded: "Recorded! Listen to both side-by-side", tRecordSay: "Record now! Say: ", tMicDenied: "Could not access the mic \u2014 check permissions", tAlreadyDeck: "This phrase is already in the Study Deck", tSavedDeck: "Saved to Study Deck \u2014 review it in the Play tab", tNoDue: "No due cards \u2014 come back later!", tDeckDone: "Deck review done! ", tDeckEmpty: "The deck is empty", tDeckCleared: "Study Deck cleared", tWrongSyl: "Wrong \u2014 the correct syllable is highlighted", tNeedCoins: "Not enough coins \u2014 need ", tPractice: "Practice {w} \u2014 follow the guide!", tCopied: "Copied", tCopyFail: "Copy failed", tVoiceServer: "Cannot reach the AI voice server", tVoiceOk: "Mali voice works!", tTypeNewName: "Type your new name", tTypeFriendCode: "Type a friend code", tNoUser: "No user with that friend code", tSelfCode: "That's you haha", tAlreadyFriend: "Already on your friends list", tAddFail: "Could not add \u2014 try again", tInstalled: "Juan to Thai installed", tCorrectP: "Correct! ", tWrongAns: "Wrong \u2014 correct: ", tWrongHl: "Wrong \u2014 the correct answer is highlighted", ttSoundIntro: "Tap the play button to hear it instantly, or Show Local to show it to a vendor/driver. Everything works even without internet.", supTitle: "Support Juan to Thai", supMsg: "This app is free! Any help goes a long way for the server, voice API, and new features.", supCopy: "Copy Number", supCopied: "Copied!", supScanOnly: "Just scan the QR code instead.", supBtn: "Support / Donate",
     addFriendPh: "Friend code (e.g. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5411,6 +5445,7 @@ const I18N = {
     copyCode: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E23\u0E2B\u0E31\u0E2A",
     yourCode: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
     editNamePh: "\u0E0A\u0E37\u0E48\u0E2D\u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07", saveName: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D", nameSaved: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27",
+    tTypeFirst: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25\u0E01\u0E48\u0E2D\u0E19", tVoiceFallback: "AI voice \u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E43\u0E0A\u0E49\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E41\u0E17\u0E19 \u0E15\u0E23\u0E27\u0E08\u0E43\u0E19 Settings", tAudioHidden: "\u0E0B\u0E48\u0E2D\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E44\u0E27\u0E49 \u2014 \u0E15\u0E2D\u0E1A\u0E01\u0E48\u0E2D\u0E19!", tNewHigh: "\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E43\u0E2B\u0E21\u0E48: ", tOpenCamera: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19", tNoTextScan: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E41\u0E1B\u0E25", tSentTranslator: "\u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48 Translator \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E14 Translate", tVoiceTryChrome: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A voice input \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E0A\u0E49 Chrome \u0E2B\u0E23\u0E37\u0E2D Android WebView", tMicAllow: "\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E34\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E0A\u0E49 voice input", tNoSpeech: "\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E22\u0E34\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1E\u0E39\u0E14 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tNoTextRead: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E08\u0E30\u0E2D\u0E48\u0E32\u0E19", tClearedRecent: "\u0E25\u0E49\u0E32\u0E07\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27", tNeedGemini: "\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49 Gemini API key", tNoRecord: "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07", tRecorded: "\u0E2D\u0E31\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E25\u0E49\u0E27! \u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07\u0E40\u0E04\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", tRecordSay: "\u0E2D\u0E31\u0E14\u0E40\u0E25\u0E22! \u0E1E\u0E39\u0E14\u0E27\u0E48\u0E32: ", tMicDenied: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E44\u0E21\u0E42\u0E04\u0E23\u0E1F\u0E2D\u0E19\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E2A\u0E34\u0E17\u0E18\u0E34\u0E4C", tAlreadyDeck: "\u0E27\u0E25\u0E35\u0E19\u0E35\u0E49\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27", tSavedDeck: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19 Study Deck \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E17\u0E1A\u0E17\u0E27\u0E19\u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A Play", tNoDue: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1A\u0E31\u0E15\u0E23\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E17\u0E1A\u0E17\u0E27\u0E19 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E21\u0E32\u0E43\u0E2B\u0E21\u0E48\u0E19\u0E30!", tDeckDone: "\u0E17\u0E1A\u0E17\u0E27\u0E19\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27! ", tDeckEmpty: "\u0E40\u0E14\u0E47\u0E01\u0E27\u0E48\u0E32\u0E07\u0E40\u0E1B\u0E25\u0E48\u0E32\u0E41\u0E25\u0E49\u0E27", tDeckCleared: "\u0E25\u0E49\u0E32\u0E07 Study Deck \u0E41\u0E25\u0E49\u0E27", tWrongSyl: "\u0E1C\u0E34\u0E14 \u2014 \u0E1E\u0E22\u0E32\u0E07\u0E04\u0E4C\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", tNeedCoins: "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E21\u0E48\u0E1E\u0E2D \u2014 \u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23 ", tPractice: "\u0E1D\u0E36\u0E01\u0E2D\u0E2D\u0E01\u0E40\u0E2A\u0E35\u0E22\u0E07 {w} \u2014 \u0E15\u0E32\u0E21\u0E04\u0E39\u0E48\u0E21\u0E37\u0E2D!", tCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27", tCopyFail: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08", tVoiceServer: "\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49", tVoiceOk: "\u0E40\u0E2A\u0E35\u0E22\u0E07 Mali \u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27!", tTypeNewName: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E0A\u0E37\u0E48\u0E2D\u0E43\u0E2B\u0E21\u0E48\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13", tTypeFriendCode: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19", tNoUser: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E17\u0E35\u0E48\u0E21\u0E35\u0E23\u0E2B\u0E31\u0E2A\u0E19\u0E35\u0E49", tSelfCode: "\u0E19\u0E31\u0E48\u0E19\u0E04\u0E37\u0E2D\u0E04\u0E38\u0E13\u0E40\u0E2D\u0E07\u0E2E\u0E48\u0E32\u0E46", tAlreadyFriend: "\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E23\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E41\u0E25\u0E49\u0E27", tAddFail: "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u2014 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07", tInstalled: "\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07 Juan to Thai \u0E41\u0E25\u0E49\u0E27", tCorrectP: "\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07! ", tWrongAns: "\u0E1C\u0E34\u0E14 \u2014 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: ", tWrongHl: "\u0E1C\u0E34\u0E14 \u2014 \u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E16\u0E39\u0E01\u0E44\u0E2E\u0E44\u0E25\u0E15\u0E4C\u0E41\u0E25\u0E49\u0E27", ttSoundIntro: "\u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21\u0E40\u0E25\u0E48\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E19\u0E17\u0E35 \u0E2B\u0E23\u0E37\u0E2D\u0E43\u0E0A\u0E49 Show Local \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E42\u0E0A\u0E27\u0E4C\u0E1E\u0E48\u0E2D\u0E04\u0E49\u0E32/\u0E04\u0E19\u0E02\u0E31\u0E1A \u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E43\u0E0A\u0E49\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2D\u0E34\u0E19\u0E40\u0E17\u0E2D\u0E23\u0E4C\u0E40\u0E19\u0E47\u0E15", supTitle: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 Juan to Thai", supMsg: "\u0E41\u0E2D\u0E1B\u0E19\u0E35\u0E49\u0E1F\u0E23\u0E35! \u0E17\u0E38\u0E01\u0E01\u0E32\u0E23\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E04\u0E48\u0E32\u0E22\u0E31\u0E07\u0E40\u0E0B\u0E34\u0E23\u0E4C\u0E1F\u0E40\u0E27\u0E2D\u0E23\u0E4C \u0E40\u0E2A\u0E35\u0E22\u0E07 AI \u0E41\u0E25\u0E30\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49", supCopy: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E2B\u0E21\u0E32\u0E22\u0E40\u0E25\u0E02", supCopied: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27!", supScanOnly: "\u0E41\u0E2A\u0E01\u0E19\u0E41\u0E0A\u0E15\u0E23\u0E07 QR code \u0E41\u0E17\u0E19", supBtn: "\u0E2A\u0E19\u0E31\u0E1A\u0E2A\u0E19\u0E38\u0E19 / \u0E1A\u0E23\u0E34\u0E08\u0E32\u0E04",
     addFriendPh: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E0A\u0E48\u0E19 JTT-4829)",
     addFriendBtn: "\u0E40\u0E1E\u0E34\u0E48\u0E21",
     friendsLb: "\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
@@ -5529,13 +5564,13 @@ document.querySelectorAll("#moreSheet [data-mv]").forEach(btn=>{
 
 function copyToClipboard(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(()=>toast("Nakopya na 📋"), ()=>toast("Hindi nakopya 😅"));
+    navigator.clipboard.writeText(text).then(()=>toast(TL("tCopied")), ()=>toast(TL("tCopyFail")));
   } else {
     const ta = document.createElement("textarea");
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
-    try{ document.execCommand("copy"); toast("Nakopya na 📋"); }catch(e){ toast("Hindi nakopya 😅"); }
+    try{ document.execCommand("copy"); toast(TL("tCopied")); }catch(e){ toast(TL("tCopyFail")); }
     ta.remove();
   }
 }
@@ -5649,14 +5684,14 @@ if(testTtsBtn){
           const j = await r.json();
           if(j && j.error) msg = typeof j.error === "string" ? j.error : (j.error.message || msg);
         }catch(_){}
-        toast("\u274C Mali voice: " + msg);
+        toast(TL("tVoiceServer") + ": " + msg);
       } else {
         const blob = await r.blob();
         playTtsBlob(URL.createObjectURL(blob), 1.0);
-        toast("\u2705 Mali voice gumagana!");
+        toast(TL("tVoiceOk"));
       }
     }catch(err){
-      toast("\u274C Hindi maabot ang AI voice server");
+      toast(TL("tVoiceServer"));
     }
     testTtsBtn.disabled = false;
     testTtsBtn.textContent = oldLabel;
@@ -5775,7 +5810,7 @@ async function jttSaveName(){
   const L = I18N[appLang] || I18N.fil;
   if(!inp) return;
   const name = (inp.value || "").trim().replace(/\s+/g, " ").slice(0, 30);
-  if(!name){ toast("I-type ang bagong pangalan"); return; }
+  if(!name){ toast(TL("tTypeNewName")); return; }
   if(jttProfile) jttProfile.displayName = name;
   renderAcctBtn(); renderAcct(); renderLeaderboard();
   try{ if(typeof renderWelcome === "function") renderWelcome(); }catch(_e){}
@@ -5950,20 +5985,20 @@ async function jttAddFriend(){
   const L = I18N[appLang] || I18N.fil;
   if(!inp) return;
   const code = (inp.value || "").trim().toUpperCase();
-  if(!code){ toast("I-type ang friend code"); return; }
+  if(!code){ toast(TL("tTypeFriendCode")); return; }
   if(!jttCloudOk || !jttUser || !jttProfile || jttProfile.offline){ toast(L.cloudOffline); return; }
   try{
     const q = await jttDb.collection("users").where("friendCode", "==", code).limit(1).get();
-    if(q.empty){ toast("Walang user na ganyang friend code"); return; }
+    if(q.empty){ toast(TL("tNoUser")); return; }
     const doc = q.docs[0];
-    if(doc.id === jttUser.uid){ toast("Sarili mo yun haha"); return; }
-    if((jttProfile.friends || []).indexOf(doc.id) >= 0){ toast("Nasa friends list mo na siya"); return; }
+    if(doc.id === jttUser.uid){ toast(TL("tSelfCode")); return; }
+    if((jttProfile.friends || []).indexOf(doc.id) >= 0){ toast(TL("tAlreadyFriend")); return; }
     await jttDb.collection("users").doc(jttUser.uid).update({ friends: firebase.firestore.FieldValue.arrayUnion(doc.id) });
     jttProfile.friends = (jttProfile.friends || []).concat([doc.id]);
     inp.value = "";
     toast("Friend added: " + ((doc.data() || {}).displayName || code));
     renderAcct(); renderLeaderboard();
-  }catch(e){ toast("Hindi naka-add \u2014 try again"); }
+  }catch(e){ toast(TL("tAddFail")); }
 }
 
 function renderLeaderboard(){
@@ -6000,6 +6035,51 @@ function renderLeaderboard(){
   }).catch(() => {
     wrap.innerHTML = '<p class="muted" style="text-align:center;padding:10px">' + esc(L.cloudOffline) + '</p>';
   });
+}
+
+const JTT_SUPPORT = {
+  gcash: "",
+  bpi: ""
+};
+const supportModalEl = document.getElementById("supportModal");
+if(supportModalEl){
+  const L = I18N[appLang] || I18N.fil;
+  [["gcash", "copyGcash"], ["bpi", "copyBpi"]].forEach(pair => {
+    const btn = document.getElementById(pair[1]);
+    if(!btn) return;
+    if(!JTT_SUPPORT[pair[0]]){
+      btn.style.display = "none";
+      const so = btn.parentElement.querySelector(".sup-scanonly");
+      if(so) so.style.display = "";
+    }
+  });
+  document.getElementById("closeSupport").addEventListener("click", () => { sfxClick(); supportModalEl.classList.remove("show"); });
+  supportModalEl.addEventListener("click", e => { if(e.target === supportModalEl) supportModalEl.classList.remove("show"); });
+  document.querySelectorAll("#supTabs button").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    document.querySelectorAll("#supTabs button").forEach(x => x.classList.toggle("on", x === b));
+    document.getElementById("supPaneGcash").style.display = b.dataset.sup === "gcash" ? "" : "none";
+    document.getElementById("supPaneBpi").style.display = b.dataset.sup === "bpi" ? "" : "none";
+  }));
+  [["gcash", "copyGcash"], ["bpi", "copyBpi"]].forEach(pair => {
+    const btn = document.getElementById(pair[1]);
+    if(!btn) return;
+    btn.addEventListener("click", () => {
+      const num = JTT_SUPPORT[pair[0]];
+      if(!num) return;
+      const sp = btn.querySelector("span");
+      const done = () => {
+        if(sp){ const old = sp.textContent; sp.textContent = TL("supCopied"); setTimeout(() => { sp.textContent = old; }, 2000); }
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(num).then(done, () => toast(TL("tCopyFail")));
+      } else {
+        toast(TL("tCopyFail"));
+      }
+    });
+  });
+  const sb = document.getElementById("supportBtn");
+  if(sb) sb.addEventListener("click", () => { sfxClick(); document.getElementById("settingsModal").classList.remove("show"); supportModalEl.classList.add("show"); });
 }
 
 const acctBtnEl = document.getElementById("acctBtn");
@@ -6111,7 +6191,7 @@ window.addEventListener("beforeinstallprompt", (e)=>{
 window.addEventListener("appinstalled", ()=>{
   installBtnVisible(false);
   deferredInstall = null;
-  toast("Na-install na ang Juan to Thai 🎉");
+  toast(TL("tInstalled"));
 });
 installBtn.addEventListener("click", async ()=>{
   if(!deferredInstall) return;
