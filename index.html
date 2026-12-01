@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.24";
+  var JTT_VERSION = "8.25";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1477,6 +1477,17 @@ function TL(k, args){
   let v = (b && b[k] !== undefined) ? b[k] : (I18N.fil[k] !== undefined ? I18N.fil[k] : k);
   if(args) for(const a in args) v = v.split("{" + a + "}").join(args[a]);
   return v;
+}
+const jttSfxFiles = {};
+function playSfxFile(src){
+  try{
+    let a = jttSfxFiles[src];
+    if(!a){ a = new Audio(src); a.preload = "auto"; jttSfxFiles[src] = a; }
+    else { try{ a.pause(); }catch(e){} }
+    try{ a.currentTime = 0; }catch(e){}
+    const p = a.play();
+    if(p && p.catch) p.catch(()=>{});
+  }catch(e){}
 }
 let toastTimer = null;
 function toast(msg, ms){
@@ -6148,7 +6159,7 @@ if(exitModalEl){
     exitModalEl.classList.remove("show");
     const bye = document.getElementById("exitBye");
     if(bye) bye.classList.add("show");
-    try{ speakThai("ขอบคุณค่ะ", 0.95, "khob khun kha"); }catch(e){}
+    playSfxFile("./assets/sfx/exit.mp3");
     let left = 4;
     const cnt = document.getElementById("byeCount");
     if(cnt) cnt.textContent = "… " + left;
@@ -6227,15 +6238,13 @@ function showWelcome(){
   const w = document.getElementById("welcomeScreen");
   if(w){ w.classList.add("show"); document.body.classList.add("welcome-lock"); }
   renderWelcome();
-  try{ prefetchTts("สวัสดีค่ะ เชิญค่ะ", 0.95); }catch(e){}
-  try{ prefetchTts("ขอบคุณค่ะ", 0.95); }catch(e){}
 }
 function hideWelcome(){
   const w = document.getElementById("welcomeScreen");
   const wasShown = !!(w && w.classList.contains("show"));
   if(w) w.classList.remove("show");
   document.body.classList.remove("welcome-lock");
-  if(wasShown){ try{ speakThai("สวัสดีค่ะ เชิญค่ะ", 0.95, "sawatdee kha, chern kha"); }catch(e){} }
+  if(wasShown){ playSfxFile("./assets/sfx/hello.mp3"); }
 }
 function renderWelcome(){
   renderWelcomeLang();
