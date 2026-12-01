@@ -475,3 +475,9 @@ nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
 
 /* Welcome gate: lock page scroll while the chooser is open */
 body.welcome-lock { overflow: hidden; }
+
+/* Header account button: auto-width when showing the Sign in pill so it
+   lines up cleanly with the fixed 40px icon buttons instead of overflowing. */
+#acctBtn.as-pill { width: auto; min-width: 40px; height: 40px; padding: 0 1px; border: none; background: transparent; }
+#acctBtn.as-pill:active { background: transparent; }
+#acctBtn.as-pill .acct-pill { height: 36px; padding: 0 14px; }

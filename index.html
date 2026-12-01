@@ -1196,7 +1196,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.12";
+  var JTT_VERSION = "8.14";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1500,7 +1500,7 @@ async function geminiTranslate(text, from, to, bridgeLang){
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    }, 9000);
+    }, 5000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(res.status === 400 || res.status === 401 || res.status === 403){
     let detail = "";
@@ -1539,7 +1539,7 @@ async function myMemoryTranslate(text, from, to){
   if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
   let res;
   try{
-    res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 8000);
+    res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
   let json;
@@ -1586,13 +1586,13 @@ async function translateHybrid(text, from, to, bridgeLang){
   }
   if(online && !tierBlocked("mymemory")){
     try{
-      const m = await myMemoryTranslate(text, from, to);
+      const mP = myMemoryTranslate(text, from, to);
+      const bP = bridgeLang ? myMemoryTranslate(text, from, bridgeLang).catch(() => null) : null;
+      const m = await mP;
       m.engine = "mymemory";
-      if(bridgeLang){
-        try{
-          const b = await myMemoryTranslate(text, from, bridgeLang);
-          if(b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
-        }catch(_){}
+      if(bP){
+        const b = await bP;
+        if(b && b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
       }
       transCache.set(ck, m);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
@@ -5277,14 +5277,13 @@ const I18N = {
     ltTones: "Tones", ltTrace: "tracing", ltWrite: "sulat", ltCulture: "kultura",
     ptRp: "Roleplay", ptDeck: "Study Deck",
     ttSound: "Soundboard", ttDecode: "Decoder",
-    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1 burahin ang deck",
+    deckReview: "\u25b6 i-review ang due cards", deckClear: "Burahin ang deck",
     exportFaves: "kopyahin ang favorites backup",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "itago ang romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
     streetTalk: "Street Talk (casual na Thai)",
-    cvFlip: "Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
-    voiceAutoPickNote: "Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.",
+    cvFlip: "Flip", cvClear: "Burahin", cvExit: "Exit",
     testTtsBtn: "Subukan ang AI voice (Mali)",
     ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
     voiceLabNote1: "Libre: gumawa ng voice sa",
@@ -5375,14 +5374,13 @@ const I18N = {
     ltTones: "Tones", ltTrace: "Tracing", ltWrite: "Write", ltCulture: "Culture",
     ptRp: "Roleplay", ptDeck: "Study Deck",
     ttSound: "Soundboard", ttDecode: "Decoder",
-    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1 Clear deck",
+    deckReview: "\u25b6 Review due cards", deckClear: "Clear deck",
     exportFaves: "Copy favorites backup",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "Hide romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
     streetTalk: "Street Talk register (casual spoken Thai)",
-    cvFlip: "Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
-    voiceAutoPickNote: "A female Thai voice is picked automatically. If it still sounds male on your phone, choose here.",
+    cvFlip: "Flip", cvClear: "Clear", cvExit: "Exit",
     testTtsBtn: "Test AI voice (Mali)",
     ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
     voiceLabNote1: "Free: create a voice at",
@@ -5730,10 +5728,14 @@ function closeAcctModal(){
   if(m) m.classList.remove("show");
 }
 
+let jttSigningIn = false;
 async function jttSignIn(){
-  if(!jttCloudOk){ toast("Cloud sign-in is not available right now"); return; }
+  if(!jttCloudOk){ toast("Cloud sign-in is not available right now — check your internet"); return; }
+  if(jttSigningIn) return;
+  jttSigningIn = true;
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
+  toast("Opening Google sign-in…");
   try{
     await jttAuth.signInWithPopup(provider);
     jttWelcomeSignin = false;
@@ -5741,10 +5743,20 @@ async function jttSignIn(){
   }catch(e){
     const code = (e && e.code) || "";
     if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
-      try{ await jttAuth.signInWithRedirect(provider); }catch(_e2){ toast("Sign-in failed"); }
+      try{ await jttAuth.signInWithRedirect(provider); }catch(_e2){ toast("Sign-in failed — please try again"); }
+    } else if(code === "auth/unauthorized-domain"){
+      toast("This site is not yet authorized for sign-in — try again later");
+    } else if(code === "auth/operation-not-allowed"){
+      toast("Google sign-in is currently disabled — try again later");
+    } else if(code === "auth/network-request-failed"){
+      toast("Network error — check your internet and try again");
+    } else if(code === "auth/too-many-requests"){
+      toast("Too many attempts — please wait a moment and try again");
     } else if(code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request"){
       toast("Sign-in failed: " + (code || "error"));
     }
+  }finally{
+    jttSigningIn = false;
   }
 }
 
@@ -5864,6 +5876,7 @@ async function jttEnsureProfile(user){
 function renderAcctBtn(){
   const btn = document.getElementById("acctBtn");
   if(!btn) return;
+  btn.classList.toggle("as-pill", !jttUser);
   const L = I18N[appLang] || I18N.fil;
   if(jttUser && jttUser.photoURL){
     btn.innerHTML = '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:34px;height:34px;border-radius:50%;display:block;object-fit:cover">';
