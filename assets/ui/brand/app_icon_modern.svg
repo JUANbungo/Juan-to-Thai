@@ -14,11 +14,8 @@
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="30" fill="url(#bgGrad)"/>
-  <!-- Back Speech Bubble -->
   <path d="M54 30 H92 A14 14 0 0 1 106 44 V66 A14 14 0 0 1 92 80 H84 L92 90 L76 80 H54 A14 14 0 0 1 40 66 V44 A14 14 0 0 1 54 30 Z" fill="url(#bubbleBack)" opacity="0.92"/>
-  <!-- Front Speech Bubble (Cute Minimalist Face) -->
   <path d="M36 44 H76 A16 16 0 0 1 92 60 V82 A16 16 0 0 1 76 98 H46 L32 108 L36 98 A16 16 0 0 1 20 82 V60 A16 16 0 0 1 36 44 Z" fill="url(#bubbleFront)"/>
-  <!-- Cute Minimalist Eyes & Smile -->
   <circle cx="44" cy="69" r="4" fill="#2B522A"/>
   <circle cx="68" cy="69" r="4" fill="#2B522A"/>
   <circle cx="38" cy="76" r="3.5" fill="#FFADAD" opacity="0.55"/>

@@ -1159,7 +1159,7 @@
 <script src="./data/extras.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.5";
+  var JTT_VERSION = "8.6";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1775,6 +1775,16 @@ function romanizeThai(text){
   const out = words.map(w => { const r = romanWord(w); romanChunks.push(romanWord._chunks || []); return r; });
   romanizeThai.chunks = romanChunks;
   return out.join(" ").replace(/ {2,}/g, " ").trim().normalize("NFC");
+}
+function plainRoman(s){
+  return String(s || "")
+    .replace(/\u0254/g, "o")
+    .replace(/\u025b/g, "e")
+    .replace(/\u0259/g, "e")
+    .replace(/\u00e6/g, "ae")
+    .replace(/\u014b/g, "ng")
+    .replace(/\u2026/g, "...")
+    .replace(/\u0272/g, "n");
 }
 
 
@@ -2696,7 +2706,14 @@ document.getElementById("resultAgain").addEventListener("click", ()=>{
 });
 
 function quizPool(){
-  return allPhrases().filter(p => p.th && (p.en || p.tl));
+  const seenTh = {};
+  return allPhrases().filter(p => {
+    if(!p.th || !(p.en || p.tl)) return false;
+    const k = String(p.th).trim();
+    if(seenTh[k]) return false;
+    seenTh[k] = 1;
+    return true;
+  });
 }
 function startQuiz(type){
   sfxClick();
@@ -2736,7 +2753,7 @@ function renderQuizQ(){
     setTimeout(()=>speak(item.q.th, 0.85), 250);
   } else {
     qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script">' + esc(item.q.th) + "</div>" +
-      '<div class="q-ph"><i>' + esc(item.q.ph || romanizeThai(item.q.th)) + "</i></div>";
+      '<div class="q-ph"><i>' + esc(plainRoman(item.q.ph || romanizeThai(item.q.th))) + "</i></div>";
   }
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   const wrap = document.getElementById("quizOpts");
@@ -2758,7 +2775,7 @@ function answerQuiz(i, btn){
       b.classList.add("correct");
       if(quiz.type === "marathon_rev" && quiz.currentMode === "roman" && !b.dataset.romShown){
         b.dataset.romShown = "1";
-        const r = opts[oi].ph || romanizeThai(opts[oi].th);
+        const r = plainRoman(opts[oi].ph || romanizeThai(opts[oi].th));
         if(r) b.insertAdjacentHTML("beforeend", '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(r) + "</i></span>");
       }
     }
@@ -3703,7 +3720,7 @@ const TUTOR_PERSONAS = {
     label: "Night Market Vendor",
     avatar: "🍡",
     role: "a friendly Thai night-market food vendor. Roleplay market situations: food, prices, bargaining — but stay conversational and warm.",
-    greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!", statMarathonRev: "🔄 สถิติการกลับ"
+    greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!"
   }
 };
 const TUTOR_LS = "jt_tutor_settings";
@@ -4882,14 +4899,15 @@ function renderMarathonQ(){
     '<div class="q-type">' + labels[item.mode] + "</div>";
   if(item.mode === "meaning"){
     html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
-      '<div class="q-ph"><i>' + esc(item.q.ph || romanizeThai(item.q.th)) + "</i></div>";
+      '<div class="q-ph"><i>' + esc(plainRoman(item.q.ph || romanizeThai(item.q.th))) + "</i></div>";
   } else if(item.mode === "listening"){
     html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">Tap “🎧 Replay audio” kung na-miss mo</div>';
   } else if(item.mode === "rev"){
     html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
       (item.q.en && item.q.tl ? '<div class="q-ph">' + esc(item.q.tl) + "</div>" : "");
   } else {
-    const rom = item.q.ph || romanizeThai(item.q.th);
+    let rom = plainRoman(item.q.ph || romanizeThai(item.q.th));
+    if(/[\u0E00-\u0E7F]/.test(rom)) rom = item.q.tl || item.q.en || rom;
     html += '<div class="q-script" style="font-size:1.4rem"><i>' + esc(rom) + "</i></div>";
   }
   document.getElementById("quizQuestion").innerHTML = html;
@@ -4900,7 +4918,7 @@ function renderMarathonQ(){
     '<button class="opt-btn" data-qi="' + i + '">' +
       (rev
         ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>" +
-          (item.mode === "roman" ? "" : '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>")
+          (item.mode === "roman" ? "" : '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(plainRoman(o.ph || romanizeThai(o.th))) + "</i></span>")
         : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
     "</button>"
   ).join("");
@@ -5409,7 +5427,8 @@ const I18N = {
     ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
     voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
     voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
-    chipMale: "\u2642 \u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u2640 \u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b"
+    chipMale: "\u2642 \u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u2640 \u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b",
+    statMarathonRev: "🔄 สถิติกลับ"
   }
 };
 function applyAppLang(){
