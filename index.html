@@ -1159,7 +1159,7 @@
 <script src="./data/extras.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.4";
+  var JTT_VERSION = "8.5";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -2721,7 +2721,7 @@ function startQuiz(type){
   renderQuizQ();
 }
 function renderQuizQ(){
-  if(quiz.type === "marathon") return renderMarathonQ();
+  if(quiz.type === "marathon" || quiz.type === "marathon_rev") return renderMarathonQ();
   const item = quiz.questions[quiz.idx];
   quiz.currentOpts = item.opts;
   quiz.q = item.q;
