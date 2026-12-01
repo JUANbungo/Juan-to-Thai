@@ -4853,7 +4853,7 @@ function renderMarathonQ(){
   document.getElementById("quizQuestion").innerHTML = html;
   document.getElementById("quizProgress").style.width = Math.min(100, Math.round(quiz.idx / quiz.questions.length * 100)) + "%";
   const showThai = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
-  const optRoman = item.mode === "rev" || item.mode === "lrev";
+  const optRoman = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i)=>
     '<button class="opt-btn" data-qi="' + i + '">' +
