@@ -595,7 +595,7 @@
 <header class="jtt-header">
   <div class="header-row">
     <div class="logo">
-      <img src="./assets/ui/brand/app_icon_modern.svg" alt="Juan to Thai" style="width:42px;height:42px;border-radius:12px;flex:0 0 auto">
+      <img src="./assets/ui/brand/app_logo.png" alt="Juan to Thai" style="width:42px;height:42px;border-radius:12px;flex:0 0 auto">
       <div>
         <h1>Juan to Thai</h1>
         <div class="tagline">Tagalog • English • Thai · <span id="verChip" style="font-weight:800;opacity:.75"></span></div>
@@ -1134,7 +1134,7 @@
 
 <!-- ==================== WELCOME / CHOOSE MODE ==================== -->
 <div id="welcomeScreen">
-  <img class="w-logo" src="./assets/ui/brand/app_icon_modern.svg" alt="Juan to Thai">
+  <img class="w-logo" src="./assets/ui/brand/app_logo.png" alt="Juan to Thai">
   <h1>Juan to Thai</h1>
   <div class="w-tag">Tagalog &bull; English &bull; Thai</div>
   <button class="w-btn w-google" id="welcomeAuthBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span data-i18n="continueGoogle">Continue with Google</span></button>
@@ -1196,7 +1196,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.14";
+  var JTT_VERSION = "8.15";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -5214,6 +5214,7 @@ const I18N = {
     signOut: "Sign out",
     copyCode: "Copy code",
     yourCode: "Your friend code",
+    editNamePh: "Bagong pangalan mo", saveName: "I-save ang pangalan", nameSaved: "Na-save ang pangalan",
     addFriendPh: "Friend code (hal. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5311,6 +5312,7 @@ const I18N = {
     signOut: "Sign out",
     copyCode: "Copy code",
     yourCode: "Your friend code",
+    editNamePh: "Your display name", saveName: "Save name", nameSaved: "Name saved",
     addFriendPh: "Friend code (e.g. JTT-4829)",
     addFriendBtn: "Add",
     friendsLb: "Friends Leaderboard",
@@ -5408,6 +5410,7 @@ const I18N = {
     signOut: "\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E23\u0E30\u0E1A\u0E1A",
     copyCode: "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E23\u0E2B\u0E31\u0E2A",
     yourCode: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
+    editNamePh: "\u0E0A\u0E37\u0E48\u0E2D\u0E17\u0E35\u0E48\u0E41\u0E2A\u0E14\u0E07", saveName: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D", nameSaved: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E0A\u0E37\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27",
     addFriendPh: "\u0E23\u0E2B\u0E31\u0E2A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 (\u0E40\u0E0A\u0E48\u0E19 JTT-4829)",
     addFriendBtn: "\u0E40\u0E1E\u0E34\u0E48\u0E21",
     friendsLb: "\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
@@ -5767,6 +5770,23 @@ async function jttSignOut(){
   toast("Signed out");
 }
 
+async function jttSaveName(){
+  const inp = document.getElementById("nameInput");
+  const L = I18N[appLang] || I18N.fil;
+  if(!inp) return;
+  const name = (inp.value || "").trim().replace(/\s+/g, " ").slice(0, 30);
+  if(!name){ toast("I-type ang bagong pangalan"); return; }
+  if(jttProfile) jttProfile.displayName = name;
+  renderAcctBtn(); renderAcct(); renderLeaderboard();
+  try{ if(typeof renderWelcome === "function") renderWelcome(); }catch(_e){}
+  if(jttCloudOk && jttUser && jttProfile && !jttProfile.offline){
+    try{
+      await jttDb.collection("users").doc(jttUser.uid).set({ displayName: name, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    }catch(e){ toast(L.cloudOffline); return; }
+  }
+  toast(L.nameSaved);
+}
+
 function jttGenCode(){
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
@@ -5812,7 +5832,7 @@ function jttCloudSync(){
     try{
       const s = jttMergedStats();
       await jttDb.collection("users").doc(jttUser.uid).set({
-        displayName: jttUser.displayName || jttProfile.displayName || "Learner",
+        displayName: jttProfile.displayName || jttUser.displayName || "Learner",
         photoURL: jttUser.photoURL || jttProfile.photoURL || "",
         xp: s.xp, bestStreak: s.bestStreak,
         marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
@@ -5857,7 +5877,7 @@ async function jttEnsureProfile(user){
       const d = snap.data() || {};
       jttApplyCloudMax(d);
       await ref.set({
-        displayName: user.displayName || d.displayName || "Learner",
+        displayName: d.displayName || user.displayName || "Learner",
         photoURL: user.photoURL || d.photoURL || "",
         xp: state.xp, bestStreak: state.bestStreak,
         marathonBest: (marathonStats("jt_marathon") || {}).best || 0,
@@ -5904,10 +5924,11 @@ function renderAcct(){
     : '<span class="acct-avatar lg">' + uiIcon("ic_user") + '</span>';
   box.innerHTML =
     '<div class="acct-profile">' + ava +
-      '<div class="acct-meta"><b>' + esc(jttUser.displayName || p.displayName || "Learner") + '</b>' +
-      (jttUser.email ? '<span class="muted" style="font-size:.78rem">' + esc(jttUser.email) + '</span>' : '') +
+      '<div class="acct-meta"><b>' + esc(p.displayName || jttUser.displayName || "Learner") + '</b>' +
       (p.offline ? '<span class="muted" style="font-size:.75rem">' + esc(L.cloudOffline) + '</span>' : '') +
       '</div></div>' +
+    '<div class="acct-namerow"><input id="nameInput" placeholder="' + esc(L.editNamePh) + '" autocomplete="off" maxlength="30" value="' + esc(p.displayName || "") + '">' +
+      '<button class="chip-btn" id="saveNameBtn">' + esc(L.saveName) + '</button></div>' +
     '<div class="acct-stats">' +
       '<div class="acct-stat"><b>' + s.xp + '</b><span>XP</span></div>' +
       '<div class="acct-stat"><b>' + s.bestStreak + '</b><span>' + esc(L.statStreak) + '</span></div>' +
@@ -6002,12 +6023,14 @@ if(acctModalEl){
 const acctBodyEl = document.getElementById("acctBody");
 if(acctBodyEl){
   acctBodyEl.addEventListener("click", e => {
+    const sn = e.target.closest("#saveNameBtn"); if(sn){ jttSaveName(); return; }
     const gs = e.target.closest("#guestSignInBtn"); if(gs){ closeAcctModal(); jttSignIn(); return; }
     const so = e.target.closest("#signOutBtn"); if(so){ jttSignOut(); return; }
     const cc = e.target.closest("#copyCodeBtn"); if(cc){ copyToClipboard((jttProfile && jttProfile.friendCode) || ""); return; }
     const af = e.target.closest("#addFriendBtn"); if(af){ jttAddFriend(); return; }
   });
   acctBodyEl.addEventListener("keydown", e => {
+    if(e.target && e.target.id === "nameInput" && e.key === "Enter"){ e.preventDefault(); jttSaveName(); }
     if(e.target && e.target.id === "friendCodeInput" && e.key === "Enter"){ e.preventDefault(); jttAddFriend(); }
   });
 }
@@ -6054,7 +6077,7 @@ function renderWelcome(){
   if(!btn) return;
   const L = I18N[appLang] || I18N.fil;
   if(jttUser){
-    btn.innerHTML = (jttUser.photoURL ? '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">' : uiIcon("ic_user")) + '<span>' + esc(L.wContinueAs) + ' ' + esc(jttUser.displayName || "Learner") + '</span>';
+    btn.innerHTML = (jttUser.photoURL ? '<img src="' + esc(jttUser.photoURL) + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">' : uiIcon("ic_user")) + '<span>' + esc(L.wContinueAs) + ' ' + esc((jttProfile && jttProfile.displayName) || jttUser.displayName || "Learner") + '</span>';
   } else {
     btn.innerHTML = GOOGLE_G_SVG + '<span>' + esc(L.continueGoogle) + '</span>';
   }
