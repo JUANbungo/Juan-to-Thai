@@ -18,8 +18,8 @@
 }
 
 body {
-  background: var(--bg-page);
-  color: var(--text-main);
+  background: var(--bg-app, var(--bg-page));
+  color: var(--text-primary, var(--text-main));
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   margin: 0;
   padding-bottom: 96px;
@@ -27,43 +27,44 @@ body {
 }
 
 .jtt-header {
-  background: var(--surface);
+  background: var(--bg-header, var(--surface));
+  color: var(--text-header, var(--text-main));
   padding: 16px 20px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle, #E5ECE5);
   position: sticky;
   top: 0;
   z-index: 50;
 }
 
 .jtt-card {
-  background: var(--surface);
+  background: var(--bg-card, var(--surface));
   border-radius: var(--radius-card);
   padding: 18px;
   margin: 14px 16px;
   box-shadow: var(--shadow-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle, #E5ECE5);
 }
 
 .jtt-lang-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #F4F7F4;
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-field, #F4F7F4);
+  border: 1px solid var(--border-subtle, #E5ECE5);
   border-radius: 14px;
   padding: 10px 14px;
   font-weight: 600;
   font-size: 14px;
-  color: var(--text-main);
+  color: var(--text-primary, var(--text-main));
 }
 
 .jtt-btn-primary {
   width: 100%;
   background: linear-gradient(135deg, #5CA357 0%, #3F7A3E 100%);
-  color: #FFFFFF;
+  color: var(--text-on-accent, #FFFFFF);
   font-weight: 700;
   font-size: 15px;
   padding: 15px;
@@ -80,12 +81,12 @@ body {
 }
 
 .jtt-btn-secondary {
-  background: #F2F7F2;
-  color: var(--text-main);
+  background: var(--bg-field, #F2F7F2);
+  color: var(--text-primary, var(--text-main));
   font-weight: 600;
   font-size: 14px;
   padding: 12px 14px;
-  border: 1px solid #D8E8D8;
+  border: 1px solid var(--border-subtle, #D8E8D8);
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -97,7 +98,7 @@ body {
 
 .jtt-btn-secondary:active {
   transform: scale(0.97);
-  background: #E5F1E5;
+  background: var(--bg-nav-active, #E5F1E5);
 }
 
 .jtt-pill-chip {
@@ -106,19 +107,19 @@ body {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #FFFFFF;
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border-subtle, #E5ECE5);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-muted, #647464);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .jtt-pill-chip.active {
-  background: var(--brand-soft);
-  border-color: var(--brand-primary);
-  color: var(--brand-hover);
+  background: var(--bg-nav-active, var(--brand-soft));
+  border-color: var(--primary, var(--brand-primary));
+  color: var(--nav-active-ink, var(--brand-hover));
 }
 
 /* Sleek Floating Bottom Navigation Bar */
@@ -128,10 +129,10 @@ body {
   left: 16px;
   right: 16px;
   height: 64px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--bg-nav, rgba(255, 255, 255, 0.94));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle, #E5ECE5);
   border-radius: 22px;
   box-shadow: 0 10px 30px rgba(20, 40, 20, 0.1);
   display: flex;
@@ -152,7 +153,7 @@ body {
 }
 
 .jtt-nav-item.active {
-  color: var(--brand-primary);
+  color: var(--nav-active-ink, var(--brand-primary));
 }
 
 
@@ -161,7 +162,7 @@ body {
 #outputArea .out-card{ background:var(--surface-warm); }
 nav.bottom{
   left:16px; right:16px; width:auto; height:64px; padding:6px 8px;
-  border-radius:22px; background:rgba(255,255,255,.94);
+  border-radius:22px; background:var(--bg-nav, rgba(255,255,255,.94));
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   border:1px solid var(--border-subtle);
   box-shadow:0 10px 30px rgba(20,40,20,.12);
@@ -169,11 +170,11 @@ nav.bottom{
 }
 nav.bottom button{ flex:1; background:transparent; border:none; box-shadow:none; color:var(--text-muted); font-weight:600; font-size:11px; border-radius:14px; padding:6px 4px; }
 nav.bottom button .nicon svg{ width:24px; height:24px; display:block; margin:0 auto 2px; }
-nav.bottom button.on{ color:var(--brand-primary); background:var(--brand-soft); }
-.seg button.jtt-pill-chip.on{ background:var(--brand-soft); border-color:var(--brand-primary); color:var(--brand-hover); }
+nav.bottom button.on{ color:var(--nav-active-ink, var(--brand-primary)); background:var(--bg-nav-active, var(--brand-soft)); }
+.seg button.jtt-pill-chip.on{ background:var(--bg-nav-active, var(--brand-soft)); border-color:var(--primary, var(--brand-primary)); color:var(--nav-active-ink, var(--brand-hover)); }
 .chip-btn img{ width:15px; height:15px; vertical-align:-3px; }
 .jtt-btn-secondary img, .jtt-pill-chip img{ width:17px; height:17px; }
 .swap-btn img{ width:22px; height:22px; display:block; }
 .more-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:4px 0 10px; }
-.more-grid button{ padding:16px 6px; border-radius:16px; border:1px solid var(--border-subtle); background:#F4F7F4; font-weight:700; font-size:.85rem; color:var(--text-main); cursor:pointer; }
+.more-grid button{ padding:16px 6px; border-radius:16px; border:1px solid var(--border-subtle, #E5ECE5); background:var(--bg-field, #F4F7F4); font-weight:700; font-size:.85rem; color:var(--text-primary, var(--text-main)); cursor:pointer; }
 .more-grid button:active{ transform:scale(.97); }
