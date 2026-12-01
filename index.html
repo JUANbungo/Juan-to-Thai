@@ -452,6 +452,16 @@
   }
   .theme-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;margin-bottom:8px}
   .theme-card .swatch{width:18px;height:18px;border-radius:50%;flex:none;display:inline-block}
+  .write-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px}
+  .write-tile{position:relative;border:1.5px solid var(--line);border-radius:12px;background:var(--bg-card);color:var(--text-primary);padding:10px 4px 8px;text-align:center;cursor:pointer;font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.5rem;font-weight:600;transition:transform .1s}
+  .write-tile:active{transform:scale(.93)}
+  .write-tile.learned,.write-tile.correct{border-color:var(--good);background:var(--good-soft)}
+  .write-tile.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .write-tile .w-rom{display:block;font-family:'Inter',sans-serif;font-size:.62rem;font-weight:700;color:var(--text-muted);margin-top:2px}
+  .write-tile .w-done{position:absolute;top:3px;right:6px;font-size:.68rem}
+  .write-big{font-size:3.4rem;line-height:1.25;font-family:'Noto Sans Thai','Inter',sans-serif;color:var(--thai-ink)}
+  .write-class{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:var(--primary-soft);color:var(--nav-active-ink)}
+  .write-ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--primary-soft);font-size:.95rem}
   /* quiz feedback — ID-scoped so theme overrides never hide it */
   #quizOpts .opt-btn.correct{background:var(--good);border-color:var(--good);color:var(--text-on-feedback)}
   #quizOpts .opt-btn.wrong{background:var(--bad);border-color:var(--bad);color:var(--text-on-feedback)}
@@ -691,45 +701,45 @@
   <!-- ==================== FLASHCARDS ==================== -->
   <section id="view-flashcards" class="view">
     <div class="card">
-      <h2>🃏 Flashcards</h2>
+      <h2 data-i18n="fcTitle">🃏 Flashcards</h2>
       <div class="deck-toggle">
         <div class="seg" id="deckSeg" style="flex:1">
-          <button data-deck="all" class="on" style="flex:1">📚 All phrases</button>
-          <button data-deck="faves" style="flex:1">⭐ Favorites &amp; saved</button>
+          <button data-deck="all" class="on" style="flex:1" data-i18n="fcAll">📚 All phrases</button>
+          <button data-deck="faves" style="flex:1" data-i18n="fcFaves">⭐ Favorites &amp; saved</button>
         </div>
       </div>
       <div class="muted" id="deckInfo"></div>
     </div>
     <div class="flash-stage" id="flashStage"></div>
     <div class="flash-controls" id="flashControls">
-      <button class="btn btn-again" id="fcAgain">❌ Again</button>
-      <button class="btn btn-ghost" id="fcFlip">🔄 Flip</button>
-      <button class="btn btn-know" id="fcKnow">✅ Got it</button>
+      <button class="btn btn-again" id="fcAgain" data-i18n="fcAgain">❌ Again</button>
+      <button class="btn btn-ghost" id="fcFlip" data-i18n="fcFlip">🔄 Flip</button>
+      <button class="btn btn-know" id="fcKnow" data-i18n="fcKnow">✅ Got it</button>
     </div>
   </section>
 
   <!-- ==================== QUIZ ==================== -->
   <section id="view-quiz" class="view">
     <div class="quiz-stats">
-      <div class="stat-box"><div class="stat-num" id="statXp">0</div><div class="stat-lbl">⭐ Total XP</div></div>
-      <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl">🔥 Streak</div></div>
-      <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-lbl">🏆 Best streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="statXp">0</div><div class="stat-lbl" data-i18n="statXp">⭐ Total XP</div></div>
+      <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl" data-i18n="statStreak">🔥 Streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-lbl" data-i18n="statBest">🏆 Best streak</div></div>
     </div>
 
     <div class="card" id="quizStartCard">
-      <h2>🎯 Quiz Mode</h2>
-      <p class="muted" style="margin-bottom:12px">Choose a quiz type. Correct answers earn XP — consecutive correct answers build your streak for bonus points!</p>
+      <h2 data-i18n="qzTitle">🎯 Quiz Mode</h2>
+      <p class="muted" style="margin-bottom:12px" data-i18n="qzIntro">Choose a quiz type. Correct answers earn XP — consecutive correct answers build your streak for bonus points!</p>
       <div style="display:grid;gap:9px">
-        <button class="btn btn-ghost" id="startMeaning" style="width:100%">📖 Meaning Quiz — Thai script → pick the meaning</button>
-        <button class="btn btn-ghost" id="startListening" style="width:100%">🎧 Listening Quiz — hear Thai, pick the meaning</button>
-        <button class="btn btn-ghost" id="startScramble" style="width:100%">🧩 Sentence Scramble — buuin ang Thai sentence</button>
-        <button class="btn btn-ghost" id="startCloze" style="width:100%">👂 Listening Cloze — pakinggan, punan ang blank</button>
+        <button class="btn btn-ghost" id="startMeaning" style="width:100%" data-i18n="qzMeaning">📖 Meaning Quiz — Thai script → pick the meaning</button>
+        <button class="btn btn-ghost" id="startListening" style="width:100%" data-i18n="qzListening">🎧 Listening Quiz — hear Thai, pick the meaning</button>
+        <button class="btn btn-ghost" id="startScramble" style="width:100%" data-i18n="qzScramble">🧩 Sentence Scramble</button>
+        <button class="btn btn-ghost" id="startCloze" style="width:100%" data-i18n="qzCloze">👂 Listening Cloze</button>
         <button class="btn btn-primary" id="startMarathon" style="width:100%">🏃 Marathon Quiz — 1,000 tanong! · 🏆 best: <span id="marathonBestLabel">0</span></button>
       </div>
       <div class="quiz-stats" style="margin-top:12px">
-        <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl">🏆 Marathon best</div></div>
-        <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl">🎮 Games played</div></div>
-        <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl">🪙 Coins</div></div>
+        <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl" data-i18n="statMarathon">🏆 Marathon best</div></div>
+        <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl" data-i18n="statGames">🎮 Games played</div></div>
+        <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl" data-i18n="statCoins">🪙 Coins</div></div>
       </div>
     </div>
 
@@ -737,47 +747,23 @@
       <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
       <div class="quiz-q" id="quizQuestion"></div>
       <div class="quiz-opts" id="quizOpts"></div>
-      <button class="btn btn-ghost" id="quizReplay" style="width:100%;margin-top:12px">🔊 Replay audio</button>
-      <button class="btn btn-danger btn-sm" id="quizQuit" style="width:100%;margin-top:8px">End quiz</button>
+      <button class="btn btn-ghost" id="quizReplay" style="width:100%;margin-top:12px" data-i18n="qzReplay">🔊 Replay audio</button>
+      <button class="btn btn-danger btn-sm" id="quizQuit" style="width:100%;margin-top:8px" data-i18n="qzEnd">End quiz</button>
     </div>
 
     <div class="card" id="quizResult" style="display:none;text-align:center">
       <div style="font-size:2.6rem" id="resultEmoji"></div>
       <h2 id="resultTitle" style="justify-content:center"></h2>
       <p class="muted" id="resultDetail" style="margin-bottom:14px"></p>
-      <button class="btn btn-primary" id="resultAgain" style="width:100%">🔁 Play again</button>
+      <button class="btn btn-primary" id="resultAgain" style="width:100%" data-i18n="qzAgain">🔁 Play again</button>
     </div>
   </section>
 
   <!-- ==================== TWO-WAY CONVERSATION ==================== -->
   <section id="view-convo" class="view">
     <div class="convo-wrap">
-      <div class="convo-panel thai-side" id="convoTop">
-        <div class="convo-badge">Thai partner — คนไทย</div>
-        <div class="convo-text thai-font" id="topThai">แตะไมค์แล้วพูดคุยกัน</div>
-        <div class="convo-roman" id="topRoman"></div>
-        <div class="convo-controls">
-          <button class="convo-mic" id="topMic" title="Speak Thai">🎙️</button>
-          <button class="chip-btn" id="topReplay">🔊 Replay</button>
-          <button class="chip-btn" id="topSlow">🐢 Slow</button>
-          <input type="text" id="topInput" placeholder="…o i-type ang Thai dito" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
-        </div>
-        <div class="convo-status" id="topStatus"></div>
-      </div>
-
-      <div class="convo-divider">
-        <div class="seg" id="convoLangSeg">
-          <button data-clang="tl_PH" class="on">Tagalog</button>
-          <button data-clang="en_US">English</button>
-        </div>
-        <button class="chip-btn" id="convoFlip">🔄 Flip</button>
-        <button class="chip-btn" id="convoAutoSpeak">🔊 Auto-Speak: ON</button>
-        <button class="chip-btn" id="convoClear">🗑️ Clear</button>
-        <button class="chip-btn" id="convoExit">✕ Exit</button>
-      </div>
-
-      <div class="convo-panel user-side" id="convoBottom">
-        <div class="convo-badge" id="bottomBadge">Ikaw — Tagalog</div>
+      <div class="convo-panel user-side" id="convoMe">
+        <div class="convo-badge" id="bottomBadge">YOU — Tagalog</div>
         <div class="convo-text" id="bottomText">Tap the mic and speak…</div>
         <div class="convo-roman" id="bottomRoman"></div>
         <div class="convo-controls">
@@ -787,6 +773,30 @@
           <input type="text" id="bottomInput" placeholder="…o i-type ang gusto mong sabihin" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
         </div>
         <div class="convo-status" id="bottomStatus"></div>
+      </div>
+
+      <div class="convo-divider">
+        <div class="seg" id="convoLangSeg">
+          <button data-clang="tl_PH" class="on">Tagalog</button>
+          <button data-clang="en_US">English</button>
+        </div>
+        <button class="chip-btn" id="convoFlip" data-i18n="cvFlip">🔄 Flip</button>
+        <button class="chip-btn" id="convoAutoSpeak">🔊 Auto-Speak: ON</button>
+        <button class="chip-btn" id="convoClear" data-i18n="cvClear">🗑️ Clear</button>
+        <button class="chip-btn" id="convoExit" data-i18n="cvExit">✕ Exit</button>
+      </div>
+
+      <div class="convo-panel thai-side" id="convoThai">
+        <div class="convo-badge">ไทย — Thai</div>
+        <div class="convo-text thai-font" id="topThai">แตะไมค์แล้วพูดคุยกัน</div>
+        <div class="convo-roman" id="topRoman"></div>
+        <div class="convo-controls">
+          <button class="convo-mic" id="topMic" title="Speak Thai">🎙️</button>
+          <button class="chip-btn" id="topReplay">🔊 Replay</button>
+          <button class="chip-btn" id="topSlow">🐢 Slow</button>
+          <input type="text" id="topInput" placeholder="Thai text here…" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
+        </div>
+        <div class="convo-status" id="topStatus"></div>
       </div>
     </div>
   </section>
@@ -891,9 +901,10 @@
   <!-- ==================== LEARN ==================== -->
   <section id="view-learn" class="view">
     <div class="subtabs" id="learnTabs">
-      <button data-lt="tones" class="on">🎵 Tones</button>
-      <button data-lt="trace">✍️ Tracing</button>
-      <button data-lt="culture">🌉 Culture</button>
+      <button data-lt="tones" class="on" data-i18n="ltTones">🎵 Tones</button>
+      <button data-lt="trace" data-i18n="ltTrace">✍️ Tracing</button>
+      <button data-lt="write" data-i18n="ltWrite">📝 Write</button>
+      <button data-lt="culture" data-i18n="ltCulture">🌉 Culture</button>
     </div>
     <div id="pane-tones">
       <div class="card"><p style="font-size:.9rem">🎯 <b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
@@ -918,6 +929,30 @@
         <p class="muted" style="margin-top:8px;font-size:.78rem">Gumuhit sa loob ng box — gumagana sa daliri (touch) at mouse. Ang 👁 button nagtatago/nagpapakita ng faint guide letter.</p>
       </div>
     </div>
+    <div id="pane-write" style="display:none">
+      <div class="card">
+        <div class="section-label">📝 Learn to Write Thai</div>
+        <p style="font-size:.9rem">Matuto magsulat ng Thai alphabet! I-tap ang isang letra para makita ang pangalan, tunog, at halimbawang salita &mdash; tapos i-practice mo sa tracing pad. May ✔ kapag na-master mo na.</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <div class="progress-bar" style="flex:1;margin-bottom:0"><div class="progress-fill" id="writeProgFill" style="width:0%"></div></div>
+          <b id="writeProgLbl" style="font-size:.85rem;white-space:nowrap">0 / 44</b>
+        </div>
+      </div>
+      <div class="card" id="writeDetail" style="display:none"></div>
+      <div class="card">
+        <div class="section-label">🔤 Mga Consonant (44)</div>
+        <div class="write-grid" id="writeGrid"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">🅰️ Mga Vowel (Sara)</div>
+        <div class="write-grid" id="writeVowels"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">🎯 Letter Drill</div>
+        <p class="muted" style="font-size:.82rem">Kilala mo na ba sila? Bawat tamang sagot = +5 XP!</p>
+        <div id="writeDrill"></div>
+      </div>
+    </div>
     <div id="pane-culture" style="display:none">
       <div class="card"><p style="font-size:.9rem">🌉 <b>Culture Bridge</b> — mga Thai concept na may katumbas sa atin. I-tap ang 🔊 para makinig.</p></div>
       <div id="cultureList"></div>
@@ -927,8 +962,8 @@
   <!-- ==================== PLAY ==================== -->
   <section id="view-play" class="view">
     <div class="subtabs" id="playTabs">
-      <button data-pt="rp" class="on">🎭 Roleplay</button>
-      <button data-pt="deck">🧠 Study Deck</button>
+      <button data-pt="rp" class="on" data-i18n="ptRp">🎭 Roleplay</button>
+      <button data-pt="deck" data-i18n="ptDeck">🧠 Study Deck</button>
     </div>
     <div id="pane-rp">
       <div class="card" id="rpStart">
@@ -963,9 +998,9 @@
         <div class="section-label">🧠 SRS Study Deck</div>
         <p class="muted" style="font-size:.85rem">I-save ang mga salita mula sa translator (💾 chip) — aalisin dito ang mga mahina mong salita nang mas madalas (spaced repetition).</p>
         <p class="muted" id="deckSummary" style="font-weight:700;color:var(--ink)"></p>
-        <button class="btn btn-primary" id="deckReviewBtn" style="width:100%">▶ Review due cards</button>
+        <button class="btn btn-primary" id="deckReviewBtn" style="width:100%" data-i18n="deckReview">▶ Review due cards</button>
         <div id="deckReview" style="display:none;margin-top:12px"></div>
-        <button class="btn btn-danger btn-sm" id="deckClearBtn" style="width:100%;margin-top:10px">🗑️ Clear deck</button>
+        <button class="btn btn-danger btn-sm" id="deckClearBtn" style="width:100%;margin-top:10px" data-i18n="deckClear">🗑️ Clear deck</button>
       </div>
     </div>
   </section>
@@ -973,8 +1008,8 @@
   <!-- ==================== TOOLS ==================== -->
   <section id="view-tools" class="view">
     <div class="subtabs" id="toolsTabs">
-      <button data-tt="sound" class="on">🔊 Soundboard</button>
-      <button data-tt="decode">🔍 Decoder</button>
+      <button data-tt="sound" class="on" data-i18n="ttSound">🔊 Soundboard</button>
+      <button data-tt="decode" data-i18n="ttDecode">🔍 Decoder</button>
     </div>
     <div id="pane-sound">
       <div class="card"><p style="font-size:.9rem">📴 <b>Offline Travel Soundboard</b> — i-tap ang 🔊 para magsalita agad, o 📱 Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</p></div>
@@ -1016,7 +1051,7 @@
     </div>
 
     <div>
-      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px">📤 Copy favorites backup</button>
+      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px" data-i18n="exportFaves">📤 Copy favorites backup</button>
     </div>
 
     <div class="section-label"><span data-i18n="voiceLabel">Speaker voice</span> <span class="muted">(Thai audio)</span></div>
@@ -1029,17 +1064,17 @@
     <input id="ttsVoiceInput" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
     <p class="muted" style="margin-top:4px;font-size:.72rem">Libre: gumawa ng voice sa <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> → Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</p>
 
-    <div class="section-label">Speaker gender</div>
+    <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="poly-chip" data-g="male">&#9794; Khrap (lalaki)</button>
       <button class="poly-chip" data-g="female">&#9792; Kha (babae)</button>
       <button class="poly-chip" data-g="casual">&#128526; Casual</button>
     </div>
 
-    <div class="section-label">Learning preferences</div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="hideRomanToggle"> &#128584; Hide romanization (advanced practice)</label>
-    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="pinoyToggle"> &#127463;&#127475; Pinoy Phonetics guide</label>
-    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> &#129331; Street Talk register (casual spoken Thai)</label>
+    <div class="section-label" data-i18n="learnPrefs">Learning preferences</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="hideRomanToggle"> <span data-i18n="hideRoman">&#128584; Hide romanization (advanced practice)</span></label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="pinoyToggle"> <span data-i18n="pinoyPhon">&#127463;&#127475; Pinoy Phonetics guide</span></label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> <span data-i18n="streetTalk">&#129331; Street Talk register (casual spoken Thai)</span></label>
 
     <div class="howto">
       <b>Translation engine:</b> ① <b>✨ Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
@@ -1053,25 +1088,25 @@
   <button data-view="translate" class="on"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <path d="M5 7 H16 M10.5 5 V7 M13.5 7 C12.5 12 9.5 15.5 6 17.5 M8 10.5 C9.5 13 11.5 15 14 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M15 23 L19 13 L23 23 M16.4 19.8 H21.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span>Translate</button>
+</svg></span><span data-i18n="navTranslate">Translate</span></button>
   <button data-view="phrasebook"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <rect x="6" y="4" width="16" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
   <line x1="10" y1="4" x2="10" y2="24" stroke="currentColor" stroke-width="2"/>
   <line x1="13.5" y1="10" x2="18.5" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
   <line x1="13.5" y1="14.5" x2="18.5" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-</svg></span>Book</button>
+</svg></span><span data-i18n="navBook">Book</span></button>
   <button data-view="flashcards"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <rect x="5" y="8" width="14" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
   <path d="M10 8 V6 A2 2 0 0 1 12 4 H21 A2 2 0 0 1 23 6 V18 A2 2 0 0 1 21 20 H19" fill="none" stroke="currentColor" stroke-width="2"/>
-</svg></span>Cards</button>
+</svg></span><span data-i18n="navCards">Cards</span></button>
   <button data-view="quiz"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <rect x="5" y="5" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
   <path d="M10 14.5 L12.8 17.2 L18.5 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span>Quiz</button>
+</svg></span><span data-i18n="navQuiz">Quiz</span></button>
   <button data-view="more"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <circle cx="14" cy="10" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>
   <path d="M6.5 23 C6.5 18.8 9.8 16.5 14 16.5 C18.2 16.5 21.5 18.8 21.5 23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-</svg></span>More</button>
+</svg></span><span data-i18n="navMore">More</span></button>
 </nav>
 
 <div class="modal-backdrop" id="moreSheet">
@@ -1120,7 +1155,7 @@
 <script src="./data/extras.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.1";
+  var JTT_VERSION = "8.2";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1167,6 +1202,9 @@ const CATS = [
   {id:"shopping",   label:"Shopping & Bargaining", icon:"🛍️"},
   {id:"dating",     label:"Dating & Social",       icon:"💬"},
   {id:"emergency",  label:"Emergencies",           icon:"🚨"},
+  {id:"basics",     label:"Basic Words",           icon:"🔤"},
+  {id:"numbers",    label:"Numbers & Money",       icon:"💰"},
+  {id:"time",       label:"Time & Days",           icon:"🕐"},
   {id:"saved",      label:"My Saved",              icon:"💾"}
 ];
 
@@ -1278,6 +1316,11 @@ const state = {
 const LANG_NAMES = {th_TH:"Thai", tl_PH:"Tagalog", en_US:"English", auto:"Auto"};
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
+function fetchT(url, opts, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(function(){ try{ ctrl.abort(); }catch(_){} }, ms);
+  return fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })).finally(function(){ clearTimeout(t); });
+}
 const API_PROXY_URL = "https://juan-to-thai-api.datudaisy11.workers.dev";
 const SHORT_LANG = { tl_PH:"tl", en_US:"en", th_TH:"th", auto:"auto" };
 
@@ -1411,11 +1454,11 @@ async function geminiTranslate(text, from, to, bridgeLang){
   if(bridgeLang) body.generationConfig.responseSchema.properties.bridge = { type: "STRING" };
   let res;
   try{
-    res = await fetch(API_PROXY_URL + "/gemini", {
+    res = await fetchT(API_PROXY_URL + "/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    });
+    }, 9000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(res.status === 400 || res.status === 401 || res.status === 403){
     let detail = "";
@@ -1454,7 +1497,7 @@ async function myMemoryTranslate(text, from, to){
   if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
   let res;
   try{
-    res = await fetch(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t);
+    res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 8000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
   let json;
@@ -1474,13 +1517,22 @@ function guessSourceLang(text){
   return tlMarkers.some(m => n.includes(m)) ? "tl_PH" : "en_US";
 }
 
+const transCache = new Map();
+function transCacheKey(text, from, to, bridgeLang){
+  return from + "|" + to + "|" + (bridgeLang || "") + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
+}
 async function translateHybrid(text, from, to, bridgeLang){
+  const ck = transCacheKey(text, from, to, bridgeLang);
+  const cached = transCache.get(ck);
+  if(cached) return cached;
   const online = navigator.onLine !== false;
   let lastErr = null;
   if(online){
     try{
       const g = await geminiTranslate(text, from, to, bridgeLang);
       g.engine = "gemini";
+      transCache.set(ck, g);
+      if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return g;
     }catch(err){ lastErr = err; }
   }
@@ -1494,6 +1546,8 @@ async function translateHybrid(text, from, to, bridgeLang){
           if(b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
         }catch(_){}
       }
+      transCache.set(ck, m);
+      if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return m;
     }catch(err){ lastErr = err; }
   }
@@ -1797,8 +1851,191 @@ const EXTRA_PHRASES = [
   {id:"x55", cat:"emergency", en:"Thief!", tl:"Mandurukot!", th:"ขโมย!", ph:"khà-mooi!"}
 ];
 
+/* ============================================================
+   MORE_PHRASES — important everyday words (Book expansion)
+   ============================================================ */
+const MORE_PHRASES = [
+  /* --- Basic Words --- */
+  {id:"w01", cat:"basics", en:"I / Me (male)", tl:"Ako (lalaki)", th:"ผม", ph:"phǒm", note:"Male 'I'. Female = ดิฉัน (dì-chǎn). Casual female = ชู้ (chú)."},
+  {id:"w02", cat:"basics", en:"I / Me (female)", tl:"Ako (babae)", th:"ดิฉัน", ph:"dì-chǎn", note:"Formal female 'I'. Casual: ฉัน (chǎn)."},
+  {id:"w03", cat:"basics", en:"You", tl:"Ikaw / Kayo", th:"คุณ", ph:"khun", note:"Also a polite title, like 'Ginoo/Ginang'."},
+  {id:"w04", cat:"basics", en:"He / She", tl:"Siya", th:"เขา", ph:"kháo", note:"One word for both 'siya' (he/she)."},
+  {id:"w05", cat:"basics", en:"We / Us", tl:"Tayo / Kami", th:"เรา", ph:"rao", note:"Also means 'I' in very casual speech."},
+  {id:"w06", cat:"basics", en:"This", tl:"Ito", th:"อันนี้", ph:"an-níi", note:"อัน (an) = thing counter. นี้ (níi) = this."},
+  {id:"w07", cat:"basics", en:"That", tl:"Iyon", th:"อันนั้น", ph:"an-nán", note:"นั้น (nán) = that."},
+  {id:"w08", cat:"basics", en:"What?", tl:"Ano?", th:"อะไร", ph:"à-rai", note:"Put at the END of the sentence: นี่อะไร (nîi à-rai) = 'Ano ito?'"},
+  {id:"w09", cat:"basics", en:"Where?", tl:"Saan?", th:"ที่ไหน", ph:"thîi-nǎi", note:"ที่ไหน (saan) goes at the end: ห้องน้ำที่ไหน?"},
+  {id:"w10", cat:"basics", en:"When?", tl:"Kailan?", th:"เมื่อไหร่", ph:"mûea-rài", note:"Also written เมื่อไร."},
+  {id:"w11", cat:"basics", en:"Why?", tl:"Bakit?", th:"ทำไม", ph:"tham-mai", note:"tham (gawa) + mai (ano) = 'gawa sa ano'."},
+  {id:"w12", cat:"basics", en:"Who?", tl:"Sino?", th:"ใคร", ph:"khrai", note:""},
+  {id:"w13", cat:"basics", en:"How?", tl:"Paano?", th:"ยังไง", ph:"yang-ngai", note:"Formal: อย่างไร (yàang-rai)."},
+  {id:"w14", cat:"basics", en:"Have / There is", tl:"Mayroon", th:"มี", ph:"mii", note:"มีปัญหา (mii pan-hǎa) = may problema."},
+  {id:"w15", cat:"basics", en:"Don't have / None", tl:"Wala", th:"ไม่มี", ph:"mâi mii", note:"Exactly like Tagalog 'wala' — ไม่มี."},
+  {id:"w16", cat:"basics", en:"Want", tl:"Gusto", th:"อยาก", ph:"yàk", note:"อยากกิน (yàk gin) = gusto kumain."},
+  {id:"w17", cat:"basics", en:"Can / Able", tl:"Pwede", th:"ได้", ph:"dâi", note:"ไปได้มั้ย (bpai dâi mǎi) = pwede ba pupunta?"},
+  {id:"w18", cat:"basics", en:"Eat", tl:"Kain", th:"กิน", ph:"gin", note:"Casual. Polite version: รับประทาน (ráp-prà-thaan)."},
+  {id:"w19", cat:"basics", en:"Drink", tl:"Inom", th:"ดื่ม", ph:"dùem", note:""},
+  {id:"w20", cat:"basics", en:"Sleep", tl:"Matulog", th:"นอน", ph:"nawn", note:""},
+  {id:"w21", cat:"basics", en:"Buy", tl:"Bumili", th:"ซื้อ", ph:"súe", note:""},
+  {id:"w22", cat:"basics", en:"Go", tl:"Punta", th:"ไป", ph:"bpai", note:"ไปกินข้าว (bpai gin khâao) = tayo kain."},
+  {id:"w23", cat:"basics", en:"Come", tl:"Dumarating", th:"มา", ph:"maa", note:""},
+  {id:"w24", cat:"basics", en:"Good", tl:"Mabuti", th:"ดี", ph:"dii", note:"As in สบายดี (sà-baay-dii)."},
+  {id:"w25", cat:"basics", en:"Bad", tl:"Masama", th:"แย่", ph:"yâe", note:""},
+  {id:"w26", cat:"basics", en:"Beautiful", tl:"Maganda", th:"สวย", ph:"sǔay", note:"For people/things. หล่อ (lǒr) = gwapo (for men)."},
+  {id:"w27", cat:"basics", en:"Happy / Fun", tl:"Masaya", th:"สนุก", ph:"sà-nùk", note:"KEY Thai concept — 'sanuk' means everything should be fun!"},
+  {id:"w28", cat:"basics", en:"Tired", tl:"Pagod", th:"เหนื่อย", ph:"nùeay", note:""},
+  {id:"w29", cat:"basics", en:"Very", tl:"Napakalaki / Sobrang", th:"มาก", ph:"mâak", note:"Goes AFTER the word: ดีมาก (dii mâak) = mabuti nang sobra."},
+  {id:"w30", cat:"basics", en:"A little", tl:"Kaunti", th:"นิดหน่อย", ph:"nít-nòi", note:""},
+  {id:"w31", cat:"basics", en:"Already / Na", tl:"Na / Yumao na", th:"แล้ว", ph:"láew", note:"Like Tagalog 'na': กินแล้ว (gin láew) = kumain na."},
+  {id:"w32", cat:"basics", en:"Not yet", tl:"Hindi pa", th:"ยัง", ph:"yang", note:"ยังไม่กิน (yang mâi gin) = hindi pa kumakain."},
+  {id:"w33", cat:"basics", en:"Again", tl:"Muli", th:"อีกครั้ง", ph:"ìik kráng", note:"ขออีกครั้ง = isa pa."},
+  {id:"w34", cat:"basics", en:"And", tl:"At", th:"และ", ph:"láe", note:""},
+  {id:"w35", cat:"basics", en:"Or", tl:"O", th:"หรือ", ph:"rǔe", note:""},
+  {id:"w36", cat:"basics", en:"But", tl:"Pero", th:"แต่", ph:"tàe", note:""},
+  {id:"w37", cat:"basics", en:"With", tl:"Kasama ang", th:"กับ", ph:"kap", note:""},
+
+  /* --- Numbers & Money --- */
+  {id:"w38", cat:"numbers", en:"Zero", tl:"Sero", th:"ศูนย์", ph:"suun", note:""},
+  {id:"w39", cat:"numbers", en:"One", tl:"Isa", th:"หนึ่ง", ph:"nùeng", note:"Becomes เอ็ด (èt) at the end of compound numbers: 21 = yîi-sìp èt."},
+  {id:"w40", cat:"numbers", en:"Two", tl:"Dalawa", th:"สอง", ph:"sǒrng", note:"Becomes ยี่ (yîi) in 20: ยี่สิบ."},
+  {id:"w41", cat:"numbers", en:"Three", tl:"Tatlo", th:"สาม", ph:"sǎam", note:""},
+  {id:"w42", cat:"numbers", en:"Four", tl:"Apat", th:"สี่", ph:"sìi", note:""},
+  {id:"w43", cat:"numbers", en:"Five", tl:"Lima", th:"ห้า", ph:"hâa", note:""},
+  {id:"w44", cat:"numbers", en:"Six", tl:"Anim", th:"หก", ph:"hòk", note:""},
+  {id:"w45", cat:"numbers", en:"Seven", tl:"Pito", th:"เจ็ด", ph:"jèt", note:""},
+  {id:"w46", cat:"numbers", en:"Eight", tl:"Walo", th:"แปด", ph:"pèet", note:""},
+  {id:"w47", cat:"numbers", en:"Nine", tl:"Siyam", th:"เก้า", ph:"gâo", note:""},
+  {id:"w48", cat:"numbers", en:"Ten", tl:"Sampu", th:"สิบ", ph:"sìp", note:""},
+  {id:"w49", cat:"numbers", en:"Eleven", tl:"Labing-isa", th:"สิบเอ็ด", ph:"sìp-èt", note:""},
+  {id:"w50", cat:"numbers", en:"Twenty", tl:"Dalawampu", th:"ยี่สิบ", ph:"yîi-sìp", note:""},
+  {id:"w51", cat:"numbers", en:"Fifty", tl:"Limbampu", th:"ห้าสิบ", ph:"hâa-sìp", note:""},
+  {id:"w52", cat:"numbers", en:"Hundred", tl:"Daan", th:"ร้อย", ph:"róoi", note:""},
+  {id:"w53", cat:"numbers", en:"Thousand", tl:"Libo", th:"พัน", ph:"paan", note:""},
+  {id:"w54", cat:"numbers", en:"Ten thousand", tl:"Sampung libo", th:"หมื่น", ph:"mùen", note:""},
+  {id:"w55", cat:"numbers", en:"Half", tl:"Kalahati", th:"ครึ่ง", ph:"khûeng", note:""},
+  {id:"w56", cat:"numbers", en:"Money", tl:"Pera", th:"เงิน", ph:"ngoen", note:""},
+  {id:"w57", cat:"numbers", en:"Baht (Thai peso)", tl:"Baht", th:"บาท", ph:"bàat", note:"1 PHP ≈ 0.55 THB (check current rate). Say the number + บาท."},
+  {id:"w58", cat:"numbers", en:"Expensive", tl:"Mahal", th:"แพง", ph:"phaeng", note:"แพงไป (phaeng bpai) = 'sobrang mahal!'"},
+  {id:"w59", cat:"numbers", en:"Cheap", tl:"Mura", th:"ถูก", ph:"thùk", note:"Also means 'correct' in Thai!"},
+  {id:"w60", cat:"numbers", en:"Discount / Sale", tl:"Tawad / Sale", th:"ลดราคา", ph:"lót raa-khaa", note:""},
+
+  /* --- Time & Days --- */
+  {id:"w61", cat:"time", en:"Now", tl:"Ngayon", th:"ตอนนี้", ph:"toon-níi", note:""},
+  {id:"w62", cat:"time", en:"Today", tl:"Ngayong araw", th:"วันนี้", ph:"wan-níi", note:""},
+  {id:"w63", cat:"time", en:"Tomorrow", tl:"Bukas", th:"พรุ่งนี้", ph:"phrûng-níi", note:""},
+  {id:"w64", cat:"time", en:"Yesterday", tl:"Kahapon", th:"เมื่อวาน", ph:"mûea-waan", note:""},
+  {id:"w65", cat:"time", en:"Later", tl:"Mamaya", th:"ทีหลัง", ph:"thii-lǎng", note:""},
+  {id:"w66", cat:"time", en:"Morning", tl:"Umaga", th:"เช้า", ph:"cháo", note:""},
+  {id:"w67", cat:"time", en:"Afternoon", tl:"Hapon (oras)", th:"ตอนบ่าย", ph:"toon-bài", note:""},
+  {id:"w68", cat:"time", en:"Evening", tl:"Gabi (maaga)", th:"ตอนเย็น", ph:"toon-yen", note:""},
+  {id:"w69", cat:"time", en:"Night", tl:"Gabi", th:"กลางคืน", ph:"glaang-khûen", note:""},
+  {id:"w70", cat:"time", en:"What time is it?", tl:"Anong oras na?", th:"กี่โมงแล้ว", ph:"gìi moong láew", note:""},
+  {id:"w71", cat:"time", en:"O'clock", tl:"Alas-", th:"โมง", ph:"moong", note:"3 o'clock = สามโมง (sǎam moong)."},
+  {id:"w72", cat:"time", en:"Monday", tl:"Lunes", th:"วันจันทร์", ph:"wan-jan", note:"จันทร์ = moon (like 'Lunes' from luna!)."},
+  {id:"w73", cat:"time", en:"Tuesday", tl:"Martes", th:"วันอังคาร", ph:"wan-ang-khaan", note:""},
+  {id:"w74", cat:"time", en:"Wednesday", tl:"Miyerkules", th:"วันพุธ", ph:"wan-phút", note:""},
+  {id:"w75", cat:"time", en:"Thursday", tl:"Huwebes", th:"วันพฤหัสบดี", ph:"wan-phá-rú-hàt", note:""},
+  {id:"w76", cat:"time", en:"Friday", tl:"Biyernes", th:"วันศุกร์", ph:"wan-sùk", note:"Same ศุกร์ as สุขุม — sounds like 'sabog' no wait, like 'suk'."},
+  {id:"w77", cat:"time", en:"Saturday", tl:"Sabado", th:"วันเสาร์", ph:"wan-sǎo", note:""},
+  {id:"w78", cat:"time", en:"Sunday", tl:"Linggo", th:"วันอาทิตย์", ph:"wan-aa-thít", note:""},
+
+  /* --- Greetings & Social --- */
+  {id:"w79", cat:"greetings", en:"Yes", tl:"Oo", th:"ใช่", ph:"châi", note:"Also just ครับ/ค่ะ (khráp/khâ) as a soft 'oo po'."},
+  {id:"w80", cat:"greetings", en:"No / Not", tl:"Hindi", th:"ไม่ใช่", ph:"mâi châi", note:"ไม่ (mâi) + verb = 'hindi': ไม่เอา (mâi ao) = ayoko."},
+  {id:"w81", cat:"greetings", en:"I don't understand", tl:"Hindi ko maintindihan", th:"ไม่เข้าใจ", ph:"mâi kháo-jai", note:"SUPER useful. Add ครับ/ค่ะ."},
+  {id:"w82", cat:"greetings", en:"Do you speak English?", tl:"Marunong ka mag-English?", th:"พูดภาษาอังกฤษได้ไหม", ph:"phûut phaa-sǎa ang-grìt dâi mǎi", note:""},
+  {id:"w83", cat:"greetings", en:"Please speak slowly", tl:"Pakisalita nang dahan-dahan", th:"พูดช้าๆ หน่อย", ph:"phûut cháa-cháa nòi", note:""},
+  {id:"w84", cat:"greetings", en:"Can you help me?", tl:"Pwede mo ba akong tulungan?", th:"ช่วยหน่อยได้ไหม", ph:"chûay nòi dâi mǎi", note:"ช่วย (chûay) = tulong."},
+  {id:"w85", cat:"greetings", en:"Excuse me / Sorry", tl:"Excuse me / Pasensya na", th:"ขอโทษ", ph:"khǒr thôot", note:"One word for both! Like 'Pasensya na po'."},
+  {id:"w86", cat:"greetings", en:"I'm Filipino", tl:"Pilipino ako", th:"ผมเป็นคนฟิลิปปินส์", ph:"phǒm pen khon fi-líp-pin", note:"Female: ดิฉันเป็นคนฟิลิปปินส์. Thais love Filipinos — instant karaoke bond!"},
+  {id:"w87", cat:"greetings", en:"I don't know", tl:"Hindi ko alam", th:"ไม่รู้", ph:"mâi rúu", note:"Casual: ไม่รู้ๆ (mâi rúu rúu)."},
+  {id:"w88", cat:"greetings", en:"Maybe", tl:"Siguro", th:"อาจจะ", ph:"àat-jà", note:""},
+  {id:"w89", cat:"greetings", en:"Of course", tl:"Siyempre", th:"แน่นอน", ph:"nâe-non", note:""},
+  {id:"w90", cat:"greetings", en:"Wait a moment", tl:"Sandali lang", th:"รอสักครู่", ph:"roo sàk khruu", note:"รอ (roo) = hintay."},
+  {id:"w91", cat:"greetings", en:"Good luck!", tl:"Good luck!", th:"โชคดี!", ph:"chôok dii", note:""},
+  {id:"w92", cat:"greetings", en:"Congratulations!", tl:"Congratulations!", th:"ยินดีด้วย!", ph:"yin-dii dûay", note:""},
+  {id:"w93", cat:"greetings", en:"Take care!", tl:"Ingat!", th:"ดูแลตัวเองด้วย!", ph:"duu-lae tua-eng dûay", note:"Literally 'alagaan mo ang sarili mo' — same spirit as 'Ingat!'"},
+  {id:"w94", cat:"greetings", en:"Really?", tl:"Talaga?", th:"จริงเหรอ?", ph:"jing rǒe?", note:"จริง (jing) = totoo."},
+
+  /* --- Food & Dining --- */
+  {id:"w95", cat:"food", en:"Rice", tl:"Kanin", th:"ข้าว", ph:"khâao", note:"Also means 'meal' — กินข้าว = kumain."},
+  {id:"w96", cat:"food", en:"Pad Thai", tl:"Pad Thai", th:"ผัดไทย", ph:"phàt thai", note:"The classic! Say it 'pàt-tai', not 'pad thai'.", },
+  {id:"w97", cat:"food", en:"Mango sticky rice", tl:"Mangga at malagkit", th:"ข้าวเหนียวมะม่วง", ph:"khâao niao ma-mûang", note:"The famous dessert — khâao niao ma-mûang."},
+  {id:"w98", cat:"food", en:"Sweet", tl:"Matamis", th:"หวาน", ph:"wǎan", note:""},
+  {id:"w99", cat:"food", en:"Sour", tl:"Maasim", th:"เปรี้ยว", ph:"prîeow", note:""},
+  {id:"w100", cat:"food", en:"Salty", tl:"Maalat", th:"เค็ม", ph:"khem", note:""},
+  {id:"w101", cat:"food", en:"Very spicy!", tl:"Sobrang anghang!", th:"เผ็ดมาก!", ph:"phèt mâak!", note:"เผ็ดนิดหน่อย = konting anghang lang."},
+  {id:"w102", cat:"food", en:"No ice, please", tl:"Walang yelo po", th:"ไม่ใส่น้ำแข็ง", ph:"mâi sài náam-khèng", note:"Thai ice is HUGE — order no ice if you want more drink!"},
+  {id:"w103", cat:"food", en:"Ice", tl:"Yelo", th:"น้ำแข็ง", ph:"náam-khèng", note:""},
+  {id:"w104", cat:"food", en:"I'm vegetarian", tl:"Vegetarian ako", th:"ผมกินเจ", ph:"phǒm gin jay", note:"เจ (jay) = strict vegetarian (walang karne/itlog). Female: ดิฉันกินเจ."},
+  {id:"w105", cat:"food", en:"I'm allergic", tl:"May allergy ako", th:"ผมแพ้", ph:"phǒm pháe", note:"แพ้กุ้ง (pháe gûng) = allergic sa hipon."},
+  {id:"w106", cat:"food", en:"Fruit", tl:"Prutas", th:"ผลไม้", ph:"phǒn-la-mái", note:""},
+  {id:"w107", cat:"food", en:"Beer", tl:"Beer", th:"เบียร์", ph:"bia", note:""},
+  {id:"w108", cat:"food", en:"Spoon", tl:"Kutsara", th:"ช้อน", ph:"chóon", note:""},
+  {id:"w109", cat:"food", en:"Fork", tl:"Tinidor", th:"ส้อม", ph:"sôm", note:""},
+  {id:"w110", cat:"food", en:"Chopsticks", tl:"Chopsticks", th:"ตะเกียบ", ph:"tà-giàp", note:""},
+  {id:"w111", cat:"food", en:"Breakfast", tl:"Almusal", th:"อาหารเช้า", ph:"aa-hǎan cháo", note:""},
+  {id:"w112", cat:"food", en:"Lunch", tl:"Tanghalian", th:"อาหารเที่ยง", ph:"aa-hǎan thîang", note:""},
+  {id:"w113", cat:"food", en:"Dinner", tl:"Hapunan", th:"อาหารเย็น", ph:"aa-hǎan yen", note:""},
+  {id:"w114", cat:"food", en:"Street food", tl:"Pagkain sa kalsada", th:"อาหารข้างทาง", ph:"aa-hǎan khâang thaang", note:""},
+
+  /* --- Transport & Places --- */
+  {id:"w115", cat:"transport", en:"Airport", tl:"Paliparan", th:"สนามบิน", ph:"sà-nǎam bin", note:""},
+  {id:"w116", cat:"transport", en:"Hotel", tl:"Hotel", th:"โรงแรม", ph:"roong-raem", note:""},
+  {id:"w117", cat:"transport", en:"Motorbike taxi", tl:"Motorcycle taxi", th:"มอเตอร์ไซค์", ph:"môr-ter-sai", note:"In Bangkok they call it 'môr-sai' (มอไซค์)."},
+  {id:"w118", cat:"transport", en:"Tuk-tuk", tl:"Tuk-tuk", th:"ตุ๊กตุ๊ก", ph:"túk-túk", note:"Agree on the price BEFORE riding!"},
+  {id:"w119", cat:"transport", en:"Ticket", tl:"Ticket", th:"ตั๋ว", ph:"tǔa", note:""},
+  {id:"w120", cat:"transport", en:"Near", tl:"Malapit", th:"ใกล้", ph:"glâi", note:""},
+  {id:"w121", cat:"transport", en:"Far", tl:"Malayo", th:"ไกล", ph:"glai", note:"Same spelling family as ใกล้ but different tone!"},
+  {id:"w122", cat:"transport", en:"Here", tl:"Dito", th:"ที่นี่", ph:"thîi-níi", note:""},
+  {id:"w123", cat:"transport", en:"There", tl:"Doon", th:"ที่นั่น", ph:"thîi-nán", note:""},
+  {id:"w124", cat:"transport", en:"I want to go to…", tl:"Pupunta ako sa…", th:"ผมอยากไป…", ph:"phǒm yàk bpai…", note:"Female: ดิฉันอยากไป…"},
+  {id:"w125", cat:"transport", en:"How long does it take?", tl:"Gaano katagal?", th:"ใช้เวลานานไหม", ph:"chái we-laa naan mǎi", note:""},
+
+  /* --- Shopping & Bargaining --- */
+  {id:"w126", cat:"shopping", en:"Just looking", tl:"Tumingin lang", th:"ดูๆ เฉยๆ", ph:"duu-duu chǒee-chǒee", note:"Perfect response to 'magkano?' pressure when window shopping."},
+  {id:"w127", cat:"shopping", en:"I'll take this", tl:"Kukunin ko ito", th:"เอาอันนี้", ph:"ao an-níi", note:"เอา (ao) = gusto ko/gagamitin."},
+  {id:"w128", cat:"shopping", en:"Can you lower the price?", tl:"Pwede po bang tawad?", th:"ลดหน่อยได้ไหม", ph:"lót nòi dâi mǎi", note:"Smile when you say it — kreng jai style bargaining works!"},
+  {id:"w129", cat:"shopping", en:"Cash", tl:"Cash", th:"เงินสด", ph:"ngoen sòt", note:""},
+  {id:"w130", cat:"shopping", en:"Credit / debit card", tl:"Card", th:"บัตรเครดิต", ph:"bàt khree-dìt", note:""},
+  {id:"w131", cat:"shopping", en:"Size", tl:"Laki", th:"ไซซ์", ph:"sai", note:""},
+  {id:"w132", cat:"shopping", en:"Shirt / top", tl:"Damit (itaas)", th:"เสื้อ", ph:"sûea", note:""},
+  {id:"w133", cat:"shopping", en:"Pants", tl:"Pantalon", th:"กางเกง", ph:"gaang-geeng", note:""},
+  {id:"w134", cat:"shopping", en:"Shoes", tl:"Sapatos", th:"รองเท้า", ph:"roong-tháo", note:""},
+  {id:"w135", cat:"shopping", en:"Big", tl:"Malaki", th:"ใหญ่", ph:"yài", note:""},
+  {id:"w136", cat:"shopping", en:"Small", tl:"Maliit", th:"เล็ก", ph:"lèk", note:""},
+  {id:"w137", cat:"shopping", en:"Open", tl:"Bukas (nakabukas)", th:"เปิด", ph:"pòet", note:""},
+  {id:"w138", cat:"shopping", en:"Closed", tl:"Sarado", th:"ปิด", ph:"pìt", note:""},
+
+  /* --- Dating & Social --- */
+  {id:"w139", cat:"dating", en:"You're beautiful", tl:"Ang ganda mo", th:"คุณสวยมาก", ph:"khun sǔay mâak", note:""},
+  {id:"w140", cat:"dating", en:"You're handsome", tl:"Ang gwapo mo", th:"คุณหล่อมาก", ph:"khun lǒr mâak", note:""},
+  {id:"w141", cat:"dating", en:"I like you", tl:"Gusto kita", th:"ผมชอบคุณ", ph:"phǒm chôrp khun", note:"ชอบ (chôrp) = like/gusto."},
+  {id:"w142", cat:"dating", en:"I miss you", tl:"Namimiss kita", th:"ผมคิดถึงคุณ", ph:"phǒm khít tǔeng khun", note:"คิดถึง (khít tǔeng) = naiisip kita."},
+  {id:"w143", cat:"dating", en:"Love", tl:"Pag-ibig / Mahal", th:"รัก", ph:"rák", note:"Yes — same word as Tagalog 'mahal'!"},
+  {id:"w144", cat:"dating", en:"Girlfriend / Boyfriend", tl:"Jowa / Kasintahan", th:"แฟน", ph:"faen", note:"One word for both! เฟส (like Tagalog 'jowa' vibes)."},
+  {id:"w145", cat:"dating", en:"Are you single?", tl:"Single ka ba?", th:"โสดไหม", ph:"sòht mǎi", note:""},
+  {id:"w146", cat:"dating", en:"Phone number", tl:"Cellphone number", th:"เบอร์โทร", ph:"ber-thor", note:""},
+  {id:"w147", cat:"dating", en:"Do you have LINE?", tl:"May LINE ka ba?", th:"มีไลน์ไหม", ph:"mii laai mǎi", note:"LINE is THE messaging app in Thailand."},
+  {id:"w148", cat:"dating", en:"Cute", tl:"Cute", th:"น่ารัก", ph:"nâ-rák", note:"Literally 'worth loving'."},
+  {id:"w149", cat:"dating", en:"Fun", tl:"Masaya / Astig", th:"สนุก", ph:"sà-nùk", note:""},
+
+  /* --- Emergencies --- */
+  {id:"w150", cat:"emergency", en:"Help!", tl:"Tulong!", th:"ช่วยด้วย!", ph:"chûay dûay!", note:""},
+  {id:"w151", cat:"emergency", en:"Police", tl:"Pulis", th:"ตำรวจ", ph:"tam-rùat", note:""},
+  {id:"w152", cat:"emergency", en:"Hospital", tl:"Ospital", th:"โรงพยาบาล", ph:"roong phá-yaa-baan", note:""},
+  {id:"w153", cat:"emergency", en:"Doctor", tl:"Doktor", th:"หมอ", ph:"mǒr", note:""},
+  {id:"w154", cat:"emergency", en:"I'm sick", tl:"May sakit ako", th:"ผมป่วย", ph:"phǒm pùay", note:"Female: ดิฉันป่วย."},
+  {id:"w155", cat:"emergency", en:"It hurts!", tl:"Masakit!", th:"เจ็บ!", ph:"jèp!", note:"หัวเจ็บ (hǔa jèp) = masakit ang ulo."},
+  {id:"w156", cat:"emergency", en:"Call an ambulance!", tl:"Tumawag ng ambulansya!", th:"เรียกรถพยาบาล!", ph:"rîak rót phá-yaa-baan!", note:""},
+  {id:"w157", cat:"emergency", en:"Call the police!", tl:"Tawagin ang pulis!", th:"เรียกตำรวจ!", ph:"rîak tam-rùat!", note:""},
+  {id:"w158", cat:"emergency", en:"I lost my passport", tl:"Nawala ang passport ko", th:"พาสปอร์ตหาย", ph:"paa-sòrt hǎay", note:"หาย (hǎay) = nawala."},
+  {id:"w159", cat:"emergency", en:"I lost my phone", tl:"Nawala ang cellphone ko", th:"มือถือหาย", ph:"mûe-thǔe hǎay", note:""},
+  {id:"w160", cat:"emergency", en:"Where is the toilet?", tl:"Nasaan ang banyo?", th:"ห้องน้ำอยู่ที่ไหน", ph:"hôong-náam yùu thîi nǎi", note:"ห้องน้ำ (hôong-náam) = 'water room'."}
+];
+
 function allPhrases(){
-  return PHRASES.concat(EXTRA_PHRASES).concat(state.saved);
+  return PHRASES.concat(EXTRA_PHRASES).concat(MORE_PHRASES).concat(state.saved);
 }
 
 function offlineLookup(text){
@@ -2113,11 +2350,11 @@ function speakThai(text, rate){
   const hit = ttsBlobCache.get(key);
   if(hit){ playTtsBlob(hit, rate); return; }
   if(navigator.onLine === false){ speakLocal(text, rate, "th-TH"); return; }
-  fetch(API_PROXY_URL + "/tts", {
+  fetchT(API_PROXY_URL + "/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text: text, voice_id: getTtsVoiceId() || undefined })
-  }).then(r => {
+  }, 20000).then(r => {
     if(!r.ok) throw new Error("tts " + r.status);
     return r.blob();
   }).then(blob => {
@@ -2216,7 +2453,7 @@ function renderCatTabs(){
   wrap.innerHTML = CATS.map(c=>{
     const count = c.id === "saved"
       ? state.saved.length
-      : PHRASES.filter(p => p.cat === c.id).length;
+      : allPhrases().filter(p => p.cat === c.id).length;
     return '<button class="cat-tab' + (state.currentCat === c.id ? " on" : "") + '" data-cat="' + c.id + '">' +
       c.icon + " " + esc(c.label) + ' <span style="opacity:.6">' + count + "</span></button>";
   }).join("");
@@ -2479,7 +2716,7 @@ function renderQuizQ(){
     setTimeout(()=>speak(item.q.th, 0.85), 250);
   } else {
     qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script">' + esc(item.q.th) + "</div>" +
-      (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
+      '<div class="q-ph"><i>' + esc(item.q.ph || romanizeThai(item.q.th)) + "</i></div>";
   }
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   const wrap = document.getElementById("quizOpts");
@@ -3380,12 +3617,12 @@ document.getElementById("convoLangSeg").addEventListener("click", e=>{
   convoLang = b.dataset.clang;
   sfxClick();
   document.querySelectorAll("#convoLangSeg button").forEach(x=>x.classList.toggle("on", x === b));
-  document.getElementById("bottomBadge").textContent = convoLang === "tl_PH" ? "Ikaw — Tagalog" : "Ikaw — English";
+  document.getElementById("bottomBadge").textContent = convoLang === "tl_PH" ? "YOU — Tagalog" : "YOU — English";
 });
 document.getElementById("convoFlip").addEventListener("click", ()=>{
   sfxClick();
   convoFlipped = !convoFlipped;
-  document.getElementById("convoTop").classList.toggle("flipped", convoFlipped);
+  document.getElementById("convoThai").classList.toggle("flipped", convoFlipped);
 });
 document.getElementById("convoAutoSpeak").addEventListener("click", ()=>{
   convoAutoSpeak = !convoAutoSpeak;
@@ -3730,7 +3967,7 @@ function wireSubtabs(barId, keys){
     if(key === "trace" && typeof resizeTrace === "function") resizeTrace();
   });
 }
-wireSubtabs("learnTabs", ["tones", "trace", "culture"]);
+wireSubtabs("learnTabs", ["tones", "trace", "write", "culture"]);
 wireSubtabs("playTabs", ["rp", "deck"]);
 wireSubtabs("toolsTabs", ["sound", "decode"]);
 
@@ -4601,7 +4838,7 @@ function renderMarathonQ(){
     '<div class="q-type">' + labels[item.mode] + "</div>";
   if(item.mode === "meaning"){
     html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
-      (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
+      '<div class="q-ph"><i>' + esc(item.q.ph || romanizeThai(item.q.th)) + "</i></div>";
   } else if(item.mode === "listening"){
     html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">Tap “🎧 Replay audio” kung na-miss mo</div>';
   } else if(item.mode === "rev"){
@@ -4616,11 +4853,13 @@ function renderMarathonQ(){
   document.getElementById("quizQuestion").innerHTML = html;
   document.getElementById("quizProgress").style.width = Math.min(100, Math.round(quiz.idx / quiz.questions.length * 100)) + "%";
   const showThai = item.mode === "rev" || item.mode === "lrev" || item.mode === "roman";
+  const optRoman = item.mode === "rev" || item.mode === "lrev";
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i)=>
     '<button class="opt-btn" data-qi="' + i + '">' +
       (showThai
-        ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>"
+        ? '<span class="thai-font" style="font-size:1.3rem">' + esc(o.th) + "</span>" +
+          (optRoman ? '<br><span style="font-size:.8rem;opacity:.78"><i>' + esc(o.ph || romanizeThai(o.th)) + "</i></span>" : "")
         : (o.en ? "" + esc(o.en) : "") + (o.en && o.tl ? "<br>" : "") + (o.tl ? "" + esc(o.tl) : "")) +
     "</button>"
   ).join("");
@@ -4629,6 +4868,213 @@ function renderMarathonQ(){
 }
 document.getElementById("startMarathon").addEventListener("click", ()=>startQuiz("marathon"));
 renderMarathonStats();
+
+/* ============================================================
+   LEARN TO WRITE THAI (alphabet + trace + drill)
+   ============================================================ */
+const WRITE_LETTERS = [
+ {ch:"ก",name:"Ko Kai",mean:"manok",cls:"M",sound:"g — parang 'g' sa 'gayon', walang malakas na hininga",ex:"ไก่",exr:"gai"},
+ {ch:"ข",name:"Kho Khai",mean:"itlog",cls:"H",sound:"kh — 'k' na may hangin (aspirated)",ex:"ไข่",exr:"khai"},
+ {ch:"ฃ",name:"Kho Khuat",mean:"bote (luma/bihira na)",cls:"H",sound:"kh — may hangin; halos hindi na ginagamit",ex:"ขวด",exr:"khuat"},
+ {ch:"ค",name:"Kho Khwai",mean:"kalabaw",cls:"L",sound:"kh — may hangin",ex:"ควาย",exr:"khwai"},
+ {ch:"ฅ",name:"Kho Khon",mean:"tao (luma/bihira na)",cls:"L",sound:"kh — may hangin; halos hindi na ginagamit",ex:"คน",exr:"khon"},
+ {ch:"ฆ",name:"Kho Rakhang",mean:"kampana",cls:"L",sound:"kh — may hangin; bihira",ex:"ระฆัง",exr:"rakhang"},
+ {ch:"ง",name:"Ngo Ngu",mean:"ahas",cls:"L",sound:"ng — parang 'ng' sa 'ngipin', kahit sa SIMULA ng salita!",ex:"งู",exr:"ngu"},
+ {ch:"จ",name:"Cho Chan",mean:"plato",cls:"M",sound:"j — parang 'j' sa 'jacket'",ex:"จาน",exr:"jaan"},
+ {ch:"ฉ",name:"Cho Ching",mean:"simbalo (musika)",cls:"H",sound:"ch — may hangin",ex:"ฉิ่ง",exr:"ching"},
+ {ch:"ช",name:"Cho Chang",mean:"elepante",cls:"L",sound:"ch — halos walang hangin",ex:"ช้าง",exr:"chang"},
+ {ch:"ซ",name:"So So",mean:"kadena",cls:"L",sound:"s — parang 's' sa 'sabit'",ex:"โซ่",exr:"so"},
+ {ch:"ฌ",name:"Cho Cher",mean:"palumpong (bihira)",cls:"L",sound:"ch — pormal na salita lang",ex:"เฌอ",exr:"cher"},
+ {ch:"ญ",name:"Yo Ying",mean:"babae",cls:"L",sound:"y — parang 'y' sa 'yes'; may kambal na ย",ex:"หญิง",exr:"ying"},
+ {ch:"ฎ",name:"Do Chada",mean:"korona (bihira)",cls:"M",sound:"d — pormal na salita lang",ex:"ชฎา",exr:"chada"},
+ {ch:"ฏ",name:"To Patak",mean:"sibat (bihira)",cls:"M",sound:"t — pormal na salita lang",ex:"ปฏัก",exr:"patak"},
+ {ch:"ฐ",name:"Tho Than",mean:"pedestal/haligi",cls:"H",sound:"th — 't' na may hangin",ex:"ฐาน",exr:"than"},
+ {ch:"ฑ",name:"Tho Montho",mean:"pangalan ng diwata (bihira)",cls:"L",sound:"th o d — pormal na salita lang",ex:"มณโฑ",exr:"montho"},
+ {ch:"ฒ",name:"Tho Phuthao",mean:"matanda (bihira)",cls:"L",sound:"th — pormal na salita lang",ex:"ผู้เฒ่า",exr:"phu thao"},
+ {ch:"ณ",name:"No Nen",mean:"seminarista",cls:"L",sound:"n — parang 'n' sa 'namnam'; kambal ng น",ex:"เณร",exr:"nen"},
+ {ch:"ด",name:"Do Dek",mean:"bata",cls:"M",sound:"d — parang 'd' sa 'daliri'",ex:"เด็ก",exr:"dek"},
+ {ch:"ต",name:"To Tao",mean:"pagong",cls:"M",sound:"t — parang 't' sa 'tao' (un na un!)",ex:"เต่า",exr:"tao"},
+ {ch:"ถ",name:"Tho Thung",mean:"supot",cls:"H",sound:"th — 't' na may hangin",ex:"ถุง",exr:"thung"},
+ {ch:"ท",name:"Tho Thahan",mean:"sundalo",cls:"L",sound:"th — 't' na may hangin",ex:"ทหาร",exr:"thahan"},
+ {ch:"ธ",name:"Tho Thong",mean:"watawat (bihira)",cls:"L",sound:"th — pormal na salita lang",ex:"ธง",exr:"thong"},
+ {ch:"น",name:"No Nu",mean:"daga",cls:"L",sound:"n — parang 'n' sa 'nanay'",ex:"หนู",exr:"nu"},
+ {ch:"บ",name:"Bo Baimai",mean:"dahon",cls:"M",sound:"b — parang 'b' sa 'bahay'",ex:"ใบไม้",exr:"bai mai"},
+ {ch:"ป",name:"Po Plaa",mean:"isda",cls:"M",sound:"p — parang 'p' sa 'palay'",ex:"ปลา",exr:"plaa"},
+ {ch:"ผ",name:"Pho Phueng",mean:"bubuyog",cls:"H",sound:"ph — 'p' na MALAKAS na hangin",ex:"ผึ้ง",exr:"phueng"},
+ {ch:"ฝ",name:"Fo Fa",mean:"takip",cls:"H",sound:"f — parang 'f' sa 'fond'",ex:"ฝา",exr:"fa"},
+ {ch:"พ",name:"Pho Phan",mean:"bandehado",cls:"L",sound:"ph — may hangin; ginagamit din sa English na 'p' (park = พาร์ค)",ex:"พาน",exr:"phan"},
+ {ch:"ฟ",name:"Fo Fan",mean:"ngipin",cls:"L",sound:"f — parang 'f' sa 'familiya'",ex:"ฟัน",exr:"fan"},
+ {ch:"ภ",name:"Pho Samphao",mean:"barkong Tsino (bihira)",cls:"L",sound:"ph — may hangin",ex:"สำเภา",exr:"samphao"},
+ {ch:"ม",name:"Mo Ma",mean:"kabayo",cls:"L",sound:"m — parang 'm' sa 'mama'",ex:"ม้า",exr:"ma"},
+ {ch:"ย",name:"Yo Yak",mean:"higante",cls:"L",sound:"y — parang 'y' sa 'yakap'",ex:"ยักษ์",exr:"yak"},
+ {ch:"ร",name:"Ro Ruea",mean:"bangka",cls:"L",sound:"r — rolling 'r'; sa casual na usapan madalas nagiging 'l'",ex:"เรือ",exr:"ruea"},
+ {ch:"ล",name:"Lo Ling",mean:"unggoy",cls:"L",sound:"l — parang 'l' sa 'lola'",ex:"ลิง",exr:"ling"},
+ {ch:"ว",name:"Wao Waen",mean:"singsing",cls:"L",sound:"w — parang 'w' sa 'walang'",ex:"แหวน",exr:"waen"},
+ {ch:"ศ",name:"So Sala",mean:"shrine (bihira)",cls:"H",sound:"s — pormal na salita lang",ex:"ศาล",exr:"san"},
+ {ch:"ษ",name:"So Ruesi",mean:"ermitanyo (bihira)",cls:"H",sound:"s — pormal na salita lang",ex:"ฤาษี",exr:"ruesi"},
+ {ch:"ส",name:"So Suea",mean:"tigre",cls:"H",sound:"s — ito ang pinakakaraniwang 's'",ex:"เสือ",exr:"suea"},
+ {ch:"ห",name:"Ho Hip",mean:"kahon",cls:"H",sound:"h — parang 'h' sa 'hangin'; kapag nasa unahan ng consonant, NAKATAGO ito pero nagtataas ng tone!",ex:"หีบ",exr:"hip"},
+ {ch:"ฬ",name:"Lo Chula",mean:"(royal/bihira)",cls:"L",sound:"l — pormal/royal na salita lang",ex:"จุฬา",exr:"chula"},
+ {ch:"อ",name:"O Ang",mean:"palanggana",cls:"M",sound:"o — at 'lolo' ng mga vowel: ginagamit na batayan kapag walang consonant ang vowel",ex:"อ่าง",exr:"ang"},
+ {ch:"ฮ",name:"Ho Nokhuk",mean:"ibon (owl)",cls:"L",sound:"h — bihira",ex:"นกฮูก",exr:"nok huk"}
+];
+const WRITE_VOWELS = [
+ {ch:"ะ",name:"Sara A",rom:"a",hint:"maikling 'a'",ex:"มะนาว",exr:"manao (dayap)"},
+ {ch:"า",name:"Sara Aa",rom:"aa",hint:"mahabang 'aa'",ex:"มา",exr:"maa (dumarating)"},
+ {ch:"ิ",name:"Sara I",rom:"i",hint:"maikling 'i'",ex:"ใน",exr:"nai (sa loob)"},
+ {ch:"ี",name:"Sara Ii",rom:"ii",hint:"mahabang 'ii'",ex:"ดี",exr:"dii (mabuti)"},
+ {ch:"ึ",name:"Sara Ue",rom:"ue",hint:"parang 'u' na nakanguso, maikli",ex:"ผึ้ง",exr:"phueng (bubuyog)"},
+ {ch:"ื",name:"Sara Uee",rom:"uee",hint:"mahabang 'ue'",ex:"ดื่ม",exr:"duem (uminom)"},
+ {ch:"ุ",name:"Sara U",rom:"u",hint:"maikling 'u'",ex:"คุณ",exr:"khun (ikaw / po)"},
+ {ch:"ู",name:"Sara Uu",rom:"uu",hint:"mahabang 'uu'",ex:"ดู",exr:"duu (tingnan)"},
+ {ch:"เ",name:"Sara E",rom:"e",hint:"'e' sa 'ewan'",ex:"เป็น",exr:"pen (ay / maging)"},
+ {ch:"แ",name:"Sara Ae",rom:"ae",hint:"mas bukas na 'e' (parang 'bet' na mahaba)",ex:"แม่",exr:"mae (nanay)"},
+ {ch:"โ",name:"Sara O",rom:"o",hint:"'o' sa 'oso'",ex:"โต",exr:"to (malaki)"},
+ {ch:"ใ",name:"Sara Ai Mai Muan",rom:"ai",hint:"'ai' — 20 salita lang ang gumagamit nito",ex:"ใจ",exr:"jai (puso / loob)"},
+ {ch:"ไ",name:"Sara Ai Mai Malai",rom:"ai",hint:"'ai' — karaniwan",ex:"ไก่",exr:"gai (manok)"},
+ {ch:"ำ",name:"Sara Am",rom:"am",hint:"'am' — may nakatagong ม sa loob",ex:"น้ำ",exr:"naam (tubig)"}
+];
+let writeLearned = (()=>{
+  try{ return new Set(JSON.parse(localStorage.getItem("jt_write") || "[]")); }
+  catch(e){ return new Set(); }
+})();
+function writeSave(){ localStorage.setItem("jt_write", JSON.stringify(Array.from(writeLearned))); }
+function writeClassInfo(c){
+  if(c === "M") return {lbl:"Middle class", tip:"Live syllable = Mid tone. Ito ang 'gitna' — walang kakaibang rule sa tone marks."};
+  if(c === "H") return {lbl:"High class", tip:"Live = Rising tone · Dead = Low tone (kapag walang tone mark)."};
+  return {lbl:"Low class", tip:"Live = Mid tone · Dead = High o Falling tone (kapag walang tone mark)."};
+}
+function writeTileHTML(l, kind){
+  const learned = writeLearned.has(l.ch);
+  return '<button class="write-tile' + (learned ? " learned" : "") + '" data-wch="' + esc(l.ch) + '" data-wkind="' + kind + '">' +
+    (learned ? '<span class="w-done">✔</span>' : "") + esc(l.ch) +
+    '<span class="w-rom">' + esc(kind === "v" ? l.rom : l.name.split(" ")[0].toLowerCase()) + "</span></button>";
+}
+function renderWrite(){
+  const grid = document.getElementById("writeGrid");
+  const vgrid = document.getElementById("writeVowels");
+  grid.innerHTML = WRITE_LETTERS.map(l=>writeTileHTML(l, "c")).join("");
+  vgrid.innerHTML = WRITE_VOWELS.map(l=>writeTileHTML(l, "v")).join("");
+  const n = WRITE_LETTERS.filter(l=>writeLearned.has(l.ch)).length;
+  document.getElementById("writeProgFill").style.width = Math.round(n / WRITE_LETTERS.length * 100) + "%";
+  document.getElementById("writeProgLbl").textContent = n + " / " + WRITE_LETTERS.length;
+  grid.querySelectorAll(".write-tile").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick(); writeShow(b.dataset.wch, b.dataset.wkind);
+  }));
+  vgrid.querySelectorAll(".write-tile").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick(); writeShow(b.dataset.wch, b.dataset.wkind);
+  }));
+}
+function writeShow(ch, kind){
+  const list = kind === "v" ? WRITE_VOWELS : WRITE_LETTERS;
+  const l = list.find(x=>x.ch === ch);
+  if(!l) return;
+  const learned = writeLearned.has(ch);
+  const isV = kind === "v";
+  const cls = isV ? null : writeClassInfo(l.cls);
+  let html = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+    '<span class="write-big">' + esc(l.ch) + "</span>" +
+    "<div><div style='font-weight:800'>" + esc(l.name) + (isV ? "" : " — " + esc(l.mean)) + "</div>" +
+    '<div class="muted" style="font-size:.85rem"><i>' + esc(isV ? l.hint : l.sound) + "</i></div>" +
+    (cls ? '<div style="margin-top:6px"><span class="write-class">' + esc(cls.lbl) + '</span> <span class="muted" style="font-size:.78rem">' + esc(cls.tip) + "</span></div>" : "") +
+    "</div></div>" +
+    '<div class="write-ex"><b class="thai-font" style="font-size:1.25rem">' + esc(l.ex) + '</b> <i class="muted">' + esc(l.exr) + "</i> " +
+    '<button class="chip-btn" data-wspeak="' + esc(l.ex) + '">🔊</button> ' +
+    '<button class="chip-btn" data-wslow="' + esc(l.ex) + '">🐢</button></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
+      '<button class="btn btn-ghost btn-sm" id="writeTraceBtn">✍️ Practice writing</button>' +
+      '<button class="btn ' + (learned ? "btn-ghost" : "btn-primary") + ' btn-sm" id="writeLearnBtn">' + (learned ? "✔ Natutunan na" : "✔ Mark as learned") + "</button>" +
+    "</div>";
+  const det = document.getElementById("writeDetail");
+  det.innerHTML = html;
+  det.style.display = "block";
+  det.querySelectorAll("[data-wspeak]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.wspeak, 1.0, "th-TH"); }));
+  det.querySelectorAll("[data-wslow]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(b.dataset.wslow, 0.7, "th-TH"); }));
+  det.querySelector("#writeTraceBtn").addEventListener("click", ()=>{ sfxClick(); writePractice(ch); });
+  det.querySelector("#writeLearnBtn").addEventListener("click", ()=>writeToggle(ch));
+}
+function writeToggle(ch){
+  if(writeLearned.has(ch)){
+    writeLearned.delete(ch);
+  } else {
+    writeLearned.add(ch);
+    addXp(10);
+    sfxSuccess();
+    toast("Galing! +10 XP 📝");
+  }
+  writeSave();
+  renderWrite();
+  const det = document.getElementById("writeDetail");
+  if(det.style.display !== "none" && det.innerHTML){
+    const kind = WRITE_VOWELS.some(v=>v.ch === ch) ? "v" : "c";
+    writeShow(ch, kind);
+  }
+}
+function writePractice(ch){
+  const sel = document.getElementById("traceChar");
+  let has = false;
+  for(const o of sel.options){ if(o.value === ch){ has = true; break; } }
+  if(!has){
+    const opt = document.createElement("option");
+    opt.value = ch; opt.textContent = ch;
+    sel.appendChild(opt);
+  }
+  sel.value = ch;
+  document.getElementById("traceGuide").textContent = ch;
+  traceClearAll();
+  const btn = document.querySelector('#learnTabs button[data-lt="trace"]');
+  if(btn) btn.click();
+  if(typeof resizeTrace === "function") setTimeout(resizeTrace, 50);
+  toast("Practice mo ang " + ch + " — sundan ang guide!");
+}
+let writeDrill = null;
+function writeDrillStart(){
+  const picks = shuffle(WRITE_LETTERS.slice()).slice(0, 6);
+  writeDrill = { items: picks, idx: 0, correct: 0 };
+  renderWriteDrillQ();
+}
+function renderWriteDrillQ(){
+  const wrap = document.getElementById("writeDrill");
+  if(!writeDrill || writeDrill.idx >= writeDrill.items.length){
+    wrap.innerHTML = '<p style="font-size:.95rem;font-weight:700">🏁 Tapos na! ' + writeDrill.correct + " / " + writeDrill.items.length + " ang tama.</p>" +
+      '<button class="btn btn-primary btn-sm" id="writeDrillAgain" style="margin-top:8px">🔄 Ulitin</button>';
+    document.getElementById("writeDrillAgain").addEventListener("click", ()=>{ sfxClick(); writeDrillStart(); });
+    return;
+  }
+  const item = writeDrill.items[writeDrill.idx];
+  const others = shuffle(WRITE_LETTERS.filter(l=>l.ch !== item.ch)).slice(0, 3);
+  writeDrill.opts = shuffle([item].concat(others));
+  writeDrill.answer = item.ch;
+  wrap.innerHTML = '<p style="font-size:.95rem">Alin ang letra ng <b>"' + esc(item.mean) + '"</b> (' + esc(item.name.toLowerCase()) + ')?</p>' +
+    '<div style="font-size:.78rem;color:var(--text-muted);margin:2px 0 8px">Tanong ' + (writeDrill.idx + 1) + " / " + writeDrill.items.length + "</div>" +
+    '<div class="write-grid">' +
+      writeDrill.opts.map(o=>'<button class="write-tile" data-wd="' + esc(o.ch) + '">' + esc(o.ch) + '<span class="w-rom">' + esc(o.name.split(" ")[0].toLowerCase()) + "</span></button>").join("") +
+    "</div>";
+  wrap.querySelectorAll("[data-wd]").forEach(b=>b.addEventListener("click", ()=>writeDrillAnswer(b)));
+}
+function writeDrillAnswer(btn){
+  if(!writeDrill || writeDrill.locked) return;
+  writeDrill.locked = true;
+  const correct = btn.dataset.wd === writeDrill.answer;
+  document.querySelectorAll("#writeDrill [data-wd]").forEach(b=>{
+    if(b.dataset.wd === writeDrill.answer) b.classList.add("correct");
+  });
+  if(correct){
+    writeDrill.correct++;
+    addXp(5);
+    sfxSuccess();
+  } else {
+    btn.classList.add("wrong");
+    sfxError();
+  }
+  setTimeout(()=>{
+    writeDrill.idx++;
+    writeDrill.locked = false;
+    renderWriteDrillQ();
+  }, correct ? 800 : 1300);
+}
+writeDrillStart();
+renderWrite();
 
 
 function goToView(target){
@@ -4755,7 +5201,29 @@ const I18N = {
     mvTools: "Tools",
     settingsTitle: "\u2699\uFE0F Settings",
     appLangLabel: "Wika ng app",
-    voiceLabel: "Boses ng speaker"
+    voiceLabel: "Boses ng speaker",
+    navTranslate: "Isalin", navBook: "Book", navCards: "Kards", navQuiz: "Quiz", navMore: "Higit pa",
+    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda Lahat ng phrases", fcFaves: "\u2b50 Favorites at na-save",
+    fcAgain: "\u274c ulit", fcFlip: "\ud83d\udd04 baliktarin", fcKnow: "\u2705 gets ko",
+    statXp: "\u2b50 kabuuang XP", statStreak: "\ud83d\udd25 streak", statBest: "\ud83c\udfc6 pinakamahabang streak",
+    statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae laro", statCoins: "\ud83e\ude99 coins",
+    qzTitle: "\ud83c\udfaf Quiz Mode",
+    qzIntro: "Pumili ng quiz. Bawat tamang sagot may XP \u2014 sunod-sunod na tama ay bonus points!",
+    qzMeaning: "\ud83d\udcd6 Meaning Quiz \u2014 Thai script \u2192 piliin ang kahulugan",
+    qzListening: "\ud83c\udfa7 Listening Quiz \u2014 makinig sa Thai, piliin ang kahulugan",
+    qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 buuin ang Thai sentence",
+    qzCloze: "\ud83d\udc42 Listening Cloze \u2014 pakinggan, punan ang blank",
+    qzReplay: "\ud83d\udd0a i-replay ang audio", qzEnd: "Tapusin ang quiz", qzAgain: "\ud83d\udd01 ulitin",
+    ltTones: "\ud83c\udfb5 Tones", ltTrace: "\u270d\ufe0f tracing", ltWrite: "\ud83d\udcdd sulat", ltCulture: "\ud83c\udf09 kultura",
+    ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
+    ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
+    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1\ufe0f burahin ang deck",
+    exportFaves: "\ud83d\udce4 kopyahin ang favorites backup",
+    genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
+    hideRoman: "\ud83d\ude48 itago ang romanization (advanced practice)",
+    pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
+    streetTalk: "\ud83d\udde3\ufe0f Street Talk (casual na Thai)",
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit"
   },
   en: {
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
@@ -4796,7 +5264,29 @@ const I18N = {
     mvTools: "Tools",
     settingsTitle: "\u2699\uFE0F Settings",
     appLangLabel: "App language",
-    voiceLabel: "Speaker voice"
+    voiceLabel: "Speaker voice",
+    navTranslate: "Translate", navBook: "Book", navCards: "Cards", navQuiz: "Quiz", navMore: "More",
+    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda All phrases", fcFaves: "\u2b50 Favorites & saved",
+    fcAgain: "\u274c Again", fcFlip: "\ud83d\udd04 Flip", fcKnow: "\u2705 Got it",
+    statXp: "\u2b50 Total XP", statStreak: "\ud83d\udd25 Streak", statBest: "\ud83c\udfc6 Best streak",
+    statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae Games played", statCoins: "\ud83e\ude99 Coins",
+    qzTitle: "\ud83c\udfaf Quiz Mode",
+    qzIntro: "Choose a quiz type. Correct answers earn XP \u2014 consecutive correct answers build your streak for bonus points!",
+    qzMeaning: "\ud83d\udcd6 Meaning Quiz \u2014 Thai script \u2192 pick the meaning",
+    qzListening: "\ud83c\udfa7 Listening Quiz \u2014 hear Thai, pick the meaning",
+    qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 build the Thai sentence",
+    qzCloze: "\ud83d\udc42 Listening Cloze \u2014 listen, fill in the blank",
+    qzReplay: "\ud83d\udd0a Replay audio", qzEnd: "End quiz", qzAgain: "\ud83d\udd01 Play again",
+    ltTones: "\ud83c\udfb5 Tones", ltTrace: "\u270d\ufe0f Tracing", ltWrite: "\ud83d\udcdd Write", ltCulture: "\ud83c\udf09 Culture",
+    ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
+    ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
+    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1\ufe0f Clear deck",
+    exportFaves: "\ud83d\udce4 Copy favorites backup",
+    genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
+    hideRoman: "\ud83d\ude48 Hide romanization (advanced practice)",
+    pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
+    streetTalk: "\ud83d\udde3\ufe0f Street Talk register (casual spoken Thai)",
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit"
   },
   th: {
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
@@ -4837,7 +5327,29 @@ const I18N = {
     mvTools: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D",
     settingsTitle: "\u2699\uFE0F \u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
     appLangLabel: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E41\u0E2D\u0E1B",
-    voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14"
+    voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
+    navTranslate: "แปล", navBook: "เล่ม", navCards: "บัตร", navQuiz: "แบบทดสอบ", navMore: "เพิ่มเติม",
+    fcTitle: "🃏 บัตรคำ", fcAll: "📚 ทุกประโยค", fcFaves: "⭐ รายการโปรด",
+    fcAgain: "❌ ไม่ทราบ", fcFlip: "🔄 พลิก", fcKnow: "✅ ทราบแล้ว",
+    statXp: "⭐ XP รวม", statStreak: "🔥 ต่อที", statBest: "🏆 สถิติสูงสุด",
+    statMarathon: "🏆 สถิติมาราทอน", statGames: "🎮 จำนวนเกม", statCoins: "🪙 เหรียญ",
+    qzTitle: "🎯 แบบทดสอบ",
+    qzIntro: "เลือกแบบทดสอบ — ตอบถูกได้ XP ตอบถูกต่อเนื่องได้โบนัส!",
+    qzMeaning: "📖 ทดสอบความหมาย — อ่านตัวอักษรไทย",
+    qzListening: "🎧 ทดสอบฟัง — ฟังภาษาไทยแล้วเลือกความหมาย",
+    qzScramble: "🧩 เรียงประโยคให้ถูกต้อง",
+    qzCloze: "👂 ฟังแล้วเติมคำที่หายไป",
+    qzReplay: "🔊 เปิดเสียงอีกครั้ง", qzEnd: "จบการทดสอบ", qzAgain: "🔁 เล่นอีกครั้ง",
+    ltTones: "🎵 วรรณยุกต์", ltTrace: "✍️ ลากตาม", ltWrite: "📝 เขียน", ltCulture: "🌉 วัฒนธรรม",
+    ptRp: "🎭 สมมติบทบาท", ptDeck: "🧠 บัตรทบทวน",
+    ttSound: "🔊 เสียงเรียกใช้", ttDecode: "🔍 ตัวถอดความหมาย",
+    deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "🗑️ ล้างบัตร",
+    exportFaves: "📤 คัดลอกรายการโปรดที่บันทึกไว้",
+    genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
+    hideRoman: "🙈 ซ่อนคำอ่านภาษาไทย",
+    pinoyPhon: "🍍 คำอ่านแบบฟิลิปินส์",
+    streetTalk: "🗣️ ภาษาพูดตามท้องถนน",
+    cvFlip: "🔄 พลิก", cvClear: "🗑️ ล้าง", cvExit: "✕ ออก"
   }
 };
 function applyAppLang(){
@@ -4853,6 +5365,17 @@ function applyAppLang(){
   const seg = document.getElementById("appLangSeg");
   if(seg) seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.alang === appLang));
   try{ localStorage.setItem(APP_LANG_KEY, appLang); }catch(_){ }
+  if(window.__jttRerender){
+    try{ renderCatTabs(); }catch(_){ }
+    try{ renderHistory(); }catch(_){ }
+    try{ renderWrite(); }catch(_){ }
+    try{ renderCulture(); }catch(_){ }
+    try{ renderSoundboard(); }catch(_){ }
+    try{ renderDecoder(); }catch(_){ }
+    try{ renderRpList(); }catch(_){ }
+    try{ renderFlashDeck(); }catch(_){ }
+    try{ statRender(); }catch(_){ }
+  }
 }
 const appLangSeg = document.getElementById("appLangSeg");
 if(appLangSeg){
@@ -4864,6 +5387,7 @@ if(appLangSeg){
     applyAppLang();
   });
 }
+window.__jttRerender = true;
 applyAppLang();
 
 const ttsVoiceInput = document.getElementById("ttsVoiceInput");
