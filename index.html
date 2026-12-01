@@ -601,10 +601,10 @@
         <div class="tagline">Tagalog • English • Thai · <span id="verChip" style="font-weight:800;opacity:.75"></span></div>
       </div>
     </div>
-    <span id="dailyPill" class="api-pill" style="display:none">🔥 0</span><span id="coinsPill" class="api-pill" style="display:none">🪙 0</span><span id="apiPill" class="api-pill offline">Offline</span>
-    <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app">📲</button>
-    <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme">🎨</button>
-    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
+    <span id="dailyPill" class="api-pill" style="display:none"><img src="./assets/ui/icons/ic_flame.svg" alt="" class="ui-ico-sm"> 0</span><span id="coinsPill" class="api-pill" style="display:none"><img src="./assets/ui/icons/ic_coin.svg" alt="" class="ui-ico-sm"> 0</span><span id="apiPill" class="api-pill offline">Offline</span>
+    <button class="icon-btn" id="installBtn" style="display:none" aria-label="Install app" title="Install app"><img src="./assets/ui/icons/ic_install.svg" alt="" class="ui-ico"></button>
+    <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Theme"><img src="./assets/ui/icons/ic_palette.svg" alt="" class="ui-ico"></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings"><img src="./assets/ui/icons/ic_settings.svg" alt="" class="ui-ico"></button>
   </div>
 </header>
 
@@ -683,10 +683,10 @@
       <div id="histBody" style="display:none;margin-top:12px">
         <div class="seg" id="histTabs" style="margin-bottom:10px">
           <button data-htab="recent" class="on"><span data-i18n="tabRecent">Recent</span></button>
-          <button data-htab="faves"><span data-i18n="tabFaves">⭐ Favorites</span></button>
+          <button data-htab="faves"><span data-i18n="tabFaves">Favorites</span></button>
         </div>
         <div id="histList"></div>
-        <button class="btn btn-danger btn-sm" id="clearRecentBtn" style="width:100%;margin-top:6px" data-i18n="clearRecent">🗑️ Clear Recent (keeps ⭐ favorites)</button>
+        <button class="btn btn-danger btn-sm" id="clearRecentBtn" style="width:100%;margin-top:6px"><img src="./assets/ui/icons/ic_trash.svg" alt="" class="ui-ico"><span data-i18n="clearRecent">Clear Recent (keeps favorites)</span></button>
       </div>
     </div>
 
@@ -701,47 +701,47 @@
   <!-- ==================== FLASHCARDS ==================== -->
   <section id="view-flashcards" class="view">
     <div class="card">
-      <h2 data-i18n="fcTitle">🃏 Flashcards</h2>
+      <h2 data-i18n="fcTitle">Flashcards</h2>
       <div class="deck-toggle">
         <div class="seg" id="deckSeg" style="flex:1">
-          <button data-deck="all" class="on" style="flex:1" data-i18n="fcAll">📚 All phrases</button>
-          <button data-deck="faves" style="flex:1" data-i18n="fcFaves">⭐ Favorites &amp; saved</button>
+          <button data-deck="all" class="on" style="flex:1"><img src="./assets/ui/icons/ic_deck.svg" alt="" class="ui-ico"><span data-i18n="fcAll">All phrases</span></button>
+          <button data-deck="faves" style="flex:1"><img src="./assets/ui/icons/ic_star.svg" alt="" class="ui-ico"><span data-i18n="fcFaves">Favorites &amp; saved</span></button>
         </div>
       </div>
       <div class="muted" id="deckInfo"></div>
     </div>
     <div class="flash-stage" id="flashStage"></div>
     <div class="flash-controls" id="flashControls">
-      <button class="btn btn-again" id="fcAgain" data-i18n="fcAgain">❌ Again</button>
-      <button class="btn btn-ghost" id="fcFlip" data-i18n="fcFlip">🔄 Flip</button>
-      <button class="btn btn-know" id="fcKnow" data-i18n="fcKnow">✅ Got it</button>
+      <button class="btn btn-again" id="fcAgain"><img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico"><span data-i18n="fcAgain">Again</span></button>
+      <button class="btn btn-ghost" id="fcFlip"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"><span data-i18n="fcFlip">Flip</span></button>
+      <button class="btn btn-know" id="fcKnow"><img src="./assets/ui/icons/ic_check.svg" alt="" class="ui-ico"><span data-i18n="fcKnow">Got it</span></button>
     </div>
   </section>
 
   <!-- ==================== QUIZ ==================== -->
   <section id="view-quiz" class="view">
     <div class="quiz-stats">
-      <div class="stat-box"><div class="stat-num" id="statXp">0</div><div class="stat-lbl" data-i18n="statXp">⭐ Total XP</div></div>
-      <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl" data-i18n="statStreak">🔥 Streak</div></div>
-      <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-lbl" data-i18n="statBest">🏆 Best streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="statXp">0</div><div class="stat-lbl" data-i18n="statXp">Total XP</div></div>
+      <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl" data-i18n="statStreak">Streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-lbl" data-i18n="statBest">Best streak</div></div>
     </div>
 
     <div class="card" id="quizStartCard">
-      <h2 data-i18n="qzTitle">🎯 Quiz Mode</h2>
+      <h2 data-i18n="qzTitle">Quiz Mode</h2>
       <p class="muted" style="margin-bottom:12px" data-i18n="qzIntro">Choose a quiz type. Correct answers earn XP — consecutive correct answers build your streak for bonus points!</p>
       <div style="display:grid;gap:9px">
-        <button class="btn btn-ghost" id="startMeaning" style="width:100%" data-i18n="qzMeaning">📖 Meaning Quiz — Thai script → pick the meaning</button>
-        <button class="btn btn-ghost" id="startListening" style="width:100%" data-i18n="qzListening">🎧 Listening Quiz — hear Thai, pick the meaning</button>
-        <button class="btn btn-ghost" id="startScramble" style="width:100%" data-i18n="qzScramble">🧩 Sentence Scramble</button>
-        <button class="btn btn-ghost" id="startCloze" style="width:100%" data-i18n="qzCloze">👂 Listening Cloze</button>
-        <button class="btn btn-primary" id="startMarathon" style="width:100%">🏃 Marathon Quiz — 1,000 tanong! · 🏆 best: <span id="marathonBestLabel">0</span></button>
-        <button class="btn btn-ghost" id="startMarathonRev" style="width:100%">🔄 Reverse Marathon — English/Fil → Thai · 🏆 best: <span id="marathonRevBestLabel">0</span></button>
+        <button class="btn btn-ghost" id="startMeaning" style="width:100%"><img src="./assets/ui/icons/ic_brain.svg" alt="" class="ui-ico"><span data-i18n="qzMeaning">Meaning Quiz — Thai script → pick the meaning</span></button>
+        <button class="btn btn-ghost" id="startListening" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzListening">Listening Quiz — hear Thai, pick the meaning</span></button>
+        <button class="btn btn-ghost" id="startScramble" style="width:100%"><img src="./assets/ui/icons/ic_puzzle.svg" alt="" class="ui-ico"><span data-i18n="qzScramble">Sentence Scramble</span></button>
+        <button class="btn btn-ghost" id="startCloze" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzCloze">Listening Cloze</span></button>
+        <button class="btn btn-primary" id="startMarathon" style="width:100%"><img src="./assets/ui/icons/ic_target.svg" alt="" class="ui-ico"> Marathon Quiz — 1,000 tanong! · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonBestLabel">0</span></button>
+        <button class="btn btn-ghost" id="startMarathonRev" style="width:100%"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"> Reverse Marathon — English/Fil → Thai · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonRevBestLabel">0</span></button>
       </div>
       <div class="quiz-stats" style="margin-top:12px">
-        <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl" data-i18n="statMarathon">🏆 Marathon best</div></div>
-        <div class="stat-box"><div class="stat-num" id="statMarathonRev">0</div><div class="stat-lbl" data-i18n="statMarathonRev">🔄 Reverse best</div></div>
-        <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl" data-i18n="statGames">🎮 Games played</div></div>
-        <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl" data-i18n="statCoins">🪙 Coins</div></div>
+        <div class="stat-box"><div class="stat-num" id="statMarathon">0</div><div class="stat-lbl" data-i18n="statMarathon">Marathon best</div></div>
+        <div class="stat-box"><div class="stat-num" id="statMarathonRev">0</div><div class="stat-lbl" data-i18n="statMarathonRev">Reverse best</div></div>
+        <div class="stat-box"><div class="stat-num" id="statGames">0</div><div class="stat-lbl" data-i18n="statGames">Games played</div></div>
+        <div class="stat-box"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl" data-i18n="statCoins">Coins</div></div>
       </div>
     </div>
 
@@ -749,7 +749,7 @@
       <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
       <div class="quiz-q" id="quizQuestion"></div>
       <div class="quiz-opts" id="quizOpts"></div>
-      <button class="btn btn-ghost" id="quizReplay" style="width:100%;margin-top:12px" data-i18n="qzReplay">🔊 Replay audio</button>
+      <button class="btn btn-ghost" id="quizReplay" style="width:100%;margin-top:12px"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"><span data-i18n="qzReplay">Replay audio</span></button>
       <button class="btn btn-danger btn-sm" id="quizQuit" style="width:100%;margin-top:8px" data-i18n="qzEnd">End quiz</button>
     </div>
 
@@ -757,7 +757,7 @@
       <div style="font-size:2.6rem" id="resultEmoji"></div>
       <h2 id="resultTitle" style="justify-content:center"></h2>
       <p class="muted" id="resultDetail" style="margin-bottom:14px"></p>
-      <button class="btn btn-primary" id="resultAgain" style="width:100%" data-i18n="qzAgain">🔁 Play again</button>
+      <button class="btn btn-primary" id="resultAgain" style="width:100%"><img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico"><span data-i18n="qzAgain">Play again</span></button>
     </div>
   </section>
 
@@ -769,9 +769,9 @@
         <div class="convo-text" id="bottomText">Tap the mic and speak…</div>
         <div class="convo-roman" id="bottomRoman"></div>
         <div class="convo-controls">
-          <button class="convo-mic" id="bottomMic" title="Speak">🎙️</button>
-          <button class="chip-btn" id="bottomReplay">🔊 Replay</button>
-          <button class="chip-btn" id="bottomSlow">🐢 Slow</button>
+          <button class="convo-mic" id="bottomMic" title="Speak"><img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"></button>
+          <button class="chip-btn" id="bottomReplay"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> Replay</button>
+          <button class="chip-btn" id="bottomSlow"><img src="./assets/ui/icons/ic_slow.svg" alt="" class="ui-ico"> Slow</button>
           <input type="text" id="bottomInput" placeholder="…o i-type ang gusto mong sabihin" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
         </div>
         <div class="convo-status" id="bottomStatus"></div>
@@ -782,10 +782,10 @@
           <button data-clang="tl_PH" class="on">Tagalog</button>
           <button data-clang="en_US">English</button>
         </div>
-        <button class="chip-btn" id="convoFlip" data-i18n="cvFlip">🔄 Flip</button>
-        <button class="chip-btn" id="convoAutoSpeak">🔊 Auto-Speak: ON</button>
-        <button class="chip-btn" id="convoClear" data-i18n="cvClear">🗑️ Clear</button>
-        <button class="chip-btn" id="convoExit" data-i18n="cvExit">✕ Exit</button>
+        <button class="chip-btn" id="convoFlip"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"><span data-i18n="cvFlip">Flip</span></button>
+        <button class="chip-btn" id="convoAutoSpeak"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> Auto-Speak: ON</button>
+        <button class="chip-btn" id="convoClear"><img src="./assets/ui/icons/ic_trash.svg" alt="" class="ui-ico"><span data-i18n="cvClear">Clear</span></button>
+        <button class="chip-btn" id="convoExit"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"><span data-i18n="cvExit">Exit</span></button>
       </div>
 
       <div class="convo-panel thai-side" id="convoThai">
@@ -793,9 +793,9 @@
         <div class="convo-text thai-font" id="topThai">แตะไมค์แล้วพูดคุยกัน</div>
         <div class="convo-roman" id="topRoman"></div>
         <div class="convo-controls">
-          <button class="convo-mic" id="topMic" title="Speak Thai">🎙️</button>
-          <button class="chip-btn" id="topReplay">🔊 Replay</button>
-          <button class="chip-btn" id="topSlow">🐢 Slow</button>
+          <button class="convo-mic" id="topMic" title="Speak Thai"><img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"></button>
+          <button class="chip-btn" id="topReplay"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> Replay</button>
+          <button class="chip-btn" id="topSlow"><img src="./assets/ui/icons/ic_slow.svg" alt="" class="ui-ico"> Slow</button>
           <input type="text" id="topInput" placeholder="Thai text here…" style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem">
         </div>
         <div class="convo-status" id="topStatus"></div>
@@ -806,7 +806,7 @@
   <!-- ==================== SCAN (CAMERA OCR) ==================== -->
   <section id="view-scan" class="view">
     <div class="card">
-      <h2 data-i18n="scanTitle">📷 Scan Thai Text</h2>
+      <h2 data-i18n="scanTitle">Scan Thai Text</h2>
       <p class="muted" style="margin-bottom:10px" data-i18n="scanDesc">I-tutok ang camera sa Thai text — signage, menu, label — tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.</p>
       <div class="scan-viewport" id="scanViewport">
         <video id="scanVideo" playsinline muted></video>
@@ -814,18 +814,18 @@
         <div class="scan-hint" id="scanHint">Camera is off</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
-        <button class="btn btn-primary" id="camStartBtn" style="width:100%" data-i18n="camStart">📷 Start camera</button>
-        <button class="btn btn-ghost" id="camFlipBtn" style="width:100%" data-i18n="camFlip">🔄 Flip camera</button>
+        <button class="btn btn-primary" id="camStartBtn" style="width:100%"><img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"><span data-i18n="camStart">Start camera</span></button>
+        <button class="btn btn-ghost" id="camFlipBtn" style="width:100%"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"><span data-i18n="camFlip">Flip camera</span></button>
       </div>
-      <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px" data-i18n="uploadPhoto">📁 Upload photo</button>
+      <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="uploadPhoto">Upload photo</span></button>
       <input type="file" id="scanFileInput" accept="image/*" hidden style="display:none">
-      <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled data-i18n="scanBtn">🔍 Scan text</button>
+      <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="scanBtn">Scan text</span></button>
       <div class="progress-bar" id="scanProgressWrap" style="display:none;margin-top:12px"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="muted" id="scanStatus" style="margin-top:8px"></div>
     </div>
 
     <div class="card">
-      <h2 data-i18n="scanTTitle">🌐 Translate the scanned text</h2>
+      <h2 data-i18n="scanTTitle">Translate the scanned text</h2>
       <div class="section-label" data-i18n="textIsIn">Text is in…</div>
       <div class="seg" id="scanLangSeg" style="margin-bottom:10px">
         <button data-lang="th" class="on"><span data-i18n="scanSegThai">Thai (TH + EN)</span></button>
@@ -838,7 +838,7 @@
         <button data-tgt="both"><span data-i18n="scanTgtBoth">↔ Both</span></button>
       </div>
       <textarea id="scanText" placeholder="Lalabas dito ang nabasang Thai text — o i-type/i-paste nang manual…" data-i18n-ph="scanPh" style="min-height:80px"></textarea>
-      <button class="btn btn-primary" id="scanTranslateBtn" style="margin-top:10px">🌐 Translate</button>
+      <button class="btn btn-primary" id="scanTranslateBtn" style="margin-top:10px"><img src="./assets/ui/icons/ic_globe.svg" alt="" class="ui-ico"> Translate</button>
       <div id="scanOutput"></div>
     </div>
   </section>
@@ -847,17 +847,17 @@
   <section id="view-tutor" class="view">
     <div class="card" id="tutorNoKey" style="display:none">
       <div class="empty-state">
-        <div class="big">🔐</div>
+        <div class="big"><img src="./assets/ui/icons/ic_info.svg" alt="" class="ui-ico"></div>
         <p><b>Kailangan ng Gemini API key ang Tutor.</b></p>
         <p class="muted" style="margin-top:6px">Free lang — kumuha sa <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> (walang credit card).</p>
-        <button class="btn btn-primary" id="tutorOpenSettings" style="margin-top:12px;width:100%">⚙️ Open Settings</button>
+        <button class="btn btn-primary" id="tutorOpenSettings" style="margin-top:12px;width:100%"><img src="./assets/ui/icons/ic_settings.svg" alt="" class="ui-ico"> Open Settings</button>
       </div>
     </div>
 
     <div id="tutorMain">
       <div class="card">
         <div style="display:flex;align-items:center;gap:10px">
-          <div id="tutorAvatar" style="font-size:2.4rem">🧑‍🏫</div>
+          <div id="tutorAvatar" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_tutor.svg" alt="" class="ui-ico"></div>
           <div style="flex:1">
             <h2 style="font-size:1.1rem" id="tutorName">Kru — Friendly Teacher</h2>
             <p class="muted" style="font-size:.8rem">Thai-only immersion tutor — sagutin ka niya palaging sa Thai.</p>
@@ -865,9 +865,9 @@
         </div>
         <div style="display:grid;gap:8px;margin-top:12px">
           <div class="seg" id="tutorPersonaSeg" style="width:100%">
-            <button data-persona="kru" class="on">🧑‍🏫 Kru</button>
-            <button data-persona="friend">😎 Bangkok Friend</button>
-            <button data-persona="vendor">🍡 Vendor</button>
+            <button data-persona="kru" class="on"><img src="./assets/ui/icons/ic_tutor.svg" alt="" class="ui-ico"> Kru</button>
+            <button data-persona="friend"><img src="./assets/ui/icons/ic_talk.svg" alt="" class="ui-ico"> Bangkok Friend</button>
+            <button data-persona="vendor"><img src="./assets/ui/icons/ic_cat_food.svg" alt="" class="ui-ico"> Vendor</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div class="seg" id="tutorLevelSeg" style="width:100%">
@@ -875,8 +875,8 @@
               <button data-level="intermediate">Natural</button>
             </div>
             <div class="seg" id="tutorSpeedSeg" style="width:100%">
-              <button data-speed="slow" class="on">🐢 0.75x</button>
-              <button data-speed="normal">🔊 1.0x</button>
+              <button data-speed="slow" class="on"><img src="./assets/ui/icons/ic_slow.svg" alt="" class="ui-ico"> 0.75x</button>
+              <button data-speed="normal"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> 1.0x</button>
             </div>
           </div>
         </div>
@@ -891,11 +891,11 @@
           <button data-tlang="en-US">English</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
-          <button class="convo-mic" id="tutorMic" title="Tap to speak">🎙️</button>
+          <button class="convo-mic" id="tutorMic" title="Tap to speak"><img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"></button>
           <input type="text" id="tutorInput" placeholder="Magsalita o mag-type sa Thai…" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-size:1rem">
         </div>
         <div id="tutorStatus" class="convo-status"></div>
-        <button class="btn btn-danger btn-sm" id="tutorReset" style="width:100%;margin-top:10px">🔄 Reset Chat</button>
+        <button class="btn btn-danger btn-sm" id="tutorReset" style="width:100%;margin-top:10px"><img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico"> Reset Chat</button>
       </div>
     </div>
   </section>
@@ -903,37 +903,37 @@
   <!-- ==================== LEARN ==================== -->
   <section id="view-learn" class="view">
     <div class="subtabs" id="learnTabs">
-      <button data-lt="tones" class="on" data-i18n="ltTones">🎵 Tones</button>
-      <button data-lt="trace" data-i18n="ltTrace">✍️ Tracing</button>
-      <button data-lt="write" data-i18n="ltWrite">📝 Write</button>
-      <button data-lt="culture" data-i18n="ltCulture">🌉 Culture</button>
+      <button data-lt="tones" class="on"><img src="./assets/ui/icons/ic_music.svg" alt="" class="ui-ico"><span data-i18n="ltTones">Tones</span></button>
+      <button data-lt="trace"><img src="./assets/ui/icons/ic_pen.svg" alt="" class="ui-ico"><span data-i18n="ltTrace">Tracing</span></button>
+      <button data-lt="write"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><span data-i18n="ltWrite">Write</span></button>
+      <button data-lt="culture"><img src="./assets/ui/icons/ic_bridge.svg" alt="" class="ui-ico"><span data-i18n="ltCulture">Culture</span></button>
     </div>
     <div id="pane-tones">
-      <div class="card"><p style="font-size:.9rem">🎯 <b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
+      <div class="card"><p style="font-size:.9rem"><b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
       <div id="toneCards"></div>
     </div>
     <div id="pane-trace" style="display:none">
       <div class="card">
-        <div class="section-label">✍️ Tracing Pad</div>
+        <div class="section-label">Tracing Pad</div>
         <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center">
           <select id="traceChar" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1rem"></select>
-          <button class="chip-btn" id="traceSpeakBtn" title="Hear the letter">🔊</button>
-          <button class="chip-btn on" id="traceGuideBtn" title="Toggle faint guide">👁</button>
+          <button class="chip-btn" id="traceSpeakBtn" title="Hear the letter"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"></button>
+          <button class="chip-btn on" id="traceGuideBtn" title="Toggle faint guide"><img src="./assets/ui/icons/ic_eye.svg" alt="" class="ui-ico"></button>
         </div>
         <div class="trace-stage" id="traceStage">
           <div class="trace-guide" id="traceGuide">ก</div>
           <canvas id="traceCanvas" width="600" height="600"></canvas>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-          <button class="btn btn-ghost btn-sm" id="traceUndo">↩️ Undo</button>
-          <button class="btn btn-danger btn-sm" id="traceClear">🗑️ Clear</button>
+          <button class="btn btn-ghost btn-sm" id="traceUndo"><img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico"> Undo</button>
+          <button class="btn btn-danger btn-sm" id="traceClear"><img src="./assets/ui/icons/ic_trash.svg" alt="" class="ui-ico"> Clear</button>
         </div>
-        <p class="muted" style="margin-top:8px;font-size:.78rem">Gumuhit sa loob ng box — gumagana sa daliri (touch) at mouse. Ang 👁 button nagtatago/nagpapakita ng faint guide letter.</p>
+        <p class="muted" style="margin-top:8px;font-size:.78rem">Gumuhit sa loob ng box — gumagana sa daliri (touch) at mouse. Ang eye button nagtatago/nagpapakita ng faint guide letter.</p>
       </div>
     </div>
     <div id="pane-write" style="display:none">
       <div class="card">
-        <div class="section-label">📝 Learn to Write Thai</div>
+        <div class="section-label">Learn to Write Thai</div>
         <p style="font-size:.9rem">Matuto magsulat ng Thai alphabet! I-tap ang isang letra para makita ang pangalan, tunog, at halimbawang salita &mdash; tapos i-practice mo sa tracing pad. May ✔ kapag na-master mo na.</p>
         <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
           <div class="progress-bar" style="flex:1;margin-bottom:0"><div class="progress-fill" id="writeProgFill" style="width:0%"></div></div>
@@ -942,21 +942,21 @@
       </div>
       <div class="card" id="writeDetail" style="display:none"></div>
       <div class="card">
-        <div class="section-label">🔤 Mga Consonant (44)</div>
+        <div class="section-label">Mga Consonant (44)</div>
         <div class="write-grid" id="writeGrid"></div>
       </div>
       <div class="card">
-        <div class="section-label">🅰️ Mga Vowel (Sara)</div>
+        <div class="section-label">Mga Vowel (Sara)</div>
         <div class="write-grid" id="writeVowels"></div>
       </div>
       <div class="card">
-        <div class="section-label">🎯 Letter Drill</div>
+        <div class="section-label">Letter Drill</div>
         <p class="muted" style="font-size:.82rem">Kilala mo na ba sila? Bawat tamang sagot = +5 XP!</p>
         <div id="writeDrill"></div>
       </div>
     </div>
     <div id="pane-culture" style="display:none">
-      <div class="card"><p style="font-size:.9rem">🌉 <b>Culture Bridge</b> — mga Thai concept na may katumbas sa atin. I-tap ang 🔊 para makinig.</p></div>
+      <div class="card"><p style="font-size:.9rem"><b>Culture Bridge</b> — mga Thai concept na may katumbas sa atin. I-tap ang play button para makinig.</p></div>
       <div id="cultureList"></div>
     </div>
   </section>
@@ -964,45 +964,45 @@
   <!-- ==================== PLAY ==================== -->
   <section id="view-play" class="view">
     <div class="subtabs" id="playTabs">
-      <button data-pt="rp" class="on" data-i18n="ptRp">🎭 Roleplay</button>
-      <button data-pt="deck" data-i18n="ptDeck">🧠 Study Deck</button>
+      <button data-pt="rp" class="on"><img src="./assets/ui/icons/ic_roleplay.svg" alt="" class="ui-ico"><span data-i18n="ptRp">Roleplay</span></button>
+      <button data-pt="deck"><img src="./assets/ui/icons/ic_deck.svg" alt="" class="ui-ico"><span data-i18n="ptDeck">Study Deck</span></button>
     </div>
     <div id="pane-rp">
       <div class="card" id="rpStart">
-        <div class="section-label">🎭 NPC Roleplay Quests</div>
-        <p class="muted" style="font-size:.85rem">Mag-roleplay kasama ang Thai NPCs. Nakadepende sa gender setting mo ang mga pagpipilian (ครับ / ค่ะ). May XP at 🪙 coins pagkatapos!</p>
+        <div class="section-label">NPC Roleplay Quests</div>
+        <p class="muted" style="font-size:.85rem">Mag-roleplay kasama ang Thai NPCs. Nakadepende sa gender setting mo ang mga pagpipilian (ครับ / ค่ะ). May XP at coins pagkatapos!</p>
         <div class="seg" id="rpGenderSeg" style="margin:10px 0">
-          <button data-rpg="male">👨 Male (ครับ)</button>
-          <button data-rpg="female">👩 Female (ค่ะ)</button>
+          <button data-rpg="male"><img src="./assets/ui/icons/ic_male.svg" alt="" class="ui-ico"> Male (ครับ)</button>
+          <button data-rpg="female"><img src="./assets/ui/icons/ic_female.svg" alt="" class="ui-ico"> Female (ค่ะ)</button>
         </div>
         <div id="rpList"></div>
       </div>
       <div class="card" id="rpPlay" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <b id="rpTitle"></b>
-          <button class="chip-btn" id="rpExit">✕ Exit</button>
+          <button class="chip-btn" id="rpExit"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"> Exit</button>
         </div>
         <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="rpProgress" style="width:0%"></div></div>
         <div id="rpFeed" class="rp-feed"></div>
         <div id="rpChoices"></div>
       </div>
       <div class="card" id="rpDone" style="display:none;text-align:center">
-        <div style="font-size:3rem" id="rpDoneEmoji">🎉</div>
+        <div style="font-size:3rem" id="rpDoneEmoji"></div>
         <h3 id="rpDoneTitle"></h3>
         <p id="rpDoneDetail" class="muted"></p>
         <div id="rpVocab"></div>
-        <button class="btn btn-primary" id="rpAgain" style="width:100%;margin-top:8px">🔁 Play again</button>
-        <button class="btn btn-ghost" id="rpBackList" style="width:100%;margin-top:8px">📋 Back to quests</button>
+        <button class="btn btn-primary" id="rpAgain" style="width:100%;margin-top:8px"><img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico"> Play again</button>
+        <button class="btn btn-ghost" id="rpBackList" style="width:100%;margin-top:8px">Back to quests</button>
       </div>
     </div>
     <div id="pane-deck" style="display:none">
       <div class="card">
-        <div class="section-label">🧠 SRS Study Deck</div>
-        <p class="muted" style="font-size:.85rem">I-save ang mga salita mula sa translator (💾 chip) — aalisin dito ang mga mahina mong salita nang mas madalas (spaced repetition).</p>
+        <div class="section-label">SRS Study Deck</div>
+        <p class="muted" style="font-size:.85rem">I-save ang mga salita mula sa translator (Study Deck chip) — aalisin dito ang mga mahina mong salita nang mas madalas (spaced repetition).</p>
         <p class="muted" id="deckSummary" style="font-weight:700;color:var(--ink)"></p>
         <button class="btn btn-primary" id="deckReviewBtn" style="width:100%" data-i18n="deckReview">▶ Review due cards</button>
         <div id="deckReview" style="display:none;margin-top:12px"></div>
-        <button class="btn btn-danger btn-sm" id="deckClearBtn" style="width:100%;margin-top:10px" data-i18n="deckClear">🗑️ Clear deck</button>
+        <button class="btn btn-danger btn-sm" id="deckClearBtn" style="width:100%;margin-top:10px"><img src="./assets/ui/icons/ic_trash.svg" alt="" class="ui-ico"><span data-i18n="deckClear">Clear deck</span></button>
       </div>
     </div>
   </section>
@@ -1010,11 +1010,11 @@
   <!-- ==================== TOOLS ==================== -->
   <section id="view-tools" class="view">
     <div class="subtabs" id="toolsTabs">
-      <button data-tt="sound" class="on" data-i18n="ttSound">🔊 Soundboard</button>
-      <button data-tt="decode" data-i18n="ttDecode">🔍 Decoder</button>
+      <button data-tt="sound" class="on"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"><span data-i18n="ttSound">Soundboard</span></button>
+      <button data-tt="decode"><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="ttDecode">Decoder</span></button>
     </div>
     <div id="pane-sound">
-      <div class="card"><p style="font-size:.9rem">📴 <b>Offline Travel Soundboard</b> — i-tap ang 🔊 para magsalita agad, o 📱 Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</p></div>
+      <div class="card"><p style="font-size:.9rem"><b>Offline Travel Soundboard</b> — i-tap ang play button para magsalita agad, o Show Local para ipakita sa vendor/driver. Lahat ng ito gumagana kahit walang internet.</p></div>
       <div id="soundList"></div>
     </div>
     <div id="pane-decode" style="display:none">
@@ -1028,12 +1028,12 @@
 
   <!-- ==================== SHOW LOCAL OVERLAY ==================== -->
   <div id="showLocal">
-    <button class="sl-close" id="slClose" aria-label="Close">✕</button>
+    <button class="sl-close" id="slClose" aria-label="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     <div class="sl-thai" id="slThai"></div>
     <div class="sl-src" id="slSrc"></div>
     <div class="sl-actions">
-      <button class="btn btn-primary" id="slPlay" style="width:100%">🔊 Play audio</button>
-      <button class="sl-close-big" id="slCloseBig">✕ Close</button>
+      <button class="btn btn-primary" id="slPlay" style="width:100%"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> Play audio</button>
+      <button class="sl-close-big" id="slCloseBig"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"> Close</button>
     </div>
   </div>
 
@@ -1041,8 +1041,8 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <div class="modal-head">
-      <h2 data-i18n="settingsTitle">⚙️ Settings</h2>
-      <button class="icon-btn" id="closeSettings" style="background:#f1ecfb;color:var(--ink)">✕</button>
+      <h2 data-i18n="settingsTitle">Settings</h2>
+      <button class="icon-btn" id="closeSettings"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
 
     <div class="section-label" data-i18n="appLangLabel">App language</div>
@@ -1053,7 +1053,7 @@
     </div>
 
     <div>
-      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px" data-i18n="exportFaves">📤 Copy favorites backup</button>
+      <button class="btn btn-ghost btn-sm" id="exportFavesBtn" style="margin-top:6px"><img src="./assets/ui/icons/ic_export.svg" alt="" class="ui-ico"><span data-i18n="exportFaves">Copy favorites backup</span></button>
     </div>
 
     <div id="voiceAdvanced" style="display:none">
@@ -1063,7 +1063,7 @@
       <button class="btn btn-ghost btn-sm" id="voicePreviewBtn">&#128266;</button>
     </div>
     <p class="muted" style="margin-top:6px;font-size:.76rem" data-i18n="voiceAutoPickNote">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
-    <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%" data-i18n="testTtsBtn">🎤 Test Mali Voice (AI)</button>
+    <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%"><img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"><span data-i18n="testTtsBtn">Test Mali Voice (AI)</span></button>
     <input id="ttsVoiceInput" data-i18n-ph="ttsVoicePh" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
     <p class="muted" style="margin-top:4px;font-size:.72rem"><span data-i18n="voiceLabNote1">Libre: gumawa ng voice sa</span> <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> <span data-i18n="voiceLabNote2">→ Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</span></p>
     </div>
@@ -1081,8 +1081,8 @@
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> <span data-i18n="streetTalk">&#129331; Street Talk register (casual spoken Thai)</span></label>
 
     <div class="howto">
-      <b>Translation engine:</b> ① <b>✨ Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
-      → ② <b>🌐 MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>📴 Offline dictionary</b> (works with no internet).
+      <b>Translation engine:</b> ① <b>Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
+      → ② <b>MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>Offline dictionary</b> (works with no internet).
       Thai audio uses <b>ElevenLabs (Mali voice)</b> via the same proxy, with your browser voice as automatic fallback.
     </div>
   </div>
@@ -1116,16 +1116,16 @@
 <div class="modal-backdrop" id="moreSheet">
   <div class="modal">
     <div class="modal-head">
-      <h2 data-i18n="explore">✨ Explore</h2>
-      <button class="icon-btn" id="closeMore" style="background:#f1ecfb;color:var(--ink)">✕</button>
+      <h2 data-i18n="explore">Explore</h2>
+      <button class="icon-btn" id="closeMore"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div class="more-grid">
-      <button data-mv="convo">🗣️<br><span data-i18n="mvTalk">Talk</span></button>
-      <button data-mv="tutor">🧑‍🏫<br><span data-i18n="mvTutor">Tutor</span></button>
-      <button data-mv="scan">📷<br><span data-i18n="mvScan">Scan</span></button>
-      <button data-mv="learn">🎓<br><span data-i18n="mvLearn">Learn</span></button>
-      <button data-mv="play">🎮<br><span data-i18n="mvPlay">Play</span></button>
-      <button data-mv="tools">🧰<br><span data-i18n="mvTools">Tools</span></button>
+      <button data-mv="convo"><img src="./assets/ui/icons/ic_talk.svg" alt="" class="ui-ico"><br><span data-i18n="mvTalk">Talk</span></button>
+      <button data-mv="tutor"><img src="./assets/ui/icons/ic_tutor.svg" alt="" class="ui-ico"><br><span data-i18n="mvTutor">Tutor</span></button>
+      <button data-mv="scan"><img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"><br><span data-i18n="mvScan">Scan</span></button>
+      <button data-mv="learn"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><br><span data-i18n="mvLearn">Learn</span></button>
+      <button data-mv="play"><img src="./assets/ui/icons/ic_play.svg" alt="" class="ui-ico"><br><span data-i18n="mvPlay">Play</span></button>
+      <button data-mv="tools"><img src="./assets/ui/icons/ic_tools.svg" alt="" class="ui-ico"><br><span data-i18n="mvTools">Tools</span></button>
     </div>
   </div>
 </div>
@@ -1136,18 +1136,18 @@
   <div class="modal-backdrop" id="themeModal">
     <div class="modal">
       <div class="modal-head">
-        <h2>🎨 Theme</h2>
-        <button class="icon-btn" id="closeTheme" style="background:#f1ecfb;color:var(--ink)">✕</button>
+        <h2>Theme</h2>
+        <button class="icon-btn" id="closeTheme"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
       </div>
-      <div class="section-label">🪙 Unlockable Thai backgrounds</div>
+      <div class="section-label">Unlockable Thai backgrounds</div>
       <div id="bgShop" style="display:grid;gap:8px;margin-bottom:12px"></div>
-      <div class="section-label">🎨 Color themes</div>
+      <div class="section-label">Color themes</div>
       <div class="theme-grid" id="themeGrid">
-        <button class="theme-card" data-theme="olive"><span class="swatch" style="background:#6b8e23"></span>🫒 Olive Grove</button>
-        <button class="theme-card" data-theme="sakura"><span class="swatch" style="background:#c2557f"></span>🌸 Sakura</button>
-        <button class="theme-card" data-theme="ocean"><span class="swatch" style="background:#1c7c88"></span>🌊 Ocean</button>
-        <button class="theme-card" data-theme="sunset"><span class="swatch" style="background:#c96f2c"></span>🌅 Sunset</button>
-        <button class="theme-card" data-theme="midnight"><span class="swatch" style="background:#8fbf5f;outline:3px solid #141711"></span>🌙 Midnight</button>
+        <button class="theme-card" data-theme="olive"><span class="swatch" style="background:#6b8e23"></span>Olive Grove</button>
+        <button class="theme-card" data-theme="sakura"><span class="swatch" style="background:#c2557f"></span>Sakura</button>
+        <button class="theme-card" data-theme="ocean"><span class="swatch" style="background:#1c7c88"></span>Ocean</button>
+        <button class="theme-card" data-theme="sunset"><span class="swatch" style="background:#c96f2c"></span>Sunset</button>
+        <button class="theme-card" data-theme="midnight"><span class="swatch" style="background:#8fbf5f;outline:3px solid #141711"></span>Midnight</button>
       </div>
       <p class="muted" style="margin-top:12px">May background pattern bawat theme — paw prints, flowers, bubbles, stars. Naka-save ang napili mo sa device na ito.</p>
     </div>
@@ -1157,9 +1157,10 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
+<script src="./assets/ui/js/ui_icons.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.6";
+  var JTT_VERSION = "8.7";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1200,16 +1201,16 @@
    OFFLINE DICTIONARY — 70 phrases (English + Tagalog + Thai + Phonetic + Politeness notes)
    ============================================================ */
 const CATS = [
-  {id:"greetings",  label:"Greetings",             icon:"👋"},
-  {id:"food",       label:"Street Food & Dining",  icon:"🍜"},
-  {id:"transport",  label:"Transport",             icon:"🚕"},
-  {id:"shopping",   label:"Shopping & Bargaining", icon:"🛍️"},
-  {id:"dating",     label:"Dating & Social",       icon:"💬"},
-  {id:"emergency",  label:"Emergencies",           icon:"🚨"},
-  {id:"basics",     label:"Basic Words",           icon:"🔤"},
-  {id:"numbers",    label:"Numbers & Money",       icon:"💰"},
-  {id:"time",       label:"Time & Days",           icon:"🕐"},
-  {id:"saved",      label:"My Saved",              icon:"💾"}
+  {id:"greetings",  label:"Greetings",             icon:"ic_cat_greet"},
+  {id:"food",       label:"Street Food & Dining",  icon:"ic_cat_food"},
+  {id:"transport",  label:"Transport",             icon:"ic_cat_transport"},
+  {id:"shopping",   label:"Shopping & Bargaining", icon:"ic_cat_shop"},
+  {id:"dating",     label:"Dating & Social",       icon:"ic_cat_dating"},
+  {id:"emergency",  label:"Emergencies",           icon:"ic_cat_emergency"},
+  {id:"basics",     label:"Basic Words",           icon:"ic_cat_basics"},
+  {id:"numbers",    label:"Numbers & Money",       icon:"ic_cat_numbers"},
+  {id:"time",       label:"Time & Days",           icon:"ic_cat_time"},
+  {id:"saved",      label:"My Saved",              icon:"ic_cat_saved"}
 ];
 
 const PHRASES = [
@@ -1398,9 +1399,9 @@ function updateApiPill(){
   const pill = document.getElementById("apiPill");
   const online = navigator.onLine !== false;
   if(online){
-    pill.textContent = "🟢 Online"; pill.className = "api-pill online";
+    pill.innerHTML = '<span class="status-dot"></span>Online'; pill.className = "api-pill online";
   } else {
-    pill.textContent = "🔴 Offline"; pill.className = "api-pill offline";
+    pill.innerHTML = '<span class="status-dot"></span>Offline'; pill.className = "api-pill offline";
   }
 }
 window.addEventListener("online", updateApiPill);
@@ -2127,9 +2128,9 @@ function renderPoliteness(){
     return;
   }
   prev.innerHTML = [
-    '<button class="poly-chip' + (state.politeness === "male" ? " sel" : "") + '" data-poly="male">👨 ' + POLITE.male.th + ' <i>(' + POLITE.male.roman + ')</i> — like "po" (for men)</button>',
-    '<button class="poly-chip' + (state.politeness === "female" ? " sel" : "") + '" data-poly="female">👩 ' + POLITE.female.th + ' <i>(' + POLITE.female.roman + ')</i> — like "po" (for women)</button>',
-    '<button class="poly-chip' + (state.politeness === "casual" ? " sel" : "") + '" data-poly="casual">😎 Casual — walang "po" (friends only)</button>'
+    '<button class="poly-chip' + (state.politeness === "male" ? " sel" : "") + '" data-poly="male">' + uiIcon("ic_male") + ' ' + POLITE.male.th + ' <i>(' + POLITE.male.roman + ')</i> — like "po" (for men)</button>',
+    '<button class="poly-chip' + (state.politeness === "female" ? " sel" : "") + '" data-poly="female">' + uiIcon("ic_female") + ' ' + POLITE.female.th + ' <i>(' + POLITE.female.roman + ')</i> — like "po" (for women)</button>',
+    '<button class="poly-chip' + (state.politeness === "casual" ? " sel" : "") + '" data-poly="casual">' + uiIcon("ic_casual") + ' Casual — walang "po" (friends only)</button>'
   ].join("");
 }
 document.getElementById("polySeg").addEventListener("click", e=>{
@@ -2232,7 +2233,7 @@ function guessBridge(text){
 
 function setBusy(b){
   translateBtn.disabled = b;
-  translateBtn.innerHTML = b ? "⏳ Translating…" : "🌐 Translate";
+  translateBtn.innerHTML = b ? "Translating…" : "Translate";
 }
 
 function pickOffline(phrase, lang){
@@ -2246,10 +2247,10 @@ function renderOfflineResult(text, from, to, notice){
   if(!match){
     setModeBanner("warn", notice);
     document.getElementById("outputArea").innerHTML =
-      '<div class="card"><div class="empty-state"><div class="big">📴</div>' +
+      '<div class="card"><div class="empty-state"><div class="big"><img src="./assets/ui/icons/ic_info.svg" alt="" class="ui-ico"></div>' +
       '<p><b>Offline mode — no dictionary match.</b></p>' +
       '<p class="muted" style="margin-top:6px">The built-in 70-phrase dictionary only covers common travel phrases while offline. ' +
-      'Reconnect to the internet for free online translation (MyMemory — no key needed), or pick a phrase from the 📖 Phrasebook.</p></div></div>';
+      'Reconnect to the internet for free online translation (MyMemory — no key needed), or pick a phrase from the Phrasebook.</p></div></div>';
     state.lastResult = null;
     return;
   }
@@ -2285,44 +2286,44 @@ function renderOutput(res, mode, matched){
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
   const badge = engine === "gemini"
-    ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
+    ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI</span>'
     : engine === "history"
-      ? '<span class="badge badge-mymem">🕘 History</span>'
+      ? '<span class="badge badge-mymem">History</span>'
       : engine === "mymemory"
-      ? '<span class="badge badge-mymem">\ud83c\udf10 Online (Free)</span>'
-      : '<span class="badge badge-offline">\ud83d\udcf4 Offline dictionary</span>';
+      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)</span>'
+      : '<span class="badge badge-offline">' + uiIcon("ic_info", "ui-ico-sm") + ' Offline dictionary</span>';
 
   let html = '<div class="card">';
   html += '<div class="out-card' + (isThai ? " thai" : "") + '">';
   html += '<div class="out-head"><span class="out-lang">' + (isThai ? "" : "") + esc(langName) + " " + badge + "</span></div>";
   html += '<div class="out-text' + (isThai ? " thai-font" : "") + '">' + esc(res.primary.text) + "</div>";
-  if(res.primary.translit && !state.hideRoman) html += '<div class="out-translit">🔈 <i>' + esc(res.primary.translit) + (res.primary.auto ? ' <span style="font-size:.75em;opacity:.65">(≈ auto)</span>' : "") + "</i></div>";
+  if(res.primary.translit && !state.hideRoman) html += '<div class="out-translit">' + uiIcon("ic_speaker", "ui-ico-sm") + ' <i>' + esc(res.primary.translit) + (res.primary.auto ? ' <span style="font-size:.75em;opacity:.65">(≈ auto)</span>' : "") + "</i></div>";
   const pinoyLine = res.pinoy || (state.pinoy && res.primary.translit && !state.hideRoman ? pinoyRomanize(res.primary.translit) : "");
   if(pinoyLine && !state.hideRoman) html += '<div class="out-translit"><i>' + esc(pinoyLine) + "</i></div>";
-  if(res.note) html += '<div class="p-note" style="margin-top:8px">💡 ' + esc(res.note) + "</div>";
-  if(res.poly) html += '<div class="p-note">🙏 Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
+  if(res.note) html += '<div class="p-note" style="margin-top:8px">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(res.note) + "</div>";
+  if(res.poly) html += '<div class="p-note">Added polite ending: <b class="thai-font">' + esc(res.poly.th) + '</b> <i>(' + esc(res.poly.roman) + ')</i> — the Thai "po/opo"</div>';
   const outLang = outLangCode(res.primary.lang);
   html += '<div class="out-actions">';
-  html += '<button class="chip-btn" data-act="speak"><img src="./assets/ui/icons/ic_speaker.svg" alt="" style="width:15px;height:15px;vertical-align:-3px">  ' + (isThai ? "Normal" : "Hear it") + '</button><button class="chip-btn" data-act="copy"><img src="./assets/ui/icons/ic_copy.svg" alt="" style="width:15px;height:15px;vertical-align:-3px"> Copy</button>';
-  if(isThai) html += '<button class="chip-btn" data-act="slow">🐢 Slow</button>';
+  html += '<button class="chip-btn" data-act="speak">' + uiIcon("ic_speaker", "ui-ico-sm") + ' ' + (isThai ? "Normal" : "Hear it") + '</button><button class="chip-btn" data-act="copy">' + uiIcon("ic_copy", "ui-ico-sm") + ' Copy</button>';
+  if(isThai) html += '<button class="chip-btn" data-act="slow">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button>';
   if(isThai){
-    html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + (faved ? "⭐ Saved" : "☆ Save to Favorites") + "</button>";
-    html += '<button class="chip-btn" data-act="local">📱 Show Local</button>';
-    html += '<button class="chip-btn" data-act="study">💾 Study Deck</button>';
+    html += '<button class="chip-btn' + (faved ? " faved" : "") + '" data-act="fave">' + uiIcon("ic_star", "ui-ico-sm") + ' ' + (faved ? "Saved" : "Save to Favorites") + "</button>";
+    html += '<button class="chip-btn" data-act="local">' + uiIcon("ic_phone", "ui-ico-sm") + ' Show Local</button>';
+    html += '<button class="chip-btn" data-act="study">' + uiIcon("ic_deck", "ui-ico-sm") + ' Study Deck</button>';
   }
   html += "</div></div>";
 
   if(res.bridge){
     const bName = LANG_NAMES[res.bridge.lang] || res.bridge.lang;
     html += '<div class="out-card" style="margin-top:12px">';
-    html += '<div class="out-head"><span class="out-lang">↔ ' + esc(bName) + " equivalent</span></div>";
+    html += '<div class="out-head"><span class="out-lang">' + uiIcon("ic_swap", "ui-ico-sm") + ' ' + esc(bName) + " equivalent</span></div>";
     html += '<div class="out-text" style="font-size:1.2rem">' + esc(res.bridge.text) + "</div>";
     if(res.bridge.translit) html += '<div class="out-translit"><i>' + esc(res.bridge.translit) + "</i></div>";
     html += "</div>";
-    html += '<p class="muted" style="margin-top:8px">💡 Dual output: you now see the Thai <b>and</b> the ' + esc(bName) + " side-by-side.</p>";
+    html += '<p class="muted" style="margin-top:8px">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Dual output: you now see the Thai <b>and</b> the ' + esc(bName) + " side-by-side.</p>";
   }
   if(matched && matched.note){
-    html += '<div class="p-note" style="margin-top:10px">📝 <b>Culture note:</b> ' + esc(matched.note) + "</div>";
+    html += '<div class="p-note" style="margin-top:10px">' + uiIcon("ic_info", "ui-ico-sm") + ' <b>Culture note:</b> ' + esc(matched.note) + "</div>";
   }
   html += "</div>";
   area.innerHTML = html;
@@ -2338,7 +2339,7 @@ function renderOutput(res, mode, matched){
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
         if(state.lastResult) renderOutput(state.lastResult, mode, matched);
-        toast(ok ? "Saved to favorites ⭐" : "Removed from favorites");
+        toast(ok ? "Saved to favorites" : "Removed from favorites");
       }
     });
   });
@@ -2469,7 +2470,7 @@ function renderCatTabs(){
       ? state.saved.length
       : allPhrases().filter(p => p.cat === c.id).length;
     return '<button class="cat-tab' + (state.currentCat === c.id ? " on" : "") + '" data-cat="' + c.id + '">' +
-      c.icon + " " + esc(c.label) + ' <span style="opacity:.6">' + count + "</span></button>";
+      uiIcon(c.icon) + " " + esc(c.label) + ' <span style="opacity:.6">' + count + "</span></button>";
   }).join("");
   wrap.querySelectorAll(".cat-tab").forEach(t=>{
     t.addEventListener("click", ()=>{
@@ -2485,28 +2486,28 @@ function renderPhrasebook(){
   const list = document.getElementById("phraseList");
   const items = allPhrases().filter(p => p.cat === state.currentCat);
   if(!items.length){
-    list.innerHTML = '<div class="card"><div class="empty-state"><div class="big">💾</div>' +
+    list.innerHTML = '<div class="card"><div class="empty-state"><div class="big"><img src="./assets/ui/icons/ic_deck.svg" alt="" class="ui-ico"></div>' +
       "<p>No saved translations yet.</p>" +
-      '<p class="muted" style="margin-top:6px">Translate something into Thai and tap <b>☆ Save to Favorites</b> — it will appear here and in your flashcards &amp; quizzes.</p></div></div>';
+      '<p class="muted" style="margin-top:6px">Translate something into Thai and tap <b>Save to Favorites</b> — it will appear here and in your flashcards &amp; quizzes.</p></div></div>';
     return;
   }
   list.innerHTML = items.map(p=>{
     const faved = state.faves.has(p.id);
     const sayPh = p.ph || (THAI_RE.test(p.th) ? romanizeThai(p.th) : "");
     return '<div class="card phrase-card">' +
-      '<button class="star-btn' + (faved ? " faved" : "") + '" data-fave="' + esc(p.id) + '" title="Save to favorites">' + (faved ? "⭐" : "☆") + "</button>" +
+      '<button class="star-btn' + (faved ? " faved" : "") + '" data-fave="' + esc(p.id) + '" title="Save to favorites">' + (faved ? "★" : "☆") + "</button>" +
       '<div class="phrase-grid">' +
         '<div class="phrase-row"><span class="p-lang">EN</span><span class="p-en">' + esc(p.en || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">TL</span><span class="p-tl">' + esc(p.tl || "—") + "</span></div>" +
         '<div class="phrase-row"><span class="p-lang">TH</span><span class="p-th thai-font">' + esc(p.th) + "</span></div>" +
-        (sayPh && !state.hideRoman ? '<div class="phrase-row"><span class="p-lang">🔈 SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
+        (sayPh && !state.hideRoman ? '<div class="phrase-row"><span class="p-lang">SAY</span><span class="p-ph">' + esc(sayPh) + "</span></div>" : "") +
         (state.pinoy && sayPh ? '<div class="phrase-row"><span class="p-lang">PIN</span><span class="p-ph">' + esc(pinoyRomanize(sayPh)) + "</span></div>" : "") +
-        (state.street && window.JTT_CASUAL && JTT_CASUAL[p.th] ? '<div class="phrase-row"><span class="p-lang">🧑‍🎤 SLANG</span><span class="p-th thai-font">' + esc(JTT_CASUAL[p.th]) + "</span></div>" : "") +
+        (state.street && window.JTT_CASUAL && JTT_CASUAL[p.th] ? '<div class="phrase-row"><span class="p-lang">SLANG</span><span class="p-th thai-font">' + esc(JTT_CASUAL[p.th]) + "</span></div>" : "") +
       "</div>" +
-      (p.note ? '<div class="p-note">📝 ' + esc(p.note) + "</div>" : "") +
+      (p.note ? '<div class="p-note">' + esc(p.note) + "</div>" : "") +
       '<div class="phrase-actions">' +
-        '<button class="chip-btn" data-speak="' + esc(p.th) + '">🔊 Normal</button>' +
-        '<button class="chip-btn" data-slow="' + esc(p.th) + '">🐢 Slow</button>' +
+        '<button class="chip-btn" data-speak="' + esc(p.th) + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Normal</button>' +
+        '<button class="chip-btn" data-slow="' + esc(p.th) + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button>' +
       "</div></div>";
   }).join("");
 
@@ -2566,12 +2567,12 @@ function renderFlashDeck(){
   const stage = document.getElementById("flashStage");
   const controls = document.getElementById("flashControls");
   document.getElementById("deckInfo").textContent =
-    deck.length + " card" + (deck.length === 1 ? "" : "s") + " in deck · ✅ " + deckStats.known + " · ❌ " + deckStats.again;
+    deck.length + " card" + (deck.length === 1 ? "" : "s") + " in deck · ✓ " + deckStats.known + " · ✗ " + deckStats.again;
 
   if(!deck.length){
-    stage.innerHTML = '<div class="card"><div class="empty-state"><div class="big">🃏</div>' +
+    stage.innerHTML = '<div class="card"><div class="empty-state"><div class="big">' + uiIcon("ic_deck", "ui-ico-lg") + '</div>' +
       "<p><b>No cards in this deck.</b></p>" +
-      '<p class="muted" style="margin-top:6px">Switch to “All phrases” or star phrases in the 📖 Phrasebook.</p></div></div>';
+      '<p class="muted" style="margin-top:6px">Switch to “All phrases” or star phrases in the Phrasebook.</p></div></div>';
     controls.style.display = "none";
     return;
   }
@@ -2584,7 +2585,7 @@ function renderFlashDeck(){
         '<div class="flash-kicker">· card ' + (deckIndex + 1) + " / " + deck.length + "</div>" +
         '<div class="flash-word">' + esc(card.en || card.tl || card.th) + "</div>" +
         (card.en && card.tl ? '<div class="flash-sub">' + esc(card.tl) + "</div>" : "") +
-        '<div class="flash-hint">👆 Tap the card to flip</div>' +
+        '<div class="flash-hint">Tap the card to flip</div>' +
       "</div>" +
       '<div class="flash-face flash-back">' +
         '<div class="flash-kicker">Thai</div>' +
@@ -2593,8 +2594,8 @@ function renderFlashDeck(){
         (state.pinoy && cardPh ? '<div class="flash-sub"><i>' + esc(pinoyRomanize(cardPh)) + "</i></div>" : "") +
         (card.en ? '<div class="flash-sub" style="margin-top:6px">' + esc(card.en) + "</div>" : "") +
         (card.tl ? '<div class="flash-sub">' + esc(card.tl) + "</div>" : "") +
-        '<button class="chip-btn" data-cardspeak style="margin-top:10px">🔊 Hear it</button>' +
-        '<div class="flash-hint">👉 “Got it” or “Again” below</div>' +
+        '<button class="chip-btn" data-cardspeak style="margin-top:10px">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Hear it</button>' +
+        '<div class="flash-hint">“Got it” or “Again” below</div>' +
       "</div>" +
     "</div>";
   const sp = stage.querySelector("[data-cardspeak]");
@@ -2660,7 +2661,7 @@ function touchDaily(){
     localStorage.setItem("jt_daily", JSON.stringify(d));
   }
   const pill = document.getElementById("dailyPill");
-  if(pill){ pill.style.display = ""; pill.textContent = "🔥 " + d.count; }
+  if(pill){ pill.style.display = ""; pill.innerHTML = '<img src="./assets/ui/icons/ic_flame.svg" alt="" class="ui-ico-sm"> ' + d.count; }
   return d.count;
 }
 function addXp(n){
@@ -2745,10 +2746,10 @@ function renderQuizQ(){
   setReplayVisible(true);
   const qp = document.getElementById("quizQuestion");
   const typeLabel = quiz.type === "listening"
-    ? "🎧 Listen — what does it mean?"
-    : "📖 Meaning — what does this mean?";
+    ? "Listen — what does it mean?"
+    : "Meaning — what does this mean?";
   if(quiz.type === "listening"){
-    qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script" style="font-size:2.4rem">🔊</div>' +
+    qp.innerHTML = '<div class="q-type">' + typeLabel + '</div><div class="q-script" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_headphones.svg" alt="" style="width:2.4rem;height:2.4rem"></div>' +
       '<div class="q-ph">Tap “Replay audio” if you missed it</div>';
     setTimeout(()=>speak(item.q.th, 0.85), 250);
   } else {
@@ -3052,7 +3053,7 @@ function loadTesseract(){
 
 function camOn(on){
   const startBtn = document.getElementById("camStartBtn");
-  startBtn.innerHTML = on ? "⏹ Stop camera" : "📷 Start camera";
+  startBtn.innerHTML = on ? "Stop camera" : '<img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"> Start camera';
   document.getElementById("captureBtn").disabled = !on;
   document.getElementById("scanHint").textContent = on ? "I-align ang Thai text sa loob ng frame" : "Camera is off";
 }
@@ -3237,19 +3238,19 @@ function renderScanOutput(original, results){
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
       '<div class="out-text' + (r.lang === "th_TH" ? " thai-font" : "") + '">' + esc(r.text) + "</div>" +
-      (r.translit && !state.hideRoman ? '<div class="out-translit">🔈 <i>' + esc(r.translit) + "</i></div>" : "") +
+      (r.translit && !state.hideRoman ? '<div class="out-translit">' + uiIcon("ic_speaker", "ui-ico-sm") + ' <i>' + esc(r.translit) + "</i></div>" : "") +
       (r.pinoy ? '<div class="out-translit"><i>' + esc(r.pinoy) + "</i></div>" : "") +
       '<div class="out-actions">' +
-        '<button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🔊 Hear it</button>' +
-        '<button class="chip-btn" data-scanslow="' + esc(r.text) + '" data-scanlang="' + r.lang + '">🐢 Slow</button>' +
-        (r.lang === "th_TH" ? '<button class="chip-btn" data-showlocal="' + esc(r.text) + '" data-srctext="' + esc(original) + '">📱 Show Local</button>' : "") +
+        '<button class="chip-btn" data-scanspeak="' + esc(r.text) + '" data-scanlang="' + r.lang + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Hear it</button>' +
+        '<button class="chip-btn" data-scanslow="' + esc(r.text) + '" data-scanlang="' + r.lang + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button>' +
+        (r.lang === "th_TH" ? '<button class="chip-btn" data-showlocal="' + esc(r.text) + '" data-srctext="' + esc(original) + '">' + uiIcon("ic_phone", "ui-ico-sm") + ' Show Local</button>' : "") +
       "</div>" +
       "</div>";
     if(r.matched && r.matched.note){
-      html += '<div class="p-note" style="margin-top:8px">📝 ' + esc(r.matched.note) + "</div>";
+      html += '<div class="p-note" style="margin-top:8px">' + uiIcon("ic_info", "ui-ico-sm") + ' ' + esc(r.matched.note) + "</div>";
     }
   });
-  html += '<p class="muted" style="margin-top:10px">📄 Nabasang teksto: <i>' + esc(original.slice(0, 120)) + (original.length > 120 ? "…" : "") + "</i></p>";
+  html += '<p class="muted" style="margin-top:10px">Nabasang teksto: <i>' + esc(original.slice(0, 120)) + (original.length > 120 ? "…" : "") + "</i></p>";
   html += '<button class="btn btn-ghost btn-sm" id="sendToTranslator" style="width:100%;margin-top:8px">↗ Open in Translator</button>';
   area.innerHTML = html;
   area.querySelectorAll("[data-scanspeak]").forEach(b=>b.addEventListener("click", ()=>{
@@ -3431,7 +3432,7 @@ function renderHistory(){
   document.querySelectorAll("#histTabs button").forEach(b=>b.classList.toggle("on", b.dataset.htab === histTab));
   const items = history.filter(h => histTab === "faves" ? h.pinned : true);
   if(!items.length){
-    list.innerHTML = '<p class="muted" style="text-align:center;padding:10px">Walang naka-star pa — i-tap ang ★ sa item.</p>';
+    list.innerHTML = '<p class="muted" style="text-align:center;padding:10px">Walang naka-star pa — i-tap ang star sa item.</p>';
     return;
   }
   list.innerHTML = items.map(h=>
@@ -3441,9 +3442,9 @@ function renderHistory(){
         '<div class="hist-src">' + esc(h.src) + (h.roman && !state.hideRoman ? " · " + esc(h.roman) : "") + "</div>" +
       "</div>" +
       '<div class="hist-btns">' +
-        '<button class="icon-btn" data-hspeak="' + esc(h.out) + '" data-hlang="' + h.outLang + '" title="Play">🔊</button>' +
-        '<button class="icon-btn" data-hpin="' + h.id + '" title="Favorite">' + (h.pinned ? "⭐" : "★") + "</button>" +
-        '<button class="icon-btn" data-hdel="' + h.id + '" title="Delete">🗑️</button>' +
+        '<button class="icon-btn" data-hspeak="' + esc(h.out) + '" data-hlang="' + h.outLang + '" title="Play">' + uiIcon("ic_speaker") + "</button>" +
+        '<button class="icon-btn" data-hpin="' + h.id + '" title="Favorite">' + (h.pinned ? uiIcon("ic_star") : uiIcon("ic_star")) + "</button>" +
+        '<button class="icon-btn" data-hdel="' + h.id + '" title="Delete">' + uiIcon("ic_trash") + "</button>" +
       "</div>" +
     "</div>"
   ).join("");
@@ -3631,7 +3632,7 @@ async function convoSpeak(side, text){
         if(applied.appended) roman = (roman ? roman + " " : "") + applied.appended.roman;
       }
       document.getElementById("topThai").textContent = thai;
-      document.getElementById("topRoman").textContent = roman ? "🔊 " + roman : "";
+      document.getElementById("topRoman").textContent = roman ? roman : "";
       convoLast.top = thai;
       convoSetStatus("top", "");
       if(convoAutoSpeak) speak(thai, 1.0, "th-TH");
@@ -3678,7 +3679,7 @@ document.getElementById("convoFlip").addEventListener("click", ()=>{
 document.getElementById("convoAutoSpeak").addEventListener("click", ()=>{
   convoAutoSpeak = !convoAutoSpeak;
   sfxClick();
-  document.getElementById("convoAutoSpeak").textContent = convoAutoSpeak ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
+  document.getElementById("convoAutoSpeak").innerHTML = '<img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico"> ' + (convoAutoSpeak ? "Auto-Speak: ON" : "Auto-Speak: OFF");
 });
 document.getElementById("convoClear").addEventListener("click", ()=>{
   sfxClick();
@@ -3706,19 +3707,19 @@ document.getElementById("convoExit").addEventListener("click", ()=>{
 const TUTOR_PERSONAS = {
   kru: {
     label: "Kru — Friendly Teacher",
-    avatar: "🧑‍🏫",
+    avatar: "ic_tutor",
     role: "a friendly, encouraging Thai language teacher (kru). You teach like a patient schoolteacher.",
     greet: "สวัสดีค่ะ! ฉันเป็นครูสอนภาษาไทย มาฝึกพูดไทยกันเถอะ วันนี้เป็นอย่างไรบ้าง?"
   },
   friend: {
     label: "Bangkok Friend (Casual)",
-    avatar: "😎",
+    avatar: "ic_talk",
     role: "a cool young Bangkok friend chatting casually. Use relaxed everyday spoken Thai, like talking with a close friend over milk tea.",
     greet: "เอ็หมัว! มาคุยกันสิ วันนี้ทำอะไรอยู่?"
   },
   vendor: {
     label: "Night Market Vendor",
-    avatar: "🍡",
+    avatar: "ic_cat_food",
     role: "a friendly Thai night-market food vendor. Roleplay market situations: food, prices, bargaining — but stay conversational and warm.",
     greet: "ยินดีต้อนรับค่ะ! อยากกินอะไรดี อร่อยทุกอย่างเลย!"
   }
@@ -3857,15 +3858,15 @@ function tutorAddBubble(data){
       '<div style="flex:1;min-width:0">' +
         '<div class="thai-font" style="font-size:1.25rem;font-weight:600;word-break:break-word">' + esc(data.thai_reply) + "</div>" +
         '<div class="tutor-peek" id="' + id + '-peek" style="display:none;margin-top:8px;font-size:.9rem">' +
-          (data.romanization ? '<div>🔊 <i>' + esc(data.romanization) + "</i></div>" : "") +
+          (data.romanization ? '<div>' + uiIcon("ic_speaker", "ui-ico-sm") + ' <i>' + esc(data.romanization) + "</i></div>" : "") +
           (data.pinoy_phonetics ? '<div><i>' + esc(data.pinoy_phonetics) + "</i></div>" : "") +
-          (data.translation_tl_en ? '<div>💬 ' + esc(data.translation_tl_en) + "</div>" : "") +
-          (data.gentle_tip ? '<div class="p-note" style="margin-top:6px">💡 ' + esc(data.gentle_tip) + "</div>" : "") +
+          (data.translation_tl_en ? '<div>' + esc(data.translation_tl_en) + "</div>" : "") +
+          (data.gentle_tip ? '<div class="p-note" style="margin-top:6px">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(data.gentle_tip) + "</div>" : "") +
         "</div>" +
         '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
-          '<button class="chip-btn" data-tplay="' + esc(data.thai_reply) + '">🔊</button>' +
-          '<button class="chip-btn" data-tslow="' + esc(data.thai_reply) + '">🐢</button>' +
-          '<button class="chip-btn" data-tpeek="' + id + '">👀 Peek Hint</button>' +
+          '<button class="chip-btn" data-tplay="' + esc(data.thai_reply) + '">' + uiIcon("ic_speaker") + '</button>' +
+          '<button class="chip-btn" data-tslow="' + esc(data.thai_reply) + '">' + uiIcon("ic_slow") + '</button>' +
+          '<button class="chip-btn" data-tpeek="' + id + '">' + uiIcon("ic_eye", "ui-ico-sm") + ' Peek Hint</button>' +
         "</div>" +
       "</div>" +
     "</div>";
@@ -3896,7 +3897,7 @@ document.getElementById("tutorPersonaSeg").addEventListener("click", e=>{
   sfxClick();
   document.querySelectorAll("#tutorPersonaSeg button").forEach(x=>x.classList.toggle("on", x === b));
   document.getElementById("tutorName").textContent = TUTOR_PERSONAS[tutorPersona].label;
-  document.getElementById("tutorAvatar").textContent = TUTOR_PERSONAS[tutorPersona].avatar;
+  document.getElementById("tutorAvatar").innerHTML = '<img src="./assets/ui/icons/' + TUTOR_PERSONAS[tutorPersona].avatar + '.svg" alt="" class="ui-ico-lg">';
   persistTutor();
   tutorGreet();
 });
@@ -3991,7 +3992,7 @@ document.getElementById("tutorReset").addEventListener("click", ()=>{
 document.getElementById("settingsModal").addEventListener("click", ()=>setTimeout(tutorCheckKey, 50));
 tutorCheckKey();
 document.getElementById("tutorName").textContent = TUTOR_PERSONAS[tutorPersona].label;
-document.getElementById("tutorAvatar").textContent = TUTOR_PERSONAS[tutorPersona].avatar;
+document.getElementById("tutorAvatar").innerHTML = '<img src="./assets/ui/icons/' + TUTOR_PERSONAS[tutorPersona].avatar + '.svg" alt="" class="ui-ico-lg">';
 document.querySelectorAll("#tutorPersonaSeg button").forEach(x=>x.classList.toggle("on", x.dataset.persona === tutorPersona));
 document.querySelectorAll("#tutorLevelSeg button").forEach(x=>x.classList.toggle("on", x.dataset.level === tutorLevel));
 document.querySelectorAll("#tutorSpeedSeg button").forEach(x=>x.classList.toggle("on", x.dataset.speed === tutorSpeed));
@@ -4043,9 +4044,9 @@ function renderTones(){
       '<svg class="tone-svg" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="' + t.path + '"/></svg>' +
       '<div class="tone-desc">' + esc(t.desc) + '</div>' +
       '<div class="tone-actions">' +
-        '<button class="chip-btn" data-toneplay="' + i + '">🔊 Listen</button>' +
-        '<button class="chip-btn" data-toneslow="' + i + '">🐢 Slow</button>' +
-        '<button class="chip-btn" data-tonerec="' + i + '">🎙️ Record & Compare</button>' +
+        '<button class="chip-btn" data-toneplay="' + i + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Listen</button>' +
+        '<button class="chip-btn" data-toneslow="' + i + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button>' +
+        '<button class="chip-btn" data-tonerec="' + i + '">' + uiIcon("ic_mic", "ui-ico-sm") + ' Record & Compare</button>' +
         '<span id="toneRec' + i + '" style="display:flex;gap:6px;align-items:center"></span>' +
       '</div>' +
     '</div>'
@@ -4071,11 +4072,11 @@ function toggleToneRec(i, btn){
     toneRec.ondataavailable = e=>{ if(e.data && e.data.size) toneChunks.push(e.data); };
     toneRec.onstop = ()=>{
       stream.getTracks().forEach(t=>t.stop());
-      if(toneRecBtn){ toneRecBtn.classList.remove("listening"); toneRecBtn.textContent = "🎙️ Record & Compare"; }
+      if(toneRecBtn){ toneRecBtn.classList.remove("listening"); toneRecBtn.innerHTML = '<img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"> Record & Compare'; }
       const url = URL.createObjectURL(new Blob(toneChunks, { type: toneChunks[0] && toneChunks[0].type ? toneChunks[0].type : "audio/webm" }));
       toneUrls[i] = url;
       const slot = document.getElementById("toneRec" + i);
-      if(slot) slot.innerHTML = '<button class="chip-btn" data-playrec="' + i + '">▶️ Ikaw</button><span style="font-size:.75rem;color:var(--ink-soft)">vs</span><button class="chip-btn" data-playthai="' + i + '">🔊 Thai</button>';
+      if(slot) slot.innerHTML = '<button class="chip-btn" data-playrec="' + i + '">' + uiIcon("ic_play", "ui-ico-sm") + ' Ikaw</button><span style="font-size:.75rem;color:var(--ink-soft)">vs</span><button class="chip-btn" data-playthai="' + i + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Thai</button>';
       slot.querySelectorAll("[data-playrec]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); new Audio(toneUrls[+b.dataset.playrec]).play(); }));
       slot.querySelectorAll("[data-playthai]").forEach(b=>b.addEventListener("click", ()=>{ sfxClick(); speak(TONES[+b.dataset.playthai].word, 1.0, "th-TH"); }));
       toneActive = null;
@@ -4189,12 +4190,12 @@ function renderCulture(){
       '<p style="font-size:.88rem;margin-top:4px">' + esc(c.body) + '</p>' +
       '<div class="c-example">' +
         '<b class="thai-font" style="font-size:1.15rem">' + esc(c.example_th) + '</b> ' +
-        '<button class="chip-btn" data-culSpeak="' + esc(c.example_th) + '">🔊</button>' +
-        '<button class="chip-btn" data-culSlow="' + esc(c.example_th) + '">🐢</button>' +
+        '<button class="chip-btn" data-culSpeak="' + esc(c.example_th) + '">' + uiIcon("ic_speaker") + '</button>' +
+        '<button class="chip-btn" data-culSlow="' + esc(c.example_th) + '">' + uiIcon("ic_slow") + '</button>' +
         '<div><i>' + esc(c.example_roman) + '</i> — ' + esc(c.example_tl) + '</div>' +
         (c.example2_th ?
           '<div style="margin-top:6px"><b class="thai-font" style="font-size:1.15rem">' + esc(c.example2_th) + '</b> ' +
-          '<button class="chip-btn" data-culSpeak="' + esc(c.example2_th) + '">🔊</button>' +
+          '<button class="chip-btn" data-culSpeak="' + esc(c.example2_th) + '">' + uiIcon("ic_speaker") + '</button>' +
           '<div><i>' + esc(c.example2_roman) + '</i> — ' + esc(c.example2_tl) + '</div></div>' : "") +
       '</div>' +
     '</div>'
@@ -4212,7 +4213,7 @@ function renderSoundboard(){
   if(!window.JTT_SOUNDBOARD){ wrap.innerHTML = ""; return; }
   wrap.innerHTML = JTT_SOUNDBOARD.map(cat=>
     '<div class="card sound-cat">' +
-      '<div class="section-label">' + cat.icon + " " + esc(cat.name) + '</div>' +
+      '<div class="section-label">' + esc(cat.name) + '</div>' +
       cat.phrases.map(p=>
         '<div class="sound-item">' +
           '<div style="flex:1;min-width:0" data-sndtext="' + esc(p.th) + '">' +
@@ -4220,9 +4221,9 @@ function renderSoundboard(){
             '<div class="s-en"><i>' + esc(p.roman) + '</i> · ' + esc(p.en) + ' · ' + esc(p.tl) + '</div>' +
           '</div>' +
           '<div class="s-btns">' +
-            '<button class="chip-btn" data-snd="' + esc(p.th) + '" title="Play">🔊</button>' +
-            '<button class="chip-btn" data-sndslow="' + esc(p.th) + '" title="Slow">🐢</button>' +
-            '<button class="chip-btn" data-sndlocal="' + esc(p.th) + '" data-snden="' + esc(p.en) + '" title="Show Local">📱</button>' +
+            '<button class="chip-btn" data-snd="' + esc(p.th) + '" title="Play">' + uiIcon("ic_speaker") + '</button>' +
+            '<button class="chip-btn" data-sndslow="' + esc(p.th) + '" title="Slow">' + uiIcon("ic_slow") + '</button>' +
+            '<button class="chip-btn" data-sndlocal="' + esc(p.th) + '" data-snden="' + esc(p.en) + '" title="Show Local">' + uiIcon("ic_phone") + '</button>' +
           '</div>' +
         '</div>'
       ).join("") +
@@ -4243,20 +4244,20 @@ function renderDecoder(){
   if(!window.JTT_DECODER){ wrap.innerHTML = ""; return; }
   wrap.innerHTML = JTT_DECODER.map(pack=>
     '<div class="card">' +
-      '<div class="section-label">' + pack.icon + " " + esc(pack.name) + '</div>' +
+      '<div class="section-label">' + esc(pack.name) + '</div>' +
       '<p class="muted" style="font-size:.82rem;margin-top:-4px">' + esc(pack.desc) + '</p>' +
       pack.entries.map(e=>
         '<div class="decode-card" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<span class="d-th">' + esc(e.th) + '</span>' +
-            '<button class="chip-btn" data-dec="' + esc(e.th) + '">🔊</button>' +
-            '<button class="chip-btn" data-decslow="' + esc(e.th) + '">🐢</button>' +
-            '<button class="chip-btn" data-declocal="' + esc(e.th) + '" data-decen="' + esc(e.en) + '">📱</button>' +
+            '<button class="chip-btn" data-dec="' + esc(e.th) + '">' + uiIcon("ic_speaker") + '</button>' +
+            '<button class="chip-btn" data-decslow="' + esc(e.th) + '">' + uiIcon("ic_slow") + '</button>' +
+            '<button class="chip-btn" data-declocal="' + esc(e.th) + '" data-decen="' + esc(e.en) + '">' + uiIcon("ic_phone") + '</button>' +
           '</div>' +
           '<div class="d-row"><i>' + esc(e.roman) + '</i> · <i>' + esc(e.pinoy) + '</i></div>' +
           '<div class="d-row"><b>' + esc(e.en) + '</b> · ' + esc(e.tl) + '</div>' +
           '<div class="d-row d-lit">Literal: ' + esc(e.literal) + '</div>' +
-          '<div class="d-nat">💡 ' + esc(e.natural) + '</div>' +
+          '<div class="d-nat">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(e.natural) + '</div>' +
         '</div>'
       ).join("") +
     '</div>'
@@ -4275,7 +4276,7 @@ state.coins = parseInt(localStorage.getItem("jt_coins") || "0", 10);
 function persistCoins(){ localStorage.setItem("jt_coins", String(state.coins)); }
 function updateCoinsPill(){
   const p = document.getElementById("coinsPill");
-  if(p){ p.style.display = ""; p.textContent = "🪙 " + state.coins; }
+  if(p){ p.style.display = ""; p.innerHTML = '<img src="./assets/ui/icons/ic_coin.svg" alt="" class="ui-ico-sm"> ' + state.coins; }
 }
 function addCoins(n){
   state.coins = Math.max(0, state.coins + n);
@@ -4352,12 +4353,12 @@ function renderDeckCard(){
       "</div>" +
     "</div>" +
     '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button class="chip-btn" id="deckSay">🔊 Hear</button>' +
-      '<button class="chip-btn" id="deckSlow">🐢 Slow</button>' +
+      '<button class="chip-btn" id="deckSay">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Hear</button>' +
+      '<button class="chip-btn" id="deckSlow">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button>' +
     "</div>" +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
-      '<button class="btn btn-ghost" id="deckAgain">❌ Again</button>' +
-      '<button class="btn btn-primary" id="deckGot">✅ Got it</button>' +
+      '<button class="btn btn-ghost" id="deckAgain">' + uiIcon("ic_close") + ' Again</button>' +
+      '<button class="btn btn-primary" id="deckGot">' + uiIcon("ic_check") + ' Got it</button>' +
     "</div>";
   wrap.querySelector("#deckFlip").addEventListener("click", ()=>{
     sfxFlip();
@@ -4443,7 +4444,7 @@ function renderScrambleQ(){
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   const meaning = (item.q.tl ? "" + item.q.tl : "") + (item.q.tl && item.q.en ? " · " : "") + (item.q.en ? "" + item.q.en : "");
   document.getElementById("quizQuestion").innerHTML =
-    '<div class="q-type">🧩 Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — buuin ang Thai sentence</div>' +
+    '<div class="q-type">Scramble ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — buuin ang Thai sentence</div>' +
     '<div class="q-ph">' + esc(meaning) + "</div>" +
     (item.q.ph ? '<div class="q-ph"><i>' + esc(item.q.ph) + "</i></div>" : "");
   renderScrambleTiles();
@@ -4540,9 +4541,9 @@ function renderClozeQ(){
   const shown = item.chunks.map((c, i) => i === item.blankIdx ? "﹏﹏﹏" : c).join(" ");
   document.getElementById("quizProgress").style.width = Math.round(quiz.idx / quiz.questions.length * 100) + "%";
   document.getElementById("quizQuestion").innerHTML =
-    '<div class="q-type">👂 Listening Cloze ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — anong syllable ang kulang?</div>' +
+    '<div class="q-type">Listening Cloze ' + (quiz.idx + 1) + "/" + quiz.questions.length + ' — anong syllable ang kulang?</div>' +
     '<div class="q-script thai-font" style="font-size:1.8rem">' + esc(shown) + "</div>" +
-    '<div class="q-ph">' + esc(item.q.tl || item.q.en || "") + '</div><div class="q-ph">Tap 🎧 Replay audio</div>';
+    '<div class="q-ph">' + esc(item.q.tl || item.q.en || "") + '</div><div class="q-ph">Tap Replay audio</div>';
   const wrap = document.getElementById("quizOpts");
   wrap.innerHTML = item.opts.map((o, i) =>
     '<button class="opt-btn" data-ci="' + i + '"><span class="thai-font" style="font-size:1.35rem">' + esc(o) + "</span></button>"
@@ -4601,9 +4602,9 @@ function renderRpList(){
   if(seg) seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.rpg === g));
   wrap.innerHTML = window.JTT_NPC.map(sc =>
     '<button class="rp-card" data-rp="' + esc(sc.id) + '">' +
-      '<div class="rp-card-head"><b>' + esc(sc.title) + "</b>" + (done.indexOf(sc.id) >= 0 ? " ✅" : "") + "</div>" +
+      '<div class="rp-card-head"><b>' + esc(sc.title) + "</b>" + (done.indexOf(sc.id) >= 0 ? " ✓" : "") + "</div>" +
       '<div class="muted" style="font-size:.8rem">' + esc(sc.title_tl || "") + (sc.title_tl ? " · " : "") + esc(sc.difficulty || "") + " · " + esc((sc.npc && sc.npc.name) || "") + "</div>" +
-      '<div class="rp-rewards">⭐ ' + ((sc.rewards && sc.rewards.xp) || 0) + " XP · 🪙 " + ((sc.rewards && sc.rewards.coins) || 0) + "</div>" +
+      '<div class="rp-rewards">' + ((sc.rewards && sc.rewards.xp) || 0) + " XP · " + ((sc.rewards && sc.rewards.coins) || 0) + "</div>" +
     "</button>"
   ).join("");
   wrap.querySelectorAll("[data-rp]").forEach(b=>b.addEventListener("click", ()=>startRp(b.dataset.rp)));
@@ -4630,12 +4631,12 @@ function renderRpStep(){
   const bubble = document.createElement("div");
   bubble.className = "rp-bubble npc";
   bubble.innerHTML =
-    '<div class="rp-who">🧑‍🍳 NPC · ' + esc((sc.npc && sc.npc.name) || "") + "</div>" +
+    '<div class="rp-who">NPC · ' + esc((sc.npc && sc.npc.name) || "") + "</div>" +
     '<div class="thai-font" style="font-size:1.25rem">' + esc(line.thai || "") + "</div>" +
     (line.romanization ? '<div class="muted" style="font-size:.8rem"><i>' + esc(line.romanization) + "</i></div>" : "") +
     (line.pinoy_phonetics ? '<div class="muted" style="font-size:.8rem"><i>' + esc(line.pinoy_phonetics) + "</i></div>" : "") +
     (line.english ? '<div style="font-size:.82rem;margin-top:4px">' + esc(line.english) + "</div>" : "") +
-    '<div class="rp-actions"><button class="chip-btn" data-rpsay="' + esc(line.thai || "") + '">🔊 Hear</button><button class="chip-btn" data-rpslow="' + esc(line.thai || "") + '">🐢 Slow</button></div>';
+    '<div class="rp-actions"><button class="chip-btn" data-rpsay="' + esc(line.thai || "") + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Hear</button><button class="chip-btn" data-rpslow="' + esc(line.thai || "") + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow</button></div>';
   feed.appendChild(bubble);
   bubble.querySelector("[data-rpsay]").addEventListener("click", ()=>{ sfxClick(); speak(line.thai || "", 1.0, "th-TH"); });
   bubble.querySelector("[data-rpslow]").addEventListener("click", ()=>{ sfxClick(); speak(line.thai || "", 0.75, "th-TH"); });
@@ -4664,11 +4665,11 @@ function rpAnswer(i){
   const bubble = document.createElement("div");
   bubble.className = "rp-bubble you" + (c.is_correct ? "" : " miss");
   bubble.innerHTML =
-    '<div class="rp-who">🧑 Ikaw ' + (g === "female" ? "(ค่ะ)" : "(ครับ)") + "</div>" +
+    '<div class="rp-who">Ikaw ' + (g === "female" ? "(ค่ะ)" : "(ครับ)") + "</div>" +
     '<div class="thai-font" style="font-size:1.1rem">' + esc(youSaid || "") + "</div>" +
     (youRoman ? '<div class="muted" style="font-size:.8rem"><i>' + esc(youRoman) + "</i></div>" : "") +
     '<div class="rp-feedback ' + (c.is_correct ? (c.quality === "best" ? "best" : "ok") : "bad") + '">' + esc(c.feedback_tl || c.feedback_en || "") + "</div>" +
-    '<div class="rp-actions"><button class="chip-btn" data-rpreplay>🔊 Replay</button></div>';
+    '<div class="rp-actions"><button class="chip-btn" data-rpreplay>' + uiIcon("ic_speaker", "ui-ico-sm") + ' Replay</button></div>';
   feed.appendChild(bubble);
   bubble.querySelector("[data-rpreplay]").addEventListener("click", ()=>{ sfxClick(); speak(youSaid || "", 1.0, "th-TH"); });
   feed.scrollTop = feed.scrollHeight;
@@ -4707,7 +4708,7 @@ function completeRp(){
   touchDaily();
   document.getElementById("rpPlay").style.display = "none";
   document.getElementById("rpDone").style.display = "block";
-  document.getElementById("rpDoneEmoji").textContent = firstTime ? "🎉" : "🔁";
+  document.getElementById("rpDoneEmoji").innerHTML = firstTime ? '<img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico-lg" style="width:3rem;height:3rem">' : '<img src="./assets/ui/icons/ic_refresh.svg" alt="" class="ui-ico-lg" style="width:3rem;height:3rem">';
   document.getElementById("rpDoneTitle").textContent = firstTime ? "Quest Complete!" : "Practice ulit!";
   document.getElementById("rpDoneDetail").textContent = firstTime
     ? "+" + xp + " XP · +" + coins + " 🪙" + ((sc.rewards && sc.rewards.unlock_hint) ? " · Unlock: " + sc.rewards.unlock_hint : "")
@@ -4723,7 +4724,7 @@ function completeRp(){
   });
   if(newCount) saveDeck(deck);
   document.getElementById("rpVocab").innerHTML = voc.length
-    ? '<div class="section-label" style="margin-top:10px">📚 Vocab na-save sa Study Deck</div>' +
+    ? '<div class="section-label" style="margin-top:10px">Vocab na-save sa Study Deck</div>' +
       voc.map(v => '<span class="chip-btn" style="margin:3px;display:inline-block"><span class="thai-font">' + esc(v.thai) + "</span> — " + esc(v.english || v.tagalog || "") + "</span>").join("")
     : "";
   if(firstTime) sfxBigSuccess();
@@ -4765,9 +4766,9 @@ renderDeckSummary();
    UNLOCKABLE THAI BACKGROUNDS
    ============================================================ */
 const BGS = [
-  { id:"market", name:"Floating Market", icon:"🛶", cost:100, bg:"linear-gradient(180deg,#233a24 0%,#3f6b3a 45%,#6b8e23 100%)" },
-  { id:"stall", name:"Street Food Stall", icon:"🍢", cost:150, bg:"linear-gradient(180deg,#33200f 0%,#7c4a1e 55%,#c96f2c 100%)" },
-  { id:"temple", name:"Golden Temple", icon:"🛕", cost:200, bg:"linear-gradient(180deg,#33244a 0%,#8a5a2b 55%,#d4a017 100%)" }
+  { id:"market", name:"Floating Market", icon:"", cost:100, bg:"linear-gradient(180deg,#233a24 0%,#3f6b3a 45%,#6b8e23 100%)" },
+  { id:"stall", name:"Street Food Stall", icon:"", cost:150, bg:"linear-gradient(180deg,#33200f 0%,#7c4a1e 55%,#c96f2c 100%)" },
+  { id:"temple", name:"Golden Temple", icon:"", cost:200, bg:"linear-gradient(180deg,#33244a 0%,#8a5a2b 55%,#d4a017 100%)" }
 ];
 function bgUnlocked(){
   try{ const u = JSON.parse(localStorage.getItem("jt_bg_unlocked") || "[]"); return Array.isArray(u) ? u : []; }
@@ -4795,7 +4796,7 @@ function renderBgShop(){
     let action;
     if(active === b.id) action = '<button class="chip-btn" style="opacity:.7">✓ Active</button>';
     else if(has) action = '<button class="chip-btn" data-bgapply="' + b.id + '">Apply</button>';
-    else action = '<button class="chip-btn" data-bgbuy="' + b.id + '"' + (state.coins < b.cost ? " disabled" : "") + ">🪙 " + b.cost + "</button>";
+    else action = '<button class="chip-btn" data-bgbuy="' + b.id + '"' + (state.coins < b.cost ? " disabled" : "") + '">' + uiIcon("ic_coin", "ui-ico-sm") + " " + b.cost + "</button>";
     return '<div class="bg-shop-row"><span>' + b.icon + " <b>" + esc(b.name) + "</b></span>" + action + "</div>";
   }).join("") +
   (active ? '<button class="chip-btn" data-bgapply="" style="width:100%">✕ Ibalik ang normal na background</button>' : "");
@@ -4888,20 +4889,20 @@ function renderMarathonQ(){
   setReplayVisible(item.mode !== "rev" && item.mode !== "roman");
   const rev = quiz.direction === "rev";
   const labels = rev ? {
-    rev: "🔁 Paano ito sabihin sa Thai?",
-    roman: "🔤 Basahin ang romanization — alin ang Thai script?"
+    rev: "Paano ito sabihin sa Thai?",
+    roman: "Basahin ang romanization — alin ang Thai script?"
   } : {
-    meaning: "📖 Ano ang ibig sabihin?",
-    listening: "🎧 Makinig — ano ang ibig sabihin?"
+    meaning: "Ano ang ibig sabihin?",
+    listening: "Makinig — ano ang ibig sabihin?"
   };
   const modeName = rev ? (quiz.type === "marathon_rev" ? "Reverse Marathon" : "Marathon") : "Marathon";
-  let html = '<div class="q-type">🏃 ' + modeName + ' · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✅ ' + quiz.correct + '</div>' +
+  let html = '<div class="q-type">' + modeName + ' · Tanong ' + (quiz.idx + 1) + " / " + quiz.questions.length + ' · ✔ ' + quiz.correct + '</div>' +
     '<div class="q-type">' + labels[item.mode] + "</div>";
   if(item.mode === "meaning"){
     html += '<div class="q-script thai-font">' + esc(item.q.th) + "</div>" +
       '<div class="q-ph"><i>' + esc(plainRoman(item.q.ph || romanizeThai(item.q.th))) + "</i></div>";
   } else if(item.mode === "listening"){
-    html += '<div class="q-script" style="font-size:2.4rem">🔊</div><div class="q-ph">Tap “🎧 Replay audio” kung na-miss mo</div>';
+    html += '<div class="q-script" style="font-size:2.4rem"><img src="./assets/ui/icons/ic_headphones.svg" alt="" style="width:2.4rem;height:2.4rem"></div><div class="q-ph">Tap “Replay audio” kung na-miss mo</div>';
   } else if(item.mode === "rev"){
     html += '<div class="q-script" style="font-size:1.5rem">' + esc(item.q.en || item.q.tl || "") + "</div>" +
       (item.q.en && item.q.tl ? '<div class="q-ph">' + esc(item.q.tl) + "</div>" : "");
@@ -5039,10 +5040,10 @@ function writeShow(ch, kind){
     (cls ? '<div style="margin-top:6px"><span class="write-class">' + esc(cls.lbl) + '</span> <span class="muted" style="font-size:.78rem">' + esc(cls.tip) + "</span></div>" : "") +
     "</div></div>" +
     '<div class="write-ex"><b class="thai-font" style="font-size:1.25rem">' + esc(l.ex) + '</b> <i class="muted">' + esc(l.exr) + "</i> " +
-    '<button class="chip-btn" data-wspeak="' + esc(l.ex) + '">🔊</button> ' +
-    '<button class="chip-btn" data-wslow="' + esc(l.ex) + '">🐢</button></div>' +
+    '<button class="chip-btn" data-wspeak="' + esc(l.ex) + '">' + uiIcon("ic_speaker") + '</button> ' +
+    '<button class="chip-btn" data-wslow="' + esc(l.ex) + '">' + uiIcon("ic_slow") + '</button></div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
-      '<button class="btn btn-ghost btn-sm" id="writeTraceBtn">✍️ Practice writing</button>' +
+      '<button class="btn btn-ghost btn-sm" id="writeTraceBtn">' + uiIcon("ic_pen", "ui-ico-sm") + ' Practice writing</button>' +
       '<button class="btn ' + (learned ? "btn-ghost" : "btn-primary") + ' btn-sm" id="writeLearnBtn">' + (learned ? "✔ Natutunan na" : "✔ Mark as learned") + "</button>" +
     "</div>";
   const det = document.getElementById("writeDetail");
@@ -5096,8 +5097,8 @@ function writeDrillStart(){
 function renderWriteDrillQ(){
   const wrap = document.getElementById("writeDrill");
   if(!writeDrill || writeDrill.idx >= writeDrill.items.length){
-    wrap.innerHTML = '<p style="font-size:.95rem;font-weight:700">🏁 Tapos na! ' + writeDrill.correct + " / " + writeDrill.items.length + " ang tama.</p>" +
-      '<button class="btn btn-primary btn-sm" id="writeDrillAgain" style="margin-top:8px">🔄 Ulitin</button>';
+    wrap.innerHTML = '<p style="font-size:.95rem;font-weight:700">Tapos na! ' + writeDrill.correct + " / " + writeDrill.items.length + " ang tama.</p>" +
+      '<button class="btn btn-primary btn-sm" id="writeDrillAgain" style="margin-top:8px">' + uiIcon("ic_refresh") + ' Ulitin</button>';
     document.getElementById("writeDrillAgain").addEventListener("click", ()=>{ sfxClick(); writeDrillStart(); });
     return;
   }
@@ -5181,7 +5182,7 @@ function copyToClipboard(text){
     ta.remove();
   }
 }
-const LANG_BADGE = { auto:"./assets/ui/icons/badge_tl.svg", tl_PH:"./assets/ui/icons/badge_tl.svg", en_US:"./assets/ui/icons/badge_en.svg", th_TH:"./assets/ui/icons/badge_th.svg" };
+const LANG_BADGE = { auto:"./assets/ui/icons/badge_auto.svg", tl_PH:"./assets/ui/icons/badge_tl.svg", en_US:"./assets/ui/icons/badge_en.svg", th_TH:"./assets/ui/icons/badge_th.svg" };
 function updateLangBadges(){
   const sv = document.getElementById("srcLang"), tv = document.getElementById("tgtLang");
   const s = document.getElementById("srcBadge"), t = document.getElementById("tgtBadge");
@@ -5235,8 +5236,8 @@ const I18N = {
     autoAppend: "Auto-kabit",
     histTitle: "Recent & Saved",
     tabRecent: "Recent",
-    tabFaves: "\u2B50 Favorites",
-    clearRecent: "\U0001F5D1\uFE0F Clear Recent (naka-save ang \u2B50 favorites)",
+    tabFaves: "Favorites",
+    clearRecent: "\U0001F5D1 Clear Recent (naka-save ang favorites)",
     scanTitle: "\U0001F4F8 I-scan ang Thai Text",
     scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
     camStart: "\U0001F4F7 I-on ang camera",
@@ -5252,20 +5253,20 @@ const I18N = {
     scanTgtTl: "Tagalog",
     scanTgtEn: "English",
     scanTgtBoth: "\u2194 Pareho",
-    explore: "\u2728 Mag-explore",
+    explore: "Mag-explore",
     mvTalk: "Talk",
     mvTutor: "Tutor",
     mvScan: "Scan",
     mvLearn: "Learn",
     mvPlay: "Play",
     mvTools: "Tools",
-    settingsTitle: "\u2699\uFE0F Settings",
+    settingsTitle: "Settings",
     appLangLabel: "Wika ng app",
     voiceLabel: "Boses ng speaker",
     navTranslate: "Isalin", navBook: "Book", navCards: "Kards", navQuiz: "Quiz", navMore: "Higit pa",
-    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda Lahat ng phrases", fcFaves: "\u2b50 Favorites at na-save",
-    fcAgain: "\u274c ulit", fcFlip: "\ud83d\udd04 baliktarin", fcKnow: "\u2705 gets ko",
-    statXp: "\u2b50 kabuuang XP", statStreak: "\ud83d\udd25 streak", statBest: "\ud83c\udfc6 pinakamahabang streak",
+    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda Lahat ng phrases", fcFaves: "Favorites at na-save",
+    fcAgain: "ulit", fcFlip: "\ud83d\udd04 baliktarin", fcKnow: "gets ko",
+    statXp: "kabuuang XP", statStreak: "\ud83d\udd25 streak", statBest: "\ud83c\udfc6 pinakamahabang streak",
     statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae laro", statCoins: "\ud83e\ude99 coins",
     qzTitle: "\ud83c\udfaf Quiz Mode",
     qzIntro: "Pumili ng quiz. Bawat tamang sagot may XP \u2014 sunod-sunod na tama ay bonus points!",
@@ -5274,22 +5275,22 @@ const I18N = {
     qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 buuin ang Thai sentence",
     qzCloze: "\ud83d\udc42 Listening Cloze \u2014 pakinggan, punan ang blank",
     qzReplay: "\ud83d\udd0a i-replay ang audio", qzEnd: "Tapusin ang quiz", qzAgain: "\ud83d\udd01 ulitin",
-    ltTones: "\ud83c\udfb5 Tones", ltTrace: "\u270d\ufe0f tracing", ltWrite: "\ud83d\udcdd sulat", ltCulture: "\ud83c\udf09 kultura",
+    ltTones: "\ud83c\udfb5 Tones", ltTrace: "tracing", ltWrite: "\ud83d\udcdd sulat", ltCulture: "\ud83c\udf09 kultura",
     ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
     ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
-    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1\ufe0f burahin ang deck",
+    deckReview: "\u25b6 i-review ang due cards", deckClear: "\ud83d\ddd1 burahin ang deck",
     exportFaves: "\ud83d\udce4 kopyahin ang favorites backup",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "\ud83d\ude48 itago ang romanization (advanced practice)",
     pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
-    streetTalk: "\ud83d\udde3\ufe0f Street Talk (casual na Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit",
+    streetTalk: "\ud83d\udde3 Street Talk (casual na Thai)",
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
     voiceAutoPickNote: "Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.",
     testTtsBtn: "\ud83c\udfa4 Subukan ang AI voice (Mali)",
     ttsVoicePh: "ElevenLabs Voice ID (opsyonal \u2014 galing Voice Lab)",
     voiceLabNote1: "Libre: gumawa ng voice sa",
     voiceLabNote2: "\u2192 Save to My Voices \u2192 i-paste ang Voice ID dito. Blank = default (Mali).",
-    chipMale: "\u2642 Khrap (lalaki)", chipFemale: "\u2640 Kha (babae)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "🔄 Reverse best"
+    chipMale: "Khrap (lalaki)", chipFemale: "Kha (babae)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "Reverse best"
   },
   en: {
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
@@ -5304,8 +5305,8 @@ const I18N = {
     autoAppend: "Auto-append",
     histTitle: "Recent & Saved",
     tabRecent: "Recent",
-    tabFaves: "\u2B50 Favorites",
-    clearRecent: "\U0001F5D1\uFE0F Clear Recent (keeps \u2B50 favorites)",
+    tabFaves: "Favorites",
+    clearRecent: "\U0001F5D1 Clear Recent (keeps favorites)",
     scanTitle: "\U0001F4F8 Scan Thai Text",
     scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
     camStart: "\U0001F4F7 Start camera",
@@ -5321,20 +5322,20 @@ const I18N = {
     scanTgtTl: "Tagalog",
     scanTgtEn: "English",
     scanTgtBoth: "\u2194 Both",
-    explore: "\u2728 Explore",
+    explore: "Explore",
     mvTalk: "Talk",
     mvTutor: "Tutor",
     mvScan: "Scan",
     mvLearn: "Learn",
     mvPlay: "Play",
     mvTools: "Tools",
-    settingsTitle: "\u2699\uFE0F Settings",
+    settingsTitle: "Settings",
     appLangLabel: "App language",
     voiceLabel: "Speaker voice",
     navTranslate: "Translate", navBook: "Book", navCards: "Cards", navQuiz: "Quiz", navMore: "More",
-    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda All phrases", fcFaves: "\u2b50 Favorites & saved",
-    fcAgain: "\u274c Again", fcFlip: "\ud83d\udd04 Flip", fcKnow: "\u2705 Got it",
-    statXp: "\u2b50 Total XP", statStreak: "\ud83d\udd25 Streak", statBest: "\ud83c\udfc6 Best streak",
+    fcTitle: "\ud83c\udccf Flashcards", fcAll: "\ud83d\udcda All phrases", fcFaves: "Favorites & saved",
+    fcAgain: "Again", fcFlip: "\ud83d\udd04 Flip", fcKnow: "Got it",
+    statXp: "Total XP", statStreak: "\ud83d\udd25 Streak", statBest: "\ud83c\udfc6 Best streak",
     statMarathon: "\ud83c\udfc6 Marathon best", statGames: "\ud83c\udfae Games played", statCoins: "\ud83e\ude99 Coins",
     qzTitle: "\ud83c\udfaf Quiz Mode",
     qzIntro: "Choose a quiz type. Correct answers earn XP \u2014 consecutive correct answers build your streak for bonus points!",
@@ -5343,22 +5344,22 @@ const I18N = {
     qzScramble: "\ud83e\udde9 Sentence Scramble \u2014 build the Thai sentence",
     qzCloze: "\ud83d\udc42 Listening Cloze \u2014 listen, fill in the blank",
     qzReplay: "\ud83d\udd0a Replay audio", qzEnd: "End quiz", qzAgain: "\ud83d\udd01 Play again",
-    ltTones: "\ud83c\udfb5 Tones", ltTrace: "\u270d\ufe0f Tracing", ltWrite: "\ud83d\udcdd Write", ltCulture: "\ud83c\udf09 Culture",
+    ltTones: "\ud83c\udfb5 Tones", ltTrace: "Tracing", ltWrite: "\ud83d\udcdd Write", ltCulture: "\ud83c\udf09 Culture",
     ptRp: "\ud83c\udfad Roleplay", ptDeck: "\ud83e\udde0 Study Deck",
     ttSound: "\ud83d\udd0a Soundboard", ttDecode: "\ud83d\udd0d Decoder",
-    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1\ufe0f Clear deck",
+    deckReview: "\u25b6 Review due cards", deckClear: "\ud83d\ddd1 Clear deck",
     exportFaves: "\ud83d\udce4 Copy favorites backup",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "\ud83d\ude48 Hide romanization (advanced practice)",
     pinoyPhon: "\ud83c\udf46 Pinoy Phonetics guide",
-    streetTalk: "\ud83d\udde3\ufe0f Street Talk register (casual spoken Thai)",
-    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1\ufe0f Clear", cvExit: "\u2715 Exit",
+    streetTalk: "\ud83d\udde3 Street Talk register (casual spoken Thai)",
+    cvFlip: "\ud83d\udd04 Flip", cvClear: "\ud83d\ddd1 Clear", cvExit: "Exit",
     voiceAutoPickNote: "A female Thai voice is picked automatically. If it still sounds male on your phone, choose here.",
     testTtsBtn: "\ud83c\udfa4 Test AI voice (Mali)",
     ttsVoicePh: "ElevenLabs Voice ID (optional \u2014 from Voice Lab)",
     voiceLabNote1: "Free: create a voice at",
     voiceLabNote2: "\u2192 Save to My Voices \u2192 paste the Voice ID here. Blank = default (Mali).",
-    chipMale: "\u2642 Khrap (male)", chipFemale: "\u2640 Kha (female)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "🔄 Reverse best"
+    chipMale: "Khrap (male)", chipFemale: "Kha (female)", chipCasual: "\ud83d\ude0e Casual", statMarathonRev: "Reverse best"
   },
   th: {
     inputPh: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u2026 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E38\u0E40\u0E23\u0E35\u0E22\u0E19\u0E40\u0E17\u0E48\u0E32\u0E44\u0E23",
@@ -5373,8 +5374,8 @@ const I18N = {
     autoAppend: "\u0E40\u0E15\u0E34\u0E21\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34",
     histTitle: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E30\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
     tabRecent: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
-    tabFaves: "\u2B50 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
-    clearRecent: "\U0001F5D1\uFE0F \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u2B50 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
+    tabFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
+    clearRecent: "\U0001F5D1 \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
     scanTitle: "\U0001F4F8 \u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
     scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
     camStart: "\U0001F4F7 \u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
@@ -5390,45 +5391,45 @@ const I18N = {
     scanTgtTl: "\u0E15\u0E32\u0E01\u0E32\u0E25\u0E47\u0E2D\u0E01",
     scanTgtEn: "\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29",
     scanTgtBoth: "\u2194 \u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07",
-    explore: "\u2728 \u0E40\u0E21\u0E19\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21",
+    explore: "\u0E40\u0E21\u0E19\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E15\u0E34\u0E21",
     mvTalk: "\u0E04\u0E38\u0E22",
     mvTutor: "\u0E15\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C",
     mvScan: "\u0E2A\u0E41\u0E01\u0E19",
     mvLearn: "\u0E40\u0E23\u0E35\u0E22\u0E19",
     mvPlay: "\u0E40\u0E25\u0E48\u0E19",
     mvTools: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D",
-    settingsTitle: "\u2699\uFE0F \u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
+    settingsTitle: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32",
     appLangLabel: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E41\u0E2D\u0E1B",
     voiceLabel: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E1C\u0E39\u0E49\u0E1E\u0E39\u0E14",
     navTranslate: "แปล", navBook: "เล่ม", navCards: "บัตร", navQuiz: "แบบทดสอบ", navMore: "เพิ่มเติม",
-    fcTitle: "🃏 บัตรคำ", fcAll: "📚 ทุกประโยค", fcFaves: "⭐ รายการโปรด",
-    fcAgain: "❌ ไม่ทราบ", fcFlip: "🔄 พลิก", fcKnow: "✅ ทราบแล้ว",
-    statXp: "⭐ XP รวม", statStreak: "🔥 ต่อที", statBest: "🏆 สถิติสูงสุด",
-    statMarathon: "🏆 สถิติมาราทอน", statGames: "🎮 จำนวนเกม", statCoins: "🪙 เหรียญ",
-    qzTitle: "🎯 แบบทดสอบ",
+    fcTitle: "บัตรคำ", fcAll: "ทุกประโยค", fcFaves: "รายการโปรด",
+    fcAgain: "ไม่ทราบ", fcFlip: "พลิก", fcKnow: "ทราบแล้ว",
+    statXp: "XP รวม", statStreak: "ต่อที", statBest: "สถิติสูงสุด",
+    statMarathon: "สถิติมาราทอน", statGames: "จำนวนเกม", statCoins: "เหรียญ",
+    qzTitle: "แบบทดสอบ",
     qzIntro: "เลือกแบบทดสอบ — ตอบถูกได้ XP ตอบถูกต่อเนื่องได้โบนัส!",
-    qzMeaning: "📖 ทดสอบความหมาย — อ่านตัวอักษรไทย",
-    qzListening: "🎧 ทดสอบฟัง — ฟังภาษาไทยแล้วเลือกความหมาย",
-    qzScramble: "🧩 เรียงประโยคให้ถูกต้อง",
-    qzCloze: "👂 ฟังแล้วเติมคำที่หายไป",
-    qzReplay: "🔊 เปิดเสียงอีกครั้ง", qzEnd: "จบการทดสอบ", qzAgain: "🔁 เล่นอีกครั้ง",
-    ltTones: "🎵 วรรณยุกต์", ltTrace: "✍️ ลากตาม", ltWrite: "📝 เขียน", ltCulture: "🌉 วัฒนธรรม",
-    ptRp: "🎭 สมมติบทบาท", ptDeck: "🧠 บัตรทบทวน",
-    ttSound: "🔊 เสียงเรียกใช้", ttDecode: "🔍 ตัวถอดความหมาย",
-    deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "🗑️ ล้างบัตร",
-    exportFaves: "📤 คัดลอกรายการโปรดที่บันทึกไว้",
+    qzMeaning: "ทดสอบความหมาย — อ่านตัวอักษรไทย",
+    qzListening: "ทดสอบฟัง — ฟังภาษาไทยแล้วเลือกความหมาย",
+    qzScramble: "เรียงประโยคให้ถูกต้อง",
+    qzCloze: "ฟังแล้วเติมคำที่หายไป",
+    qzReplay: "เปิดเสียงอีกครั้ง", qzEnd: "จบการทดสอบ", qzAgain: "เล่นอีกครั้ง",
+    ltTones: "วรรณยุกต์", ltTrace: "ลากตาม", ltWrite: "เขียน", ltCulture: "วัฒนธรรม",
+    ptRp: "สมมติบทบาท", ptDeck: "บัตรทบทวน",
+    ttSound: "เสียงเรียกใช้", ttDecode: "ตัวถอดความหมาย",
+    deckReview: "▶ ทบทวนบัตรที่ถึงกำหนด", deckClear: "ล้างบัตร",
+    exportFaves: "คัดลอกรายการโปรดที่บันทึกไว้",
     genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
-    hideRoman: "🙈 ซ่อนคำอ่านภาษาไทย",
-    pinoyPhon: "🍍 คำอ่านแบบฟิลิปินส์",
-    streetTalk: "🗣️ ภาษาพูดตามท้องถนน",
-    cvFlip: "🔄 พลิก", cvClear: "🗑️ ล้าง", cvExit: "✕ ออก",
+    hideRoman: "ซ่อนคำอ่านภาษาไทย",
+    pinoyPhon: "คำอ่านแบบฟิลิปินส์",
+    streetTalk: "ภาษาพูดตามท้องถนน",
+    cvFlip: "พลิก", cvClear: "ล้าง", cvExit: "ออก",
     voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
     testTtsBtn: "\ud83c\udfa4 \u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
     ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
     voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
     voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
-    chipMale: "\u2642 \u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u2640 \u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b",
-    statMarathonRev: "🔄 สถิติกลับ"
+    chipMale: "\u0e04\u0e23\u0e31\u0e1a (\u0e0a\u0e32\u0e22)", chipFemale: "\u0e04\u0e48\u0e30 (\u0e2b\u0e0d\u0e34\u0e07)", chipCasual: "\ud83d\ude0e \u0e17\u0e31\u0e48\u0e27\u0e46\u0e44\u0e1b",
+    statMarathonRev: "สถิติกลับ"
   }
 };
 function applyAppLang(){
@@ -5523,7 +5524,7 @@ if("serviceWorker" in navigator){
             bar = document.createElement("div");
             bar.id = "jttUpdateBar";
             bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:88px;z-index:99998;background:#4F8A4B;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.25)";
-            bar.innerHTML = '<span>🔄 May bagong update!</span>';
+            bar.innerHTML = '<span>May bagong update!</span>';
             const btn = document.createElement("button");
             btn.textContent = "Refresh";
             btn.style.cssText = "border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:#fff;color:#4F8A4B";

@@ -314,3 +314,7 @@ nav.bottom.jtt-bottom-nav button.on {
   width: 28px;
   height: 28px;
 }
+
+/* Nav icon img (nav_more.svg) sizing parity with inline svg */
+nav.bottom.jtt-bottom-nav button .nicon img { width: 22px; height: 22px; }
+.more-grid button > img.ui-ico { width: 30px; height: 30px; }
