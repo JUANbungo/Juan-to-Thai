@@ -2580,6 +2580,8 @@ document.getElementById("genderSeg").addEventListener("click", e=>{
 });
 let history = [];
 try{ history = JSON.parse(localStorage.getItem("juanToThai_history") || "[]"); }catch(_){ history = []; }
+let histTab = "recent";
+let histOpen = false;
 function refreshLearningUI(){
   const hr = document.getElementById("hideRomanToggle");
   const pt = document.getElementById("pinoyToggle");
@@ -3070,8 +3072,6 @@ function pushHistory(res, srcText, from, to){
     renderHistory();
   }catch(_){}
 }
-let histTab = "recent";
-let histOpen = false;
 function renderHistory(){
   const card = document.getElementById("histCard");
   const list = document.getElementById("histList");
