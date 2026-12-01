@@ -317,7 +317,7 @@
   /* ---------- Scan (camera OCR) ---------- */
   .scan-viewport{
     position:relative;border-radius:14px;overflow:hidden;background:#1a1626;
-    aspect-ratio:3/4;max-width:340px;margin:0 auto;border:1.5px solid var(--line);
+    aspect-ratio:3/4;width:100%;max-width:520px;margin:0 auto;border:1.5px solid var(--line);
   }
   .scan-viewport video{width:100%;height:100%;object-fit:cover;display:block}
   .scan-viewport .scan-frame{
@@ -817,9 +817,10 @@
         <div class="scan-hint" id="scanHint">Camera is off</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
-        <button class="btn btn-primary" id="camStartBtn" style="width:100%"><img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"><span data-i18n="camStart">Start camera</span></button>
+        <button class="btn btn-primary" id="camStartBtn" style="width:100%"><img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"><span data-i18n="camStart">Start camera</span><span data-i18n="camOn" style="display:none">Camera is on</span></button>
         <button class="btn btn-ghost" id="camFlipBtn" style="width:100%"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"><span data-i18n="camFlip">Flip camera</span></button>
       </div>
+      <button class="btn btn-ghost" id="camStopBtn" style="width:100%;margin-top:9px;display:none"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"><span data-i18n="camStop">Stop camera</span></button>
       <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="uploadPhoto">Upload photo</span></button>
       <input type="file" id="scanFileInput" accept="image/*" hidden style="display:none">
       <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="scanBtn">Scan text</span></button>
@@ -1249,7 +1250,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.27";
+  var JTT_VERSION = "8.28";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -3202,7 +3203,12 @@ function loadTesseract(){
 
 function camOn(on){
   const startBtn = document.getElementById("camStartBtn");
-  startBtn.innerHTML = on ? "Stop camera" : '<img src="./assets/ui/icons/ic_camera.svg" alt="" class="ui-ico"> Start camera';
+  startBtn.disabled = on;
+  const sOn = startBtn.querySelector('[data-i18n="camOn"]');
+  const sOff = startBtn.querySelector('[data-i18n="camStart"]');
+  if(sOn) sOn.style.display = on ? "" : "none";
+  if(sOff) sOff.style.display = on ? "none" : "";
+  document.getElementById("camStopBtn").style.display = on ? "" : "none";
   document.getElementById("captureBtn").disabled = !on;
   document.getElementById("scanHint").textContent = on ? "I-align ang Thai text sa loob ng frame" : "Camera is off";
 }
@@ -3222,7 +3228,7 @@ async function startCamera(){
   stopCamera();
   try{
     camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: camFacing, width: { ideal: 1920 } },
+      video: { facingMode: camFacing, width: { ideal: 1920 }, height: { ideal: 1440 }, focusMode: { ideal: "continuous" } },
       audio: false
     });
     scanVideo.srcObject = camStream;
@@ -3247,6 +3253,11 @@ document.getElementById("camFlipBtn").addEventListener("click", ()=>{
   if(camStream) startCamera();
 });
 document.getElementById("captureBtn").addEventListener("click", scanImage);
+
+document.getElementById("camStopBtn").addEventListener("click", ()=>{
+  sfxClick();
+  stopCamera();
+});
 
 document.getElementById("scanLangSeg").addEventListener("click", e=>{
   const b = e.target.closest("button[data-lang]");
@@ -3304,7 +3315,7 @@ async function scanImage(){
   }
   sfxClick();
   const canvas = document.createElement("canvas");
-  const scale = Math.min(1, 1600 / scanVideo.videoWidth);
+  const scale = Math.min(1, 2000 / scanVideo.videoWidth);
   canvas.width = Math.round(scanVideo.videoWidth * scale);
   canvas.height = Math.round(scanVideo.videoHeight * scale);
   canvas.getContext("2d").drawImage(scanVideo, 0, 0, canvas.width, canvas.height);
@@ -5340,7 +5351,9 @@ const I18N = {
     scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
     camStart: "I-on ang camera",
     camFlip: "Palit camera",
-    scanBtn: "I-scan ang text",
+    camOn: "Naka-on ang camera",
+    camStop: "I-off ang camera",
+    scanBtn: "I-capture",
     uploadPhoto: "Pumili ng larawan",
     scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
     scanTTitle: "Isalin ang na-scan na text",
@@ -5439,7 +5452,9 @@ const I18N = {
     scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
     camStart: "Start camera",
     camFlip: "Flip camera",
-    scanBtn: "Scan text",
+    camOn: "Camera is on",
+    camStop: "Stop camera",
+    scanBtn: "Capture",
     uploadPhoto: "Upload photo",
     scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
     scanTTitle: "Translate the scanned text",
@@ -5538,7 +5553,9 @@ const I18N = {
     scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
     camStart: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
     camFlip: "\u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
-    scanBtn: "\u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
+    camOn: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27",
+    camStop: "\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    scanBtn: "\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B",
     uploadPhoto: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
     scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
     scanTTitle: "\u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
