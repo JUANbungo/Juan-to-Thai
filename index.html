@@ -1249,7 +1249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.25";
+  var JTT_VERSION = "8.26";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -3382,8 +3382,8 @@ function renderScanOutput(original, results){
     const badge = r.engine === "gemini"
       ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
       : r.mode === "live"
-        ? '<span class="badge badge-mymem">\U0001F310 Online (Free)</span>'
-        : '<span class="badge badge-offline">\U0001F4F4 Offline dictionary</span>';
+        ? '<span class="badge badge-mymem">Online (Free)</span>'
+        : '<span class="badge badge-offline">Offline dictionary</span>';
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
       '<div class="out-text' + (r.lang === "th_TH" ? " thai-font" : "") + '">' + esc(r.text) + "</div>" +
@@ -5335,15 +5335,15 @@ const I18N = {
     histTitle: "Recent & Saved",
     tabRecent: "Recent",
     tabFaves: "Favorites",
-    clearRecent: "\U0001F5D1 Clear Recent (naka-save ang favorites)",
-    scanTitle: "\U0001F4F8 I-scan ang Thai Text",
+    clearRecent: "Clear Recent (naka-save ang favorites)",
+    scanTitle: "I-scan ang Thai Text",
     scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
-    camStart: "\U0001F4F7 I-on ang camera",
-    camFlip: "\U0001F504 Palit camera",
-    scanBtn: "\U0001F50D I-scan ang text",
-    uploadPhoto: "\U0001F4C1 Pumili ng larawan",
+    camStart: "I-on ang camera",
+    camFlip: "Palit camera",
+    scanBtn: "I-scan ang text",
+    uploadPhoto: "Pumili ng larawan",
     scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
-    scanTTitle: "\U0001F310 Isalin ang na-scan na text",
+    scanTTitle: "Isalin ang na-scan na text",
     textIsIn: "Ang text ay sa\u2026",
     translateTo: "Isalin sa\u2026",
     scanSegThai: "Thai (TH + EN)",
@@ -5434,15 +5434,15 @@ const I18N = {
     histTitle: "Recent & Saved",
     tabRecent: "Recent",
     tabFaves: "Favorites",
-    clearRecent: "\U0001F5D1 Clear Recent (keeps favorites)",
-    scanTitle: "\U0001F4F8 Scan Thai Text",
+    clearRecent: "Clear Recent (keeps favorites)",
+    scanTitle: "Scan Thai Text",
     scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
-    camStart: "\U0001F4F7 Start camera",
-    camFlip: "\U0001F504 Flip camera",
-    scanBtn: "\U0001F50D Scan text",
-    uploadPhoto: "\U0001F4C1 Upload photo",
+    camStart: "Start camera",
+    camFlip: "Flip camera",
+    scanBtn: "Scan text",
+    uploadPhoto: "Upload photo",
     scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
-    scanTTitle: "\U0001F310 Translate the scanned text",
+    scanTTitle: "Translate the scanned text",
     textIsIn: "Text is in\u2026",
     translateTo: "Translate to\u2026",
     scanSegThai: "Thai (TH + EN)",
@@ -5533,15 +5533,15 @@ const I18N = {
     histTitle: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14\u0E41\u0E25\u0E30\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49",
     tabRecent: "\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
     tabFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14",
-    clearRecent: "\U0001F5D1 \u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
-    scanTitle: "\U0001F4F8 \u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
+    clearRecent: "\u0E25\u0E49\u0E32\u0E07\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14 (\u0E40\u0E01\u0E47\u0E1A \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14)",
+    scanTitle: "\u0E2A\u0E41\u0E01\u0E19\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22",
     scanDesc: "\u0E0A\u0E35\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E2D\u0E31\u0E01\u0E2A\u0E2D\u0E19\u0E44\u0E17\u0E22 \u2014 \u0E1B\u0E49\u0E32\u0E22 \u0E40\u0E21\u0E19\u0E39 \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32 \u2014 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E41\u0E01\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E1B\u0E25 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E40\u0E2D\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
-    camStart: "\U0001F4F7 \u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
-    camFlip: "\U0001F504 \u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
-    scanBtn: "\U0001F50D \u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
-    uploadPhoto: "\U0001F4C1 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
+    camStart: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    camFlip: "\u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    scanBtn: "\u0E2A\u0E41\u0E01\u0E19\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21",
+    uploadPhoto: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
     scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
-    scanTTitle: "\U0001F310 \u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
+    scanTTitle: "\u0E41\u0E1B\u0E25\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2A\u0E41\u0E01\u0E19",
     textIsIn: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E29\u0E32\u2026",
     translateTo: "\u0E41\u0E1B\u0E25\u0E40\u0E1B\u0E47\u0E19\u2026",
     scanSegThai: "\u0E44\u0E17\u0E22 (TH + EN)",

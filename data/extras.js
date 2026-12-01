@@ -58,7 +58,7 @@ window.JTT_DECODER = [
   {
     id: "menu",
     name: "Menu Decoder",
-    icon: "\U0001F4CB",
+    icon: "📋",
     desc: "Karaniwang makikita sa Thai menus",
     entries: [
       { th: "\u0E02\u0E49\u0E32\u0E27\u0E1C\u0E31\u0E14\u0E01\u0E30\u0E40\u0E1E\u0E23\u0E32\u0E2B\u0E21\u0E48\u0E2D\u0E44\u0E01\u0E48", roman: "kh\u00E2ao ph\u00E0t kra-prao g\u00E0i", pinoy: "kao pat kra-prao gai", en: "Basil chicken rice", tl: "Manok sa basil at kanin", literal: "rice stir-fry basil chicken", natural: "Ang sikat na 'pad krapow' \u2014 spicy, garlicky, may fried egg sa taas." },
@@ -74,7 +74,7 @@ window.JTT_DECODER = [
   {
     id: "signs",
     name: "Street Signs",
-    icon: "\U0001F6B8",
+    icon: "🚸",
     desc: "Mga karaniwang karatula sa Thailand",
     entries: [
       { th: "\u0E2B\u0E49\u0E32\u0E21\u0E08\u0E2D\u0E14", roman: "h\u00E2am j\u0254\u0300t", pinoy: "ham jot", en: "No parking", tl: "Bawal pumarada", literal: "forbid park", natural: "\u0E2B\u0E49\u0E32\u0E21 = prohibited." },
@@ -90,7 +90,7 @@ window.JTT_DECODER = [
   {
     id: "drama",
     name: "Drama & Pop Culture",
-    icon: "\U0001F3AC",
+    icon: "🎬",
     desc: "Mga expressions mula sa Thai dramas at social media",
     entries: [
       { th: "55555", say: "\u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32", roman: "h\u00E2a h\u00E2a h\u00E2a h\u00E2a h\u00E2a", pinoy: "ha-ha-ha-ha-ha", en: "Hahaha", tl: "Hahahaha", literal: "5 5 5 5 5", natural: "5 = h\u00E2a sa Thai \u2014 kaya tawa ito!" },
@@ -100,7 +100,7 @@ window.JTT_DECODER = [
       { th: "\u0E14\u0E27\u0E07", roman: "duang", pinoy: "duang", en: "Luck / destiny", tl: "Kapalaran / swerte", literal: "star/luck", natural: "\"Duang\" \u2014 swerte. \"Duang duang\" = palad na swerte." },
       { th: "\u0E40\u0E2D\u0E32\u0E27\u0E48\u0E32\u0E07\u0E47", roman: "\u00E8o w\u00E2ang", pinoy: "eo wang", en: "Don't get your hopes up", tl: "Wag umasa masyado", literal: "take empty", natural: "Sikat sa drama: 'eo wang' = double meaning." },
       { th: "\u0E08\u0E35\u0E1A", roman: "j\u00EEep", pinoy: "jib", en: "To flirt", tl: "Manligaw / umepal", literal: "pinch/peck", natural: "Casual flirting \u2014 ginagamit din sa pet names." },
-      { th: "\u0E40\u0E2B\u0E19\u0E37\u0E48\u0E2D\u0E22\u0E19\u0E30", roman: "n\u0113ua na", pinoy: "nuea na", en: "I'm tired", tl: "Pagod na ako", literal: "tired particle", natural: "Caption ng buhay: n\u0113ua na \U0001F62E\u200D\U0001F32B\uFE0F" }
+      { th: "\u0E40\u0E2B\u0E19\u0E37\u0E48\u0E2D\u0E22\u0E19\u0E30", roman: "n\u0113ua na", pinoy: "nuea na", en: "I'm tired", tl: "Pagod na ako", literal: "tired particle", natural: "Caption ng buhay: n\u0113ua na 😮‍🌫️" }
     ]
   }
 ];

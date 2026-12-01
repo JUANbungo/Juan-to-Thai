@@ -17,7 +17,7 @@ window.JTT_CULTURE = [
   },
   {
     id: "phi",
-    icon: "\u{1F468}\u200D\U0001F9B0",
+    icon: "🙏",
     th: "\u0E1E\u0E35\u0E48",
     th_roman: "ph\u00EE",
     filipino: "Kuya / Ate",
@@ -95,10 +95,10 @@ window.JTT_CULTURE = [
     filipino: "Hahaha",
     title: "Bakit \"555\" = tawa?",
     body: "Sa Thai, ang bilang 5 ay \"h\u00E2a\" \u2014 kaya ang 555 ay binabasang \"ha-ha-ha\"! Kapag nakita mo ang 55555 sa chat o meme, tumatawa sila. Katumbas ng \"hahaha\" o \"LOL\" natin.",
-    example_th: "\u0E2D\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2D\u0E32\u0E2D\u0E30 \U0001F602 55555",
+    example_th: "\u0E2D\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2D\u0E32\u0E2D\u0E30 😂 55555",
     example_say: "\u0E2D\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2D\u0E32\u0E2D\u0E30 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32 \u0E2B\u0E49\u0E32",
     example_roman: "an-n\u00EDi \u00E8o \u00E0-rai? ha-ha-ha-ha-ha",
-    example_tl: "Ano 'to? \U0001F602 Hahahaha"
+    example_tl: "Ano 'to? Hahahaha"
   },
   {
     id: "sanuk",
