@@ -249,6 +249,20 @@
 
   /* ---------- Quiz ---------- */
   .quiz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .daily-banner{
+    display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+    background:var(--primary-soft);color:var(--ink);font-weight:700;font-size:.85rem;
+  }
+  .daily-banner.done{background:var(--good);color:var(--text-on-feedback)}
+  #postText{
+    width:100%;box-sizing:border-box;padding:12px;border-radius:12px;
+    border:1.5px solid var(--line);font:inherit;font-size:.95rem;resize:vertical;
+    background:var(--bg-card);color:var(--ink);
+  }
+  .post-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;background:var(--bg-card)}
+  .post-item .post-txt{white-space:pre-wrap;word-break:break-word;font-size:.92rem;color:var(--ink)}
+  .post-item .post-meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.72rem;color:var(--ink-soft);font-weight:600}
+  .post-item .chip-btn{font-size:.72rem;padding:4px 10px}
   .stat-box{background:var(--bg-card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
   .stat-num{font-size:1.25rem;font-weight:800;color:var(--primary)}
   .stat-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft)}
@@ -615,6 +629,46 @@
 
 <main>
 
+  <!-- ==================== HOME (daily stats + posts) ==================== -->
+  <section id="view-home" class="view">
+    <div class="card">
+      <h2 data-i18n="homeTitle">Home</h2>
+      <p class="muted" data-i18n="homeSub">Stats mo ngayong araw</p>
+      <div class="quiz-stats">
+        <div class="stat-box"><div class="stat-num" id="hXpToday">0</div><div class="stat-lbl" data-i18n="statXpToday">XP Today</div></div>
+        <div class="stat-box"><div class="stat-num" id="hStreak">0</div><div class="stat-lbl" data-i18n="statStreak">Streak</div></div>
+        <div class="stat-box"><div class="stat-num" id="hCoins">0</div><div class="stat-lbl" data-i18n="statCoins">Coins</div></div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat-box"><div class="stat-num" id="hXpTotal">0</div><div class="stat-lbl" data-i18n="statXp">Total XP</div></div>
+        <div class="stat-box"><div class="stat-num" id="hMarathon">0</div><div class="stat-lbl" data-i18n="statMarathon">Marathon best</div></div>
+        <div class="stat-box"><div class="stat-num" id="hMarathonRev">0</div><div class="stat-lbl" data-i18n="statMarathonRev">Reverse best</div></div>
+      </div>
+      <div class="daily-banner" id="dailyBanner">
+        <img src="./assets/ui/icons/ic_flame.svg" alt="" class="ui-ico">
+        <span id="dailyBannerText"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="postTitle">Post mo ang araw mo</h2>
+      <div id="postLocked" class="muted" style="display:none;text-align:center;padding:10px 0" data-i18n="postLocked">Mag-quiz ka muna ngayong araw para makapag-post!</div>
+      <div id="postComposer">
+        <textarea id="postText" rows="3" maxlength="500" data-i18n-ph="postPlaceholder" placeholder="I-share ang natutunan mo ngayon… (text lang, walang picture/video)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:9px;align-items:center">
+          <button class="btn btn-ghost" id="postRecBtn" style="flex:0 0 auto"><img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"><span data-i18n="postRecord">Voice</span></button>
+          <span class="muted" id="postVoiceState" style="flex:1;font-size:.78rem"></span>
+        </div>
+        <button class="btn btn-primary jtt-btn-primary" id="postSendBtn" style="margin-top:9px" data-i18n="postBtn">Post</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="postFeedTitle">Mga post mo</h2>
+      <div id="postFeed"></div>
+    </div>
+  </section>
+
   <!-- ==================== TRANSLATE ==================== -->
   <section id="view-translate" class="view active">
     <div id="modeBanner"></div>
@@ -739,7 +793,7 @@
         <button class="btn btn-ghost" id="startListening" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzListening">Listening Quiz — hear Thai, pick the meaning</span></button>
         <button class="btn btn-ghost" id="startScramble" style="width:100%"><img src="./assets/ui/icons/ic_puzzle.svg" alt="" class="ui-ico"><span data-i18n="qzScramble">Sentence Scramble</span></button>
         <button class="btn btn-ghost" id="startCloze" style="width:100%"><img src="./assets/ui/icons/ic_headphones.svg" alt="" class="ui-ico"><span data-i18n="qzCloze">Listening Cloze</span></button>
-        <button class="btn btn-primary" id="startMarathon" style="width:100%"><img src="./assets/ui/icons/ic_target.svg" alt="" class="ui-ico"> Marathon Quiz — Thai → English/Fil · 1,000 tanong! · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonBestLabel">0</span></button>
+        <button class="btn btn-primary" id="startMarathon" style="width:100%"><img src="./assets/ui/icons/ic_target.svg" alt="" class="ui-ico"> Marathon Quiz — Thai → English/Fil · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonBestLabel">0</span></button>
         <button class="btn btn-ghost" id="startMarathonRev" style="width:100%"><img src="./assets/ui/icons/ic_swap.svg" alt="" class="ui-ico"> Reverse Marathon — English/Fil → Thai · <img src="./assets/ui/icons/ic_trophy.svg" alt="" class="ui-ico"> best: <span id="marathonRevBestLabel">0</span></button>
       </div>
       <div class="quiz-stats" style="margin-top:12px">
@@ -1095,6 +1149,9 @@
 </div>
 
 <nav class="bottom jtt-bottom-nav">
+  <button data-view="home"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <path d="M4 13 L14 5 L24 13 M7 11.5 V23 H11.5 V17 H16.5 V23 H21 V11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span data-i18n="navHome">Home</span></button>
   <button data-view="translate" class="on"><span class="nicon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
   <path d="M5 7 H16 M10.5 5 V7 M13.5 7 C12.5 12 9.5 15.5 6 17.5 M8 10.5 C9.5 13 11.5 15 14 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M15 23 L19 13 L23 23 M16.4 19.8 H21.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1252,7 +1309,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.29";
+  var JTT_VERSION = "8.30";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1402,6 +1459,7 @@ const state = {
   faves: new Set(JSON.parse(localStorage.getItem(LS.faves) || "[]")),
   saved: JSON.parse(localStorage.getItem(LS.saved) || "[]"),
   xp: parseInt(localStorage.getItem(LS.xp) || "0", 10),
+  xpToday: parseInt(localStorage.getItem("jt_xp_today") || "0", 10),
   bestStreak: parseInt(localStorage.getItem(LS.best) || "0", 10),
   politeness: localStorage.getItem("jt_politeness") || "casual",
   currentCat: "greetings",
@@ -2814,6 +2872,13 @@ function touchDaily(){
 }
 function addXp(n){
   touchDaily();
+  const today = new Date().toDateString();
+  if(localStorage.getItem("jt_xp_date") !== today){
+    localStorage.setItem("jt_xp_date", today);
+    state.xpToday = 0;
+  }
+  state.xpToday = (state.xpToday || 0) + n;
+  localStorage.setItem("jt_xp_today", String(state.xpToday));
   state.xp += n;
   persistScore();
   statRender();
@@ -4280,6 +4345,153 @@ function toggleToneRec(i, btn){
 renderTones();
 
 /* ============================================================
+   HOME — daily stats + text/voice posts (no photos/videos)
+   ============================================================ */
+const HOME_POSTS_KEY = "jt_posts";
+const HOME_POSTS_MAX = 50;
+let homeRec = null, homeRecChunks = [], homeRecBtn = null, homePendingVoice = null, homeRecTimer = null;
+
+function postsLoad(){
+  try{ return JSON.parse(localStorage.getItem(HOME_POSTS_KEY) || "[]") || []; }catch(e){ return []; }
+}
+function postsSave(list){
+  try{ localStorage.setItem(HOME_POSTS_KEY, JSON.stringify(list)); return true; }
+  catch(e){ toast(TL("postVoiceTooBig")); return false; }
+}
+function dailyDoneToday(){
+  let d;
+  try{ d = JSON.parse(localStorage.getItem("jt_daily") || ""); }catch(e){ d = null; }
+  return !!(d && d.last === new Date().toDateString());
+}
+function dailyStreakRead(){
+  let d;
+  try{ d = JSON.parse(localStorage.getItem("jt_daily") || ""); }catch(e){ d = null; }
+  return (d && d.last === new Date().toDateString()) ? (d.count || 0) : 0;
+}
+function renderHome(){
+  const today = new Date().toDateString();
+  if(localStorage.getItem("jt_xp_date") !== today){
+    state.xpToday = 0;
+    localStorage.setItem("jt_xp_date", today);
+    localStorage.setItem("jt_xp_today", "0");
+  }
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  set("hXpToday", state.xpToday || 0);
+  set("hStreak", dailyStreakRead());
+  set("hCoins", state.coins || 0);
+  set("hXpTotal", state.xp);
+  set("hMarathon", marathonStats("marathon").best);
+  set("hMarathonRev", marathonStats("marathon_rev").best);
+  const done = dailyDoneToday();
+  const banner = document.getElementById("dailyBanner");
+  const btxt = document.getElementById("dailyBannerText");
+  if(banner && btxt){
+    banner.classList.toggle("done", done);
+    btxt.textContent = done ? TL("dailyDone") : TL("dailyNotDone");
+  }
+  const locked = document.getElementById("postLocked");
+  const composer = document.getElementById("postComposer");
+  if(locked && composer){
+    locked.style.display = done ? "none" : "";
+    composer.style.display = done ? "" : "none";
+  }
+  renderPostFeed();
+}
+function blobToDataUrl(blob){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+function homeRecStop(){
+  try{ if(homeRec && homeRec.state === "recording") homeRec.stop(); }catch(e){}
+  if(homeRecTimer){ clearTimeout(homeRecTimer); homeRecTimer = null; }
+}
+function toggleHomeRec(){
+  sfxClick();
+  if(homeRec && homeRec.state === "recording"){ homeRecStop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast(TL("tNoRecord")); return; }
+  navigator.mediaDevices.getUserMedia({ audio:true }).then(stream => {
+    homeRecChunks = [];
+    homeRec = new MediaRecorder(stream);
+    homeRecBtn = document.getElementById("postRecBtn");
+    homeRec.ondataavailable = e => { if(e.data && e.data.size) homeRecChunks.push(e.data); };
+    homeRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if(homeRecBtn) homeRecBtn.classList.remove("listening");
+      const blob = new Blob(homeRecChunks, { type: homeRecChunks[0] && homeRecChunks[0].type ? homeRecChunks[0].type : "audio/webm" });
+      if(blob.size > 700000){
+        homePendingVoice = null;
+        toast(TL("postVoiceTooBig"));
+      } else {
+        blobToDataUrl(blob).then(url => {
+          homePendingVoice = url;
+          const vs = document.getElementById("postVoiceState");
+          if(vs) vs.textContent = TL("postVoiceReady");
+          sfxPop();
+        }).catch(()=>{});
+      }
+      homeRec = null;
+    };
+    homeRec.start();
+    if(homeRecBtn){
+      homeRecBtn.classList.add("listening");
+      homeRecTimer = setTimeout(() => homeRecStop(), 60000);
+    }
+  }).catch(() => { toast(TL("tMicDenied")); });
+}
+function renderPostFeed(){
+  const feed = document.getElementById("postFeed");
+  if(!feed) return;
+  const list = postsLoad();
+  if(!list.length){ feed.innerHTML = '<div class="muted" style="text-align:center;padding:8px 0">' + esc(TL("postNoPosts")) + '</div>'; return; }
+  feed.innerHTML = "";
+  list.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "post-item";
+    let inner = p.text ? '<div class="post-txt">' + esc(p.text) + "</div>" : "";
+    if(p.voice){
+      inner += '<div class="post-meta"><button class="chip-btn" data-pv="' + p.id + '">' + uiIcon("ic_play", "ui-ico-sm") + " " + esc(TL("postPlay")) + "</button></div>";
+    }
+    inner += '<div class="post-meta"><span>' + esc(new Date(p.ts).toLocaleString()) + '</span><button class="chip-btn" data-pdel="' + p.id + '">' + uiIcon("ic_trash", "ui-ico-sm") + "</button></div>";
+    div.innerHTML = inner;
+    feed.appendChild(div);
+  });
+  feed.querySelectorAll("[data-pv]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    const p = postsLoad().find(x => String(x.id) === b.dataset.pv);
+    if(p && p.voice){ try{ new Audio(p.voice).play(); }catch(e){} }
+  }));
+  feed.querySelectorAll("[data-pdel]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    postsSave(postsLoad().filter(x => String(x.id) !== b.dataset.pdel));
+    toast(TL("postDeleted"));
+    renderPostFeed();
+  }));
+}
+function submitHomePost(){
+  sfxClick();
+  if(!dailyDoneToday()){ toast(TL("postLocked")); return; }
+  const ta = document.getElementById("postText");
+  const text = (ta && ta.value || "").trim();
+  if(!text && !homePendingVoice){ toast(TL("postNeedText")); return; }
+  const list = postsLoad();
+  list.unshift({ id: Date.now(), ts: Date.now(), text: text, voice: homePendingVoice || null });
+  if(postsSave(list.slice(0, HOME_POSTS_MAX))){
+    if(ta) ta.value = "";
+    homePendingVoice = null;
+    const vs = document.getElementById("postVoiceState");
+    if(vs) vs.textContent = "";
+    toast(TL("postPosted"));
+    renderPostFeed();
+  }
+}
+document.getElementById("postRecBtn").addEventListener("click", toggleHomeRec);
+document.getElementById("postSendBtn").addEventListener("click", submitHomePost);
+
+/* ============================================================
    TRACING PAD (canvas, mouse + touch)
    ============================================================ */
 const TRACE_CHARS = ["ก","ข","ค","ง","จ","ฉ","ช","ด","ต","ถ","ท","น","บ","ป","ผ","พ","ฟ","ม","ย","ร","ล","ว","ส","ห","อ","ฮ","า","ิ","ี","ุ","ู","เ","แ","โ","ใ","ไ"];
@@ -5381,6 +5593,25 @@ const I18N = {
     camFlip: "Palit camera",
     camOn: "Naka-on ang camera",
     camStop: "I-off ang camera",
+    navHome: "Home",
+    homeTitle: "Home",
+    homeSub: "Stats mo ngayong araw",
+    statXpToday: "XP Ngayon",
+    dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-post!",
+    dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-post.",
+    postTitle: "Post mo ang araw mo",
+    postLocked: "Mag-quiz o mag-aral muna ngayong araw para makapag-post. Text at voice lang — bawal ang picture at video.",
+    postPlaceholder: "I-share ang natutunan mo ngayon… (text lang, walang picture/video)",
+    postRecord: "Voice",
+    postBtn: "Post",
+    postFeedTitle: "Mga post mo",
+    postNoPosts: "Wala ka pang post — ang mga post dito ay naka-save lang sa phone mo.",
+    postPlay: "Pakinggan",
+    postDeleted: "Nabura ang post",
+    postNeedText: "Isulat muna o mag-record ng voice",
+    postVoiceTooBig: "Masyadong mahaba ang voice — 1 minute max",
+    postVoiceReady: "Naka-record na ang voice — kasama sa post mo",
+    postPosted: "Na-post na!",
     scanBtn: "I-capture",
     uploadPhoto: "Pumili ng larawan",
     scanPh: "Lalabas dito ang nabasang Thai text \u2014 o i-type/i-paste nang manual\u2026",
@@ -5482,6 +5713,25 @@ const I18N = {
     camFlip: "Flip camera",
     camOn: "Camera is on",
     camStop: "Stop camera",
+    navHome: "Home",
+    homeTitle: "Home",
+    homeSub: "Your stats today",
+    statXpToday: "XP Today",
+    dailyDone: "Daily done — you can post now!",
+    dailyNotDone: "No daily yet today — study or take a quiz to unlock posting.",
+    postTitle: "Share your day",
+    postLocked: "Complete today's daily first to post. Text and voice only — no pictures or videos.",
+    postPlaceholder: "Share what you learned today… (text only, no pictures/videos)",
+    postRecord: "Voice",
+    postBtn: "Post",
+    postFeedTitle: "Your posts",
+    postNoPosts: "No posts yet — posts are saved only on this device.",
+    postPlay: "Play",
+    postDeleted: "Post deleted",
+    postNeedText: "Write something or record a voice first",
+    postVoiceTooBig: "Voice too long — 1 minute max",
+    postVoiceReady: "Voice recorded — it will be included",
+    postPosted: "Posted!",
     scanBtn: "Capture",
     uploadPhoto: "Upload photo",
     scanPh: "Scanned Thai text appears here \u2014 or type/paste manually\u2026",
@@ -5583,6 +5833,25 @@ const I18N = {
     camFlip: "\u0E2A\u0E25\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07",
     camOn: "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27",
     camStop: "\u0E1B\u0E34\u0E14\u0E01\u0E25\u0E49\u0E2D\u0E07",
+    navHome: "หน้าแรก",
+    homeTitle: "หน้าแรก",
+    homeSub: "สถิติของคุณวันนี้",
+    statXpToday: "XP วันนี้",
+    dailyDone: "ทำภารกิจวันนี้แล้ว — โพสต์ได้เลย!",
+    dailyNotDone: "ยังไม่ได้ทำภารกิจวันนี้ — เรียนหรือทำแบบทดสอบก่อนถึงจะโพสต์ได้",
+    postTitle: "แชร์วันนี้ของคุณ",
+    postLocked: "ทำภารกิจประจำวันให้เสร็จก่อนจึงจะโพสต์ได้ ได้แค่ข้อความและเสียงเท่านั้น — ห้ามรูปภาพและวิดีโอ",
+    postPlaceholder: "แชร์สิ่งที่คุณเรียนรู้วันนี้… (ข้อความเท่านั้น ห้ามรูป/วิดีโอ)",
+    postRecord: "เสียง",
+    postBtn: "โพสต์",
+    postFeedTitle: "โพสต์ของคุณ",
+    postNoPosts: "ยังไม่มีโพสต์ — โพสต์จะถูกบันทึกไว้ในเครื่องนี้เท่านั้น",
+    postPlay: "เล่น",
+    postDeleted: "ลบโพสต์แล้ว",
+    postNeedText: "พิมพ์ข้อความหรืออัดเสียงก่อน",
+    postVoiceTooBig: "เสียงยาวเกินไป — สูงสุด 1 นาที",
+    postVoiceReady: "อัดเสียงแล้ว — จะแนบไปกับโพสต์",
+    postPosted: "โพสต์แล้ว!",
     scanBtn: "\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B",
     uploadPhoto: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
     scanPh: "\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E2D\u0E48\u0E32\u0E19\u0E44\u0E14\u0E49\u0E08\u0E30\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48 \u2014 \u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E27\u0E32\u0E07\u0E40\u0E2D\u0E07\u2026",
@@ -5653,6 +5922,7 @@ function goToView(target){
   tutorStopRec();
   document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b.dataset.view === target));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
+  if(target === "home") renderHome();
   if(target === "scan") scanViewOpened();
   if(target === "phrasebook") renderPhrasebook();
   if(target === "flashcards") buildDeck();
