@@ -74,7 +74,9 @@
     font-size:.66rem;font-weight:700;letter-spacing:.4px;
     background:var(--header-chip-bg);border:1px solid var(--header-chip-line);
     color:var(--text-header);
-    border-radius:999px;padding:3px 9px;text-transform:uppercase;white-space:nowrap;
+    border-radius:999px;padding:0 10px;text-transform:uppercase;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    height:40px;flex-shrink:0;
   }
   .api-pill.online{background:var(--good);border-color:var(--good);color:var(--text-on-feedback)}
   .api-pill.offline{background:var(--note-bg);border-color:var(--note-line);color:var(--note-ink)}
@@ -1250,7 +1252,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.28";
+  var JTT_VERSION = "8.29";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -3314,12 +3316,38 @@ async function scanImage(){
     return;
   }
   sfxClick();
+  const inset = 0.12;
+  const sx = Math.round(scanVideo.videoWidth * inset);
+  const sy = Math.round(scanVideo.videoHeight * inset);
+  const sw = scanVideo.videoWidth - sx * 2;
+  const sh = scanVideo.videoHeight - sy * 2;
+  const scale = Math.max(1, 1600 / sw);
   const canvas = document.createElement("canvas");
-  const scale = Math.min(1, 2000 / scanVideo.videoWidth);
-  canvas.width = Math.round(scanVideo.videoWidth * scale);
-  canvas.height = Math.round(scanVideo.videoHeight * scale);
-  canvas.getContext("2d").drawImage(scanVideo, 0, 0, canvas.width, canvas.height);
+  canvas.width = Math.round(sw * scale);
+  canvas.height = Math.round(sh * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(scanVideo, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  preprocessForOcr(ctx, canvas.width, canvas.height);
   await ocrFromCanvas(canvas);
+}
+function preprocessForOcr(ctx, w, h){
+  try{
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    let min = 255, max = 0;
+    for(let i = 0; i < d.length; i += 64){
+      const g = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
+      if(g < min) min = g;
+      if(g > max) max = g;
+    }
+    const k = 255 / Math.max(40, max - min);
+    for(let i = 0; i < d.length; i += 4){
+      const g = Math.max(0, Math.min(255, ((d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) - min) * k));
+      d[i] = d[i+1] = d[i+2] = g;
+      d[i+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }catch(e){}
 }
 
 async function ocrFromCanvas(canvas){

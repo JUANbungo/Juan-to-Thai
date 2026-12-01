@@ -484,7 +484,11 @@ body.welcome-lock { overflow: hidden; }
    lines up cleanly with the fixed 40px icon buttons instead of overflowing. */
 #acctBtn.as-pill { width: auto; min-width: 40px; height: 40px; padding: 0 1px; border: none; background: transparent; }
 #acctBtn.as-pill:active { background: transparent; }
-#acctBtn.as-pill .acct-pill { height: 36px; padding: 0 14px; }
+#acctBtn.as-pill .acct-pill { height: 40px; padding: 0 14px; }
+#acctBtn:not(.as-pill) { width: 40px; height: 40px; padding: 0; align-items: center; justify-content: center; }
+#acctBtn:not(.as-pill) img { width: 34px; height: 34px; }
+#acctBtn:not(.as-pill) .acct-avatar { width: 40px; height: 40px; }
+#acctBtn:not(.as-pill) .acct-avatar img { width: 22px; height: 22px; }
 
 /* Edit display name row (Account modal) */
 .acct-namerow { display: flex; gap: 8px; margin-bottom: 12px; }
