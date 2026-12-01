@@ -978,6 +978,8 @@
     </div>
     <p class="muted" style="margin-top:6px;font-size:.76rem">Female Thai voice ang auto-pick. Kung lalaki pa rin ang tunog sa phone mo, pumili dito.</p>
     <button class="btn btn-ghost btn-sm" id="testTtsBtn" style="margin-top:6px;width:100%">🎤 Test Mali Voice (AI)</button>
+    <input id="ttsVoiceInput" placeholder="ElevenLabs Voice ID (optional — from Voice Lab)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-top:8px">
+    <p class="muted" style="margin-top:4px;font-size:.72rem">Libre: gumawa ng voice sa <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> → Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</p>
 
     <div class="section-label">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2054,16 +2056,19 @@ function speak(text, rate, lang){
   if(target === "th-TH") return speakThai(text, rate);
   return speakLocal(text, rate, lang);
 }
+function getTtsVoiceId(){
+  try{ return (localStorage.getItem("jt_tts_voice") || "").trim(); }catch(_){ return ""; }
+}
 function speakThai(text, rate){
   if(!text) return;
-  const key = (rate || 1) + "|" + text;
+  const key = (rate || 1) + "|" + getTtsVoiceId() + "|" + text;
   const hit = ttsBlobCache.get(key);
   if(hit){ playTtsBlob(hit, rate); return; }
   if(navigator.onLine === false){ speakLocal(text, rate, "th-TH"); return; }
   fetch(API_PROXY_URL + "/tts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: text })
+    body: JSON.stringify({ text: text, voice_id: getTtsVoiceId() || undefined })
   }).then(r => {
     if(!r.ok) throw new Error("tts " + r.status);
     return r.blob();
@@ -4813,6 +4818,13 @@ if(appLangSeg){
 }
 applyAppLang();
 
+const ttsVoiceInput = document.getElementById("ttsVoiceInput");
+if(ttsVoiceInput){
+  try{ ttsVoiceInput.value = localStorage.getItem("jt_tts_voice") || ""; }catch(_){}
+  ttsVoiceInput.addEventListener("change", ()=>{
+    try{ localStorage.setItem("jt_tts_voice", ttsVoiceInput.value.trim()); }catch(_){}
+  });
+}
 const testTtsBtn = document.getElementById("testTtsBtn");
 if(testTtsBtn){
   testTtsBtn.addEventListener("click", async ()=>{
@@ -4824,7 +4836,7 @@ if(testTtsBtn){
       const r = await fetch(API_PROXY_URL + "/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35\u0E04\u0E23\u0E31\u0E1A" })
+        body: JSON.stringify({ text: "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35\u0E04\u0E23\u0E31\u0E1A", voice_id: getTtsVoiceId() || undefined })
       });
       if(!r.ok){
         let msg = "HTTP " + r.status;
