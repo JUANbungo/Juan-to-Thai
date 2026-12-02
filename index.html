@@ -2753,7 +2753,7 @@ function renderOutput(res, mode, matched){
     : engine === "history"
       ? '<span class="badge badge-mymem">History</span>'
       : engine === "mymemory"
-      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)' + latTag + '</span>'
+      ? '<span class="badge badge-mymem">⚡ Fast' + latTag + '</span>'
       : '<span class="badge badge-offline">' + uiIcon("ic_info", "ui-ico-sm") + ' Offline dictionary</span>';
 
   let html = '<div class="card">';
@@ -4023,7 +4023,7 @@ function renderScanOutput(original, results){
       : r.engine === "gemini"
       ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
       : r.mode === "live"
-        ? '<span class="badge badge-mymem">Online (Free)</span>'
+        ? '<span class="badge badge-mymem">⚡ Fast</span>'
         : '<span class="badge badge-offline">Offline dictionary</span>';
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
