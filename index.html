@@ -1721,22 +1721,20 @@ function politenessDirective(){
   return "casual style: natural everyday speech, no polite particles";
 }
 
-async function geminiTranslate(text, from, to, bridgeLang){
+async function geminiTranslate(text, from, to){
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
   const tgtName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[to]] || "Thai";
   const isThaiOut = to === "th_TH";
-  const bridgeName = bridgeLang ? ({ tl_PH:"Tagalog", en_US:"English" }[bridgeLang] || "") : "";
   const prompt =
     "You are a translator for Filipino and English speakers learning Thai.\n" +
     "Translate the given text. Source language: " + srcName + (from === "auto" ? " (auto-detect the language)" : "") +
     ". Target language: " + tgtName + ".\n" +
     "Thai politeness style: " + politenessDirective() + ".\n" +
     (state.street ? "Register: real spoken street Thai - natural casual everyday speech (shortened words and slang are fine), not stiff textbook Thai.\n" : "") +
-    (bridgeName ? "Also translate the SAME input into " + bridgeName + " and return it as 'bridge'.\n" : "") +
     (isThaiOut
       ? "'romanization' = standard Thai romanization with tone hints (e.g. 'sà-wàt-dii khráp'). 'pinoy_phonetics' = a Tagalog-friendly way to read it (e.g. 'sa-wat-di krap'). 'note' = ONE short cultural or politeness tip written in Tagalog, empty string if none.\n"
       : "'romanization' = empty string. 'pinoy_phonetics' = empty string. 'note' = empty string.\n") +
-    'Respond with ONLY a JSON object with keys "translation", "romanization", "pinoy_phonetics", "note"' + (bridgeLang ? ', "bridge"' : "") + ".";
+    'Respond with ONLY a JSON object with keys "translation", "romanization", "pinoy_phonetics", "note".';
   const body = {
     contents: [{ parts: [{ text: "Text to translate:\n" + text + "\n\n" + prompt }] }],
     generationConfig: {
@@ -1754,14 +1752,13 @@ async function geminiTranslate(text, from, to, bridgeLang){
       }
     }
   };
-  if(bridgeLang) body.generationConfig.responseSchema.properties.bridge = { type: "STRING" };
   let res;
   try{
     res = await fetchT(API_PROXY_URL + "/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    }, 5000);
+    }, 15000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(res.status === 400 || res.status === 401 || res.status === 403){
     let detail = "";
@@ -1788,9 +1785,7 @@ async function geminiTranslate(text, from, to, bridgeLang){
     text: parsed.translation,
     translit: parsed.romanization || "",
     pinoy: parsed.pinoy_phonetics || "",
-    note: parsed.note || "",
-    bridge: bridgeLang ? (parsed.bridge || "") : "",
-    bridgeLang: bridgeLang || null
+    note: parsed.note || ""
   };
 }
 
@@ -1829,11 +1824,10 @@ async function myMemoryTranslate(text, from, to){
   const t = SHORT_LANG[to];
   if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
   const chunks = jttChunkText(text, 450);
-  let out = "";
-  for(let ci = 0; ci < chunks.length; ci++){
+  const parts = await Promise.all(chunks.map(chunk => (async () => {
     let res;
     try{
-      res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(chunks[ci].slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
+      res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(chunk.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
     }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
     if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
     let json;
@@ -1843,9 +1837,9 @@ async function myMemoryTranslate(text, from, to){
     if(!part || /^MYMEMORY WARNING|^QUERY LENGTH LIMIT|^INVALID/i.test(part)){
       const e = new Error("MyMemory unavailable or quota reached"); e.kind = "api"; throw e;
     }
-    out += (out ? " " : "") + part;
-  }
-  return { text: out, translit: "" };
+    return part;
+  })()));
+  return { text: parts.join(" "), translit: "" };
 }
 
 function guessSourceLang(text){
@@ -1862,11 +1856,11 @@ function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
 function noteQuotaBackoff(t, err){
   if(err && err.kind === "http" && err.status === 429) tierBackoff[t] = Date.now() + TIER_BACKOFF_MS;
 }
-function transCacheKey(text, from, to, bridgeLang){
-  return from + "|" + to + "|" + (bridgeLang || "") + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
+function transCacheKey(text, from, to){
+  return from + "|" + to + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
 }
-async function translateHybrid(text, from, to, bridgeLang){
-  const ck = transCacheKey(text, from, to, bridgeLang);
+async function translateHybrid(text, from, to){
+  const ck = transCacheKey(text, from, to);
   const cached = transCache.get(ck);
   if(cached) return cached;
   const online = navigator.onLine !== false;
@@ -1874,7 +1868,7 @@ async function translateHybrid(text, from, to, bridgeLang){
   let lastErr = null;
   if(online && !tierBlocked("gemini")){
     try{
-      const g = await geminiTranslate(text, from, to, bridgeLang);
+      const g = await geminiTranslate(text, from, to);
       g.engine = "gemini";
       transCache.set(ck, g);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
@@ -1883,14 +1877,8 @@ async function translateHybrid(text, from, to, bridgeLang){
   }
   if(online && !tierBlocked("mymemory")){
     try{
-      const mP = myMemoryTranslate(text, from, to);
-      const bP = bridgeLang ? myMemoryTranslate(text, from, bridgeLang).catch(() => null) : null;
-      const m = await mP;
+      const m = await myMemoryTranslate(text, from, to);
       m.engine = "mymemory";
-      if(bP){
-        const b = await bP;
-        if(b && b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
-      }
       transCache.set(ck, m);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return m;
@@ -2519,12 +2507,8 @@ async function doTranslate(){
   setBusy(true);
   setModeBanner(null);
 
-  const bridgeTarget = to === "th_TH"
-    ? (from === "tl_PH" ? "en_US" : from === "en_US" ? "tl_PH" : guessBridge(text))
-    : null;
-
   try{
-    const main = await translateHybrid(text, from, to, bridgeTarget);
+    const main = await translateHybrid(text, from, to);
     state.online = true; updateApiPill();
 
     let outText = main.text;
@@ -2546,13 +2530,9 @@ async function doTranslate(){
     let autoRoman = false;
     if(to === "th_TH" && !outTranslit){ outTranslit = romanizeThai(outText); autoRoman = true; }
 
-    const bridge = (main.bridge && main.bridgeLang)
-      ? { lang: main.bridgeLang, text: main.bridge, translit: "" }
-      : null;
-
     state.lastResult = {
       primary: { lang: to, text: outText, translit: outTranslit, auto: autoRoman },
-      bridge: bridge,
+      bridge: null,
       poly: usedPoly,
       pinoy: main.pinoy || "",
       note: main.note || "",
@@ -2569,12 +2549,6 @@ async function doTranslate(){
   }finally{
     setBusy(false);
   }
-}
-
-function guessBridge(text){
-  const n = " " + norm(text) + " ";
-  const tlMarkers = [" ng ", " ang ", " mga ", " ako ", " ikaw ", " ka ", " ko ", " po ", " opo ", " ba ", " na ", " si ", " namin ", " yung ", " may ", " hindi ", " salamat ", " kumusta "];
-  return tlMarkers.some(m => n.includes(m)) ? "en_US" : "tl_PH";
 }
 
 function setBusy(b){
@@ -2615,8 +2589,6 @@ function renderOfflineResult(text, from, to, notice){
     if(applied.appended){
       result.primary.translit = match.ph.replace(/\s+$/, "") + " " + applied.appended.roman;
     }
-    const other = from === "en_US" ? "tl_PH" : "en_US";
-    result.bridge = { lang: other, text: pickOffline(match, other), translit: "" };
   }
   state.lastResult = result;
   renderOutput(result, "offline", match);
@@ -2668,15 +2640,6 @@ function renderOutput(res, mode, matched){
   }
   html += "</div></div>";
 
-  if(res.bridge){
-    const bName = LANG_NAMES[res.bridge.lang] || res.bridge.lang;
-    html += '<div class="out-card" style="margin-top:12px">';
-    html += '<div class="out-head"><span class="out-lang">' + uiIcon("ic_swap", "ui-ico-sm") + ' ' + esc(bName) + " equivalent</span></div>";
-    html += '<div class="out-text" style="font-size:1.2rem">' + esc(res.bridge.text) + "</div>";
-    if(res.bridge.translit) html += '<div class="out-translit"><i>' + esc(res.bridge.translit) + "</i></div>";
-    html += "</div>";
-    html += '<p class="muted" style="margin-top:8px">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Dual output: you now see the Thai <b>and</b> the ' + esc(bName) + " side-by-side.</p>";
-  }
   if(matched && matched.note){
     html += '<div class="p-note" style="margin-top:10px">' + uiIcon("ic_info", "ui-ico-sm") + ' <b>Culture note:</b> ' + esc(matched.note) + "</div>";
   }
@@ -2689,7 +2652,7 @@ function renderOutput(res, mode, matched){
       if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0, outLang); }
       else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
       else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
-      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, (res.bridge && res.bridge.text) || ""); }
+      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, to === "tl_PH" ? res.primary.text : ""); }
       else if(act === "copy"){ copyToClipboard(res.primary.text); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
@@ -4097,7 +4060,6 @@ function pushHistory(res, srcText, from, to){
       out: res.primary.text, outLang: res.primary.lang,
       roman: res.primary.translit || "",
       pinoy: res.pinoy || "",
-      bridge: res.bridge ? res.bridge.text : "",
       t: Date.now(),
       pinned: false
     };
@@ -4145,7 +4107,7 @@ function renderHistory(){
       sfxClick();
       state.lastResult = {
         primary: { lang: h.outLang, text: h.out, translit: h.roman },
-        bridge: h.bridge ? { lang: h.from === "tl_PH" ? "en_US" : "tl_PH", text: h.bridge, translit: "" } : null,
+        bridge: null,
         poly: null, pinoy: h.pinoy, note: "", engine: "history", matched: null
       };
       srcInput.value = h.src;
