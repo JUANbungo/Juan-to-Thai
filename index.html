@@ -349,6 +349,38 @@
     position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;
     font-size:.78rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);
   }
+  /* --- Context-Aware Camera Scan (Gemini Vision) --- */
+  .scan-laser{
+    position:absolute;left:6%;right:6%;height:3px;border-radius:3px;top:14%;z-index:3;
+    background:linear-gradient(90deg,rgba(90,220,120,0),#7be07b 22%,#c8f7c8 50%,#7be07b 78%,rgba(90,220,120,0));
+    box-shadow:0 0 10px rgba(123,224,123,.95),0 0 26px rgba(79,138,75,.55);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .scan-viewport.scanning .scan-laser{opacity:1;animation:scanLaserSweep 1.8s ease-in-out infinite}
+  @keyframes scanLaserSweep{0%{top:14%}50%{top:84%}100%{top:14%}}
+  .vision-preview{
+    position:relative;border-radius:14px;overflow:hidden;margin-top:12px;cursor:zoom-in;
+    border:1.5px solid var(--line);background:var(--card);
+  }
+  .vision-preview img{display:block;width:42%;max-width:240px;max-height:190px;object-fit:cover;margin:0 auto;transition:width .25s ease,max-width .25s ease,max-height .25s ease}
+  .vision-preview.zoom{cursor:zoom-out}
+  .vision-preview.zoom img{width:100%;max-width:none;max-height:none}
+  .vision-tap-hint{
+    position:absolute;top:8px;right:8px;font-size:.68rem;pointer-events:none;
+    background:rgba(15,15,15,.55);color:#fff;border:none;backdrop-filter:blur(3px);
+  }
+  .vision-preview.zoom .vision-tap-hint{display:none}
+  .vision-head{margin-top:12px}
+  .vision-entry{
+    border-radius:14px;padding:12px 14px;margin-top:12px;
+    border:1.5px solid var(--line);background:var(--surface-warm);
+  }
+  .vision-entry .ve-thai{font-size:1.45rem;line-height:1.35;color:var(--thai-ink);font-family:'Noto Sans Thai','Inter',sans-serif;word-break:break-word}
+  .vision-entry .ve-translit{font-size:.85rem;color:var(--ink-soft);margin-top:4px}
+  .vision-entry .ve-trans{margin-top:7px;font-size:1.05rem;font-weight:600;color:var(--ink);line-height:1.4}
+  .vision-entry .ve-trans .ve-lang{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--primary);display:block;margin-bottom:1px}
+  .vision-entry .ve-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .vision-status{margin-top:10px}
 
   @media(min-width:640px){
     main{padding:20px 20px 0}
@@ -543,6 +575,27 @@
   .tone-svg{width:100%;height:56px;margin:6px 0}
   .tone-svg path{stroke:var(--primary);stroke-width:7;fill:none;stroke-linecap:round}
   .tone-desc{font-size:.82rem;color:var(--ink-soft)}
+  /* --- Course Path (Learn) --- */
+  .lesson-path{display:flex;flex-direction:column;gap:0;margin-top:8px}
+  .lesson-step{position:relative;display:flex;gap:12px;align-items:flex-start;padding:0 0 18px 0;cursor:pointer}
+  .lesson-step:last-child{padding-bottom:2px}
+  .lesson-rail{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;align-self:stretch}
+  .lesson-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;border:2px solid var(--line);background:var(--card);color:var(--ink);flex-shrink:0;transition:background .2s,border-color .2s}
+  .lesson-step.done .lesson-num{background:var(--good);border-color:var(--good);color:var(--text-on-feedback)}
+  .lesson-step.next .lesson-num{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft,rgba(79,138,75,.15))}
+  .lesson-line{flex:1;width:3px;min-height:14px;background:var(--line);border-radius:2px;margin-top:2px}
+  .lesson-step.done .lesson-line{background:var(--good)}
+  .lesson-body{flex:1;min-width:0;padding-top:6px}
+  .lesson-title{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lesson-check{color:var(--good);font-weight:900}
+  .lesson-desc{font-size:.8rem;color:var(--ink-soft);margin-top:2px}
+  .lesson-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--primary-soft,rgba(79,138,75,.14));color:var(--primary);white-space:nowrap}
+  .lesson-detail{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px}
+  .lesson-detail .lesson-vocab{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .lesson-vocab-row{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .lesson-vocab-th{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.15rem;font-weight:700;min-width:64px}
+  .lesson-vocab-ro{color:var(--ink-soft);font-size:.8rem}
+  .lesson-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .tone-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
   .trace-stage{position:relative;margin:12px auto 0;border:2px dashed var(--line);border-radius:14px;background:var(--bg-card);aspect-ratio:1/1;max-width:340px;touch-action:none;overflow:hidden}
   .trace-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -679,7 +732,7 @@
     </div>
 
     <div class="card">
-      <h2 data-i18n="postFeedTitle">Mga post mo</h2>
+      <h2 data-i18n="postFeedTitle" id="postFeedTitle">Mga post mo</h2>
       <div id="postFeed"></div>
     </div>
   </section>
@@ -886,6 +939,7 @@
       <div class="scan-viewport" id="scanViewport">
         <video id="scanVideo" playsinline muted></video>
         <div class="scan-frame"></div>
+        <div class="scan-laser"></div>
         <div class="scan-hint" id="scanHint">Camera is off</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
@@ -895,6 +949,14 @@
       <button class="btn btn-ghost" id="camStopBtn" style="width:100%;margin-top:9px;display:none"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"><span data-i18n="camStop">Stop camera</span></button>
       <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="uploadPhoto">Upload photo</span></button>
       <input type="file" id="scanFileInput" accept="image/*" hidden style="display:none">
+      <div class="section-label" style="margin-top:12px" data-i18n="scanModeLabel">Scan mode</div>
+      <div class="seg" id="scanModeSeg" style="margin-bottom:4px">
+        <button data-mode="auto" class="on"><span data-i18n="scanModeAuto">✨ Auto</span></button>
+        <button data-mode="menu"><span data-i18n="scanModeMenu">🍜 Menu</span></button>
+        <button data-mode="sign"><span data-i18n="scanModeSign">🪧 Sign</span></button>
+        <button data-mode="label"><span data-i18n="scanModeLabel2">🧴 Label</span></button>
+      </div>
+      <p class="muted" style="font-size:.74rem;margin:2px 0 0" data-i18n="scanModeNote">Auto = kahit anong image. Menu = pagkain/allergens. Sign = rules/directions. Label = produkto/paggamit.</p>
       <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="scanBtn">Scan text</span></button>
       <div class="progress-bar" id="scanProgressWrap" style="display:none;margin-top:12px"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="muted" id="scanStatus" style="margin-top:8px"></div>
@@ -979,10 +1041,24 @@
   <!-- ==================== LEARN ==================== -->
   <section id="view-learn" class="view">
     <div class="subtabs" id="learnTabs">
-      <button data-lt="tones" class="on"><img src="./assets/ui/icons/ic_music.svg" alt="" class="ui-ico"><span data-i18n="ltTones">Tones</span></button>
+      <button data-lt="course" class="on"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><span data-i18n="ltCourse">Course</span></button>
+      <button data-lt="tones"><img src="./assets/ui/icons/ic_music.svg" alt="" class="ui-ico"><span data-i18n="ltTones">Tones</span></button>
       <button data-lt="trace"><img src="./assets/ui/icons/ic_pen.svg" alt="" class="ui-ico"><span data-i18n="ltTrace">Tracing</span></button>
       <button data-lt="write"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><span data-i18n="ltWrite">Write</span></button>
       <button data-lt="culture"><img src="./assets/ui/icons/ic_bridge.svg" alt="" class="ui-ico"><span data-i18n="ltCulture">Culture</span></button>
+    </div>
+    <div id="pane-course">
+      <div class="card">
+        <div class="section-label">Course Path</div>
+        <p class="muted" style="font-size:.82rem">Sundan ang mga aral mula 1 hanggang 10. May ✓ kapag natapos mo na — naka-save ito sa profile mo (at naka-sync kapag naka-sign in ka).</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <div class="progress-bar" style="flex:1;margin-bottom:0"><div class="progress-fill" id="courseProgFill" style="width:0%"></div></div>
+          <b id="courseProgLbl" style="font-size:.85rem;white-space:nowrap">0 / 10</b>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lesson-path" id="lessonPath"></div>
+      </div>
     </div>
     <div id="pane-tones">
       <div class="card"><p style="font-size:.9rem"><b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
@@ -1139,6 +1215,9 @@
       <button class="btn btn-ghost btn-sm" id="settingsExitRow" style="flex:1"><img src="./assets/ui/icons/ic_exit.svg" alt="" class="ui-ico"><span data-i18n="setExitRow">Exit</span></button>
     </div>
 
+    <div class="section-label" data-i18n="streakReminder">🔥 Daily Streak Reminder</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streakReminderToggle"> <span data-i18n="streakReminderNote">I-o-on nito ang notifications para maalala ka araw-araw.</span></label>
+
     <div class="section-label" data-i18n="volLabel">Lakas ng tunog</div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
       <img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico">
@@ -1268,7 +1347,7 @@
       <button class="icon-btn" id="closeAcct" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div id="acctBody"></div>
-    <input type="file" id="acctPhotoInput" accept="image/*" hidden aria-label="Upload profile photo">
+    <input type="file" id="acctPhotoInput" accept="image/jpeg,image/png" hidden aria-label="Upload profile photo (JPG or PNG only)">
   </div>
 </div>
 
@@ -1349,6 +1428,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 (function(){
   var JTT_VERSION = "8.41";
@@ -1641,22 +1721,20 @@ function politenessDirective(){
   return "casual style: natural everyday speech, no polite particles";
 }
 
-async function geminiTranslate(text, from, to, bridgeLang){
+async function geminiTranslate(text, from, to){
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
   const tgtName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[to]] || "Thai";
   const isThaiOut = to === "th_TH";
-  const bridgeName = bridgeLang ? ({ tl_PH:"Tagalog", en_US:"English" }[bridgeLang] || "") : "";
   const prompt =
     "You are a translator for Filipino and English speakers learning Thai.\n" +
     "Translate the given text. Source language: " + srcName + (from === "auto" ? " (auto-detect the language)" : "") +
     ". Target language: " + tgtName + ".\n" +
     "Thai politeness style: " + politenessDirective() + ".\n" +
     (state.street ? "Register: real spoken street Thai - natural casual everyday speech (shortened words and slang are fine), not stiff textbook Thai.\n" : "") +
-    (bridgeName ? "Also translate the SAME input into " + bridgeName + " and return it as 'bridge'.\n" : "") +
     (isThaiOut
       ? "'romanization' = standard Thai romanization with tone hints (e.g. 'sà-wàt-dii khráp'). 'pinoy_phonetics' = a Tagalog-friendly way to read it (e.g. 'sa-wat-di krap'). 'note' = ONE short cultural or politeness tip written in Tagalog, empty string if none.\n"
       : "'romanization' = empty string. 'pinoy_phonetics' = empty string. 'note' = empty string.\n") +
-    'Respond with ONLY a JSON object with keys "translation", "romanization", "pinoy_phonetics", "note"' + (bridgeLang ? ', "bridge"' : "") + ".";
+    'Respond with ONLY a JSON object with keys "translation", "romanization", "pinoy_phonetics", "note".';
   const body = {
     contents: [{ parts: [{ text: "Text to translate:\n" + text + "\n\n" + prompt }] }],
     generationConfig: {
@@ -1674,14 +1752,13 @@ async function geminiTranslate(text, from, to, bridgeLang){
       }
     }
   };
-  if(bridgeLang) body.generationConfig.responseSchema.properties.bridge = { type: "STRING" };
   let res;
   try{
     res = await fetchT(API_PROXY_URL + "/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
-    }, 5000);
+    }, 15000);
   }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(res.status === 400 || res.status === 401 || res.status === 403){
     let detail = "";
@@ -1708,9 +1785,7 @@ async function geminiTranslate(text, from, to, bridgeLang){
     text: parsed.translation,
     translit: parsed.romanization || "",
     pinoy: parsed.pinoy_phonetics || "",
-    note: parsed.note || "",
-    bridge: bridgeLang ? (parsed.bridge || "") : "",
-    bridgeLang: bridgeLang || null
+    note: parsed.note || ""
   };
 }
 
@@ -1749,11 +1824,10 @@ async function myMemoryTranslate(text, from, to){
   const t = SHORT_LANG[to];
   if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
   const chunks = jttChunkText(text, 450);
-  let out = "";
-  for(let ci = 0; ci < chunks.length; ci++){
+  const parts = await Promise.all(chunks.map(chunk => (async () => {
     let res;
     try{
-      res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(chunks[ci].slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
+      res = await fetchT(MYMEMORY_URL + "?q=" + encodeURIComponent(chunk.slice(0, 480)) + "&langpair=" + s + "%7C" + t, {}, 5000);
     }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
     if(!res.ok){ const e = new Error("MyMemory error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
     let json;
@@ -1763,9 +1837,9 @@ async function myMemoryTranslate(text, from, to){
     if(!part || /^MYMEMORY WARNING|^QUERY LENGTH LIMIT|^INVALID/i.test(part)){
       const e = new Error("MyMemory unavailable or quota reached"); e.kind = "api"; throw e;
     }
-    out += (out ? " " : "") + part;
-  }
-  return { text: out, translit: "" };
+    return part;
+  })()));
+  return { text: parts.join(" "), translit: "" };
 }
 
 function guessSourceLang(text){
@@ -1782,11 +1856,11 @@ function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
 function noteQuotaBackoff(t, err){
   if(err && err.kind === "http" && err.status === 429) tierBackoff[t] = Date.now() + TIER_BACKOFF_MS;
 }
-function transCacheKey(text, from, to, bridgeLang){
-  return from + "|" + to + "|" + (bridgeLang || "") + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
+function transCacheKey(text, from, to){
+  return from + "|" + to + "|" + state.politeness + "|" + (state.street ? 1 : 0) + "|" + text.trim().toLowerCase();
 }
-async function translateHybrid(text, from, to, bridgeLang){
-  const ck = transCacheKey(text, from, to, bridgeLang);
+async function translateHybrid(text, from, to){
+  const ck = transCacheKey(text, from, to);
   const cached = transCache.get(ck);
   if(cached) return cached;
   const online = navigator.onLine !== false;
@@ -1794,7 +1868,7 @@ async function translateHybrid(text, from, to, bridgeLang){
   let lastErr = null;
   if(online && !tierBlocked("gemini")){
     try{
-      const g = await geminiTranslate(text, from, to, bridgeLang);
+      const g = await geminiTranslate(text, from, to);
       g.engine = "gemini";
       transCache.set(ck, g);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
@@ -1803,14 +1877,8 @@ async function translateHybrid(text, from, to, bridgeLang){
   }
   if(online && !tierBlocked("mymemory")){
     try{
-      const mP = myMemoryTranslate(text, from, to);
-      const bP = bridgeLang ? myMemoryTranslate(text, from, bridgeLang).catch(() => null) : null;
-      const m = await mP;
+      const m = await myMemoryTranslate(text, from, to);
       m.engine = "mymemory";
-      if(bP){
-        const b = await bP;
-        if(b && b.text){ m.bridge = b.text; m.bridgeLang = bridgeLang; }
-      }
       transCache.set(ck, m);
       if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
       return m;
@@ -2439,12 +2507,8 @@ async function doTranslate(){
   setBusy(true);
   setModeBanner(null);
 
-  const bridgeTarget = to === "th_TH"
-    ? (from === "tl_PH" ? "en_US" : from === "en_US" ? "tl_PH" : guessBridge(text))
-    : null;
-
   try{
-    const main = await translateHybrid(text, from, to, bridgeTarget);
+    const main = await translateHybrid(text, from, to);
     state.online = true; updateApiPill();
 
     let outText = main.text;
@@ -2466,13 +2530,9 @@ async function doTranslate(){
     let autoRoman = false;
     if(to === "th_TH" && !outTranslit){ outTranslit = romanizeThai(outText); autoRoman = true; }
 
-    const bridge = (main.bridge && main.bridgeLang)
-      ? { lang: main.bridgeLang, text: main.bridge, translit: "" }
-      : null;
-
     state.lastResult = {
       primary: { lang: to, text: outText, translit: outTranslit, auto: autoRoman },
-      bridge: bridge,
+      bridge: null,
       poly: usedPoly,
       pinoy: main.pinoy || "",
       note: main.note || "",
@@ -2489,12 +2549,6 @@ async function doTranslate(){
   }finally{
     setBusy(false);
   }
-}
-
-function guessBridge(text){
-  const n = " " + norm(text) + " ";
-  const tlMarkers = [" ng ", " ang ", " mga ", " ako ", " ikaw ", " ka ", " ko ", " po ", " opo ", " ba ", " na ", " si ", " namin ", " yung ", " may ", " hindi ", " salamat ", " kumusta "];
-  return tlMarkers.some(m => n.includes(m)) ? "en_US" : "tl_PH";
 }
 
 function setBusy(b){
@@ -2535,8 +2589,6 @@ function renderOfflineResult(text, from, to, notice){
     if(applied.appended){
       result.primary.translit = match.ph.replace(/\s+$/, "") + " " + applied.appended.roman;
     }
-    const other = from === "en_US" ? "tl_PH" : "en_US";
-    result.bridge = { lang: other, text: pickOffline(match, other), translit: "" };
   }
   state.lastResult = result;
   renderOutput(result, "offline", match);
@@ -2588,15 +2640,6 @@ function renderOutput(res, mode, matched){
   }
   html += "</div></div>";
 
-  if(res.bridge){
-    const bName = LANG_NAMES[res.bridge.lang] || res.bridge.lang;
-    html += '<div class="out-card" style="margin-top:12px">';
-    html += '<div class="out-head"><span class="out-lang">' + uiIcon("ic_swap", "ui-ico-sm") + ' ' + esc(bName) + " equivalent</span></div>";
-    html += '<div class="out-text" style="font-size:1.2rem">' + esc(res.bridge.text) + "</div>";
-    if(res.bridge.translit) html += '<div class="out-translit"><i>' + esc(res.bridge.translit) + "</i></div>";
-    html += "</div>";
-    html += '<p class="muted" style="margin-top:8px">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Dual output: you now see the Thai <b>and</b> the ' + esc(bName) + " side-by-side.</p>";
-  }
   if(matched && matched.note){
     html += '<div class="p-note" style="margin-top:10px">' + uiIcon("ic_info", "ui-ico-sm") + ' <b>Culture note:</b> ' + esc(matched.note) + "</div>";
   }
@@ -2609,7 +2652,7 @@ function renderOutput(res, mode, matched){
       if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0, outLang); }
       else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
       else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
-      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, (res.bridge && res.bridge.text) || ""); }
+      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, to === "tl_PH" ? res.primary.text : ""); }
       else if(act === "copy"){ copyToClipboard(res.primary.text); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
@@ -3419,13 +3462,13 @@ function voiceFor(lang){
 }
 
 /* ============================================================
-   SCAN — camera OCR (Tesseract.js) + translate
+   SCAN — context-aware camera scan (Gemini Vision) + translate
    ============================================================ */
 let camStream = null;
 let camFacing = "environment";
 let scanTarget = "tl_PH";
 let scanSource = "th_TH";
-let tessPromise = null;
+let scanMode = "auto";
 
 const scanVideo = document.getElementById("scanVideo");
 const scanTextInput = document.getElementById("scanText");
@@ -3448,22 +3491,15 @@ function scanViewOpened(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     setScanStatus("Camera is not available here (needs HTTPS, e.g. GitHub Pages). Use manual paste below. 📋");
   }
-  loadTesseract().catch(()=>{});
 }
 
-function loadTesseract(){
-  if(window.Tesseract) return Promise.resolve();
-  if(!tessPromise){
-    tessPromise = new Promise((resolve, reject)=>{
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-      s.onload = ()=>resolve();
-      s.onerror = ()=>{ tessPromise = null; reject(new Error("OCR engine failed to load (no internet?)")); };
-      document.head.appendChild(s);
-    });
-  }
-  return tessPromise;
-}
+document.getElementById("scanModeSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-mode]");
+  if(!b) return;
+  scanMode = b.dataset.mode;
+  sfxClick();
+  document.querySelectorAll("#scanModeSeg button").forEach(x=>x.classList.toggle("on", x === b));
+});
 
 function camOn(on){
   const startBtn = document.getElementById("camStartBtn");
@@ -3558,7 +3594,7 @@ document.getElementById("scanFileInput").addEventListener("change", (e)=>{
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       sfxClick();
-      await ocrFromCanvas(canvas);
+      analyzeScanCanvas(canvas);
     }catch(err){
       URL.revokeObjectURL(url);
       setScanProgress(0, "");
@@ -3589,58 +3625,224 @@ async function scanImage(){
   canvas.height = Math.round(sh * scale);
   const ctx = canvas.getContext("2d");
   ctx.drawImage(scanVideo, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  preprocessForOcr(ctx, canvas.width, canvas.height);
-  await ocrFromCanvas(canvas);
+  analyzeScanCanvas(canvas);
 }
-function preprocessForOcr(ctx, w, h){
-  try{
-    const img = ctx.getImageData(0, 0, w, h);
-    const d = img.data;
-    let min = 255, max = 0;
-    for(let i = 0; i < d.length; i += 64){
-      const g = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
-      if(g < min) min = g;
-      if(g > max) max = g;
+/* --- Gemini Vision pipeline (replaces Tesseract.js OCR) --- */
+const SCAN_VISION_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    item_type: { type: "STRING" },
+    summary: { type: "STRING" },
+    entries: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          original_text: { type: "STRING" },
+          romanization: { type: "STRING" },
+          pinoy_phonetics: { type: "STRING" },
+          translation_tl: { type: "STRING" },
+          translation_en: { type: "STRING" },
+          context_note: { type: "STRING" }
+        },
+        required: ["original_text", "translation_tl", "translation_en"]
+      }
     }
-    const k = 255 / Math.max(40, max - min);
-    for(let i = 0; i < d.length; i += 4){
-      const g = Math.max(0, Math.min(255, ((d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) - min) * k));
-      d[i] = d[i+1] = d[i+2] = g;
-      d[i+3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }catch(e){}
+  },
+  required: ["item_type", "summary", "entries"]
+};
+function scanModePrompt(mode){
+  const base =
+    "You are a Thai language cultural guide helping Filipino travelers in Thailand. " +
+    "Read ALL visible text in the image accurately — Thai or English — including stylized fonts, menu boards, curved bottles, small labels, or handwriting. " +
+    "For every important phrase, produce one entry with the original text, its romanization, a natural Tagalog translation (translation_tl), a natural English translation (translation_en), and pinoy_phonetics (how a Filipino would naturally pronounce it). " +
+    "Write each context_note in natural conversational Tagalog (add English in parentheses for key terms when helpful). " +
+    "Return up to 8 key entries, most important first. " +
+    "If the image is blurry, unreadable, or has no text at all, set item_type to \"unreadable\", return an empty entries array, and explain in summary what went wrong (mas malapit, mas magandang ilaw, o walang text).";
+  const per = {
+    auto: "The user selected AUTO mode: auto-detect what the image is (menu, street sign, product label, poster, storefront, etc.), set item_type accordingly, and make each context_note the single most helpful cultural or practical tip for a Filipino traveler.",
+    menu: "The user selected MENU/FOOD mode: this is likely a Thai menu or food item. For each dish explain the ingredients, the spice level (mai phet / phet nit noi / phet mak), whether it contains pork or is halal-friendly, possible peanut or other allergens, and how to order it. Set item_type to \"menu\" or \"food product\".",
+    sign: "The user selected STREET SIGN mode: this is likely a Thai street sign, warning sign, or directional sign. For each entry explain the rule, warning, direction, or cultural etiquette it conveys (e.g., remove shoes, no smoking, temple dress code, respect for royalty). Set item_type to \"street sign\" or \"signage\".",
+    label: "The user selected PRODUCT LABEL mode: this is likely a Thai product label (snack, drink, cosmetic, or medicine). For each entry explain what the product is, how to use it, and its key ingredients or warnings. Set item_type to \"product label\"."
+  };
+  return base + " " + (per[mode] || per.auto);
 }
 
-async function ocrFromCanvas(canvas){
-  setScanProgress(0.05, "Loading OCR engine… (unang beses: ~10-15 MB download)");
-  try{
-    await loadTesseract();
-    const result = await Tesseract.recognize(canvas, scanSource === "en_US" ? "eng" : "tha+eng", {
-      logger: m=>{
-        if(m.status === "recognizing text"){
-          setScanProgress(m.progress, "Reading text… " + Math.round(m.progress * 100) + "%");
-        } else if(m.status && m.progress !== undefined && m.progress > 0 && m.status !== "recognizing text"){
-          setScanProgress(Math.min(0.4, m.progress * 0.4), m.status + "…");
-        }
-      }
-    });
-    const text = (result.data.text || "").replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim();
-    if(!text){
-      sfxError();
-      setScanProgress(0, "");
-      setScanStatus("Walang nabasang teksto — lumapit pa, maganda ang ilaw, o i-type manually. 💡");
-      return;
-    }
-    scanTextInput.value = text;
-    setScanProgress(1, "Scan complete ✅");
-    sfxSuccess();
-    scanTranslate();
-  }catch(err){
+function analyzeScanCanvas(canvas){
+  if(!navigator.onLine){
     sfxError();
     setScanProgress(0, "");
-    setScanStatus("OCR failed: " + err.message + " — i-type o i-paste na lang ang text sa baba.");
+    setScanStatus("Offline — hindi available ang Vision AI ngayon. I-type o i-paste na lang ang text sa baba. 📋");
+    toast(TL("offlineToast"));
+    return;
   }
+  const maxDim = 1024;
+  const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(canvas.width * scale));
+  c.height = Math.max(1, Math.round(canvas.height * scale));
+  c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL("image/jpeg", 0.75);
+  const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
+  visionAnalyze(b64, dataUrl);
+}
+
+async function visionAnalyze(b64, dataUrl){
+  const vp = document.getElementById("scanViewport");
+  if(vp) vp.classList.add("scanning");
+  setScanProgress(0.15, "Binabasa ng Vision AI ang image… ✨");
+  const body = {
+    contents: [{ parts: [
+      { inlineData: { mimeType: "image/jpeg", data: b64 } },
+      { text: scanModePrompt(scanMode) }
+    ]}],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: "application/json",
+      responseSchema: SCAN_VISION_SCHEMA
+    }
+  };
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }, 25000);
+  }catch(err){
+    if(vp) vp.classList.remove("scanning");
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Hindi naabot ang Vision AI (network error/timeout) — subukan ulit, o i-type manually sa baba.");
+    return;
+  }
+  if(vp) vp.classList.remove("scanning");
+  if(res.status === 429){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Quota exceeded (429) — masyadong mabilis ang mga scan. Sandali lang tapos i-try ulit. 🙏");
+    return;
+  }
+  if(!res.ok){
+    let detail = "";
+    try{ const j = await res.json(); detail = (j.error && j.error.message) || ""; }catch(_){}
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Vision AI error " + res.status + (detail ? ": " + detail : "") + " — i-type o i-paste na lang ang text sa baba.");
+    return;
+  }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Sira ang sagot ng Vision AI (bad JSON) — subukan ulit.");
+    return;
+  }
+  let raw = "";
+  try{ raw = json.candidates[0].content.parts[0].text || ""; }catch(_){}
+  let data = null;
+  try{ data = JSON.parse(raw); }
+  catch(_){
+    const mt = raw.match(/\{[\s\S]*\}/);
+    if(mt){ try{ data = JSON.parse(mt[0]); }catch(__){} }
+  }
+  if(!data || !Array.isArray(data.entries)){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Hindi mabasa ng Vision AI ang image — lumapit pa o maganda ang ilaw, tapos i-scan ulit. 💡");
+    return;
+  }
+  setScanProgress(1, "Scan complete ✅");
+  sfxSuccess();
+  renderVisionOutput(data, dataUrl);
+}
+
+function renderVisionOutput(data, dataUrl){
+  const area = document.getElementById("scanOutput");
+  if(!area) return;
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  let html = "";
+  if(dataUrl){
+    html += '<div class="vision-preview" id="visionPreview">' +
+      '<img src="' + esc(dataUrl) + '" alt="Captured scan">' +
+      '<span class="chip-btn vision-tap-hint">🔍 Tap to zoom</span>' +
+      '</div>';
+  }
+  html += '<div class="vision-head"><div class="out-head"><span class="out-lang">✨ Vision AI' +
+    (data.item_type ? ' <span class="badge badge-live">' + esc(data.item_type) + '</span>' : "") +
+    '</span></div>' +
+    (data.summary ? '<p class="muted" style="margin:4px 0 0">' + esc(data.summary) + '</p>' : "") + '</div>';
+  if(!entries.length){
+    html += '<div class="banner banner-warn" style="margin-top:10px"><span>⚠️</span><span>Walang nabasang entry — subukan ulit na mas malapit at maganda ang ilaw, o i-type manually sa baba.</span></div>';
+  }
+  entries.forEach((e, i) => {
+    const th = e.original_text || "";
+    const rom = e.romanization || "";
+    const pin = e.pinoy_phonetics || "";
+    const tl = e.translation_tl || "";
+    const en = e.translation_en || "";
+    const note = e.context_note || "";
+    const localTrans = scanTarget === "en_US" ? en : (tl || en);
+    html += '<div class="vision-entry">' +
+      '<div class="ve-thai">' + esc(th) + '</div>' +
+      (rom && !state.hideRoman ? '<div class="ve-translit">' + uiIcon("ic_speaker", "ui-ico-sm") + ' <i>' + esc(rom) + '</i></div>' : "") +
+      (pin && state.pinoy ? '<div class="ve-translit"><i>🇵🇭 ' + esc(pin) + '</i></div>' : "");
+    if(scanTarget === "both"){
+      if(tl) html += '<div class="ve-trans"><span class="ve-lang">Tagalog</span>' + esc(tl) + '</div>';
+      if(en) html += '<div class="ve-trans"><span class="ve-lang">English</span>' + esc(en) + '</div>';
+    } else if(scanTarget === "en_US"){
+      if(en) html += '<div class="ve-trans">' + esc(en) + '</div>';
+    } else if(tl){
+      html += '<div class="ve-trans">' + esc(tl) + '</div>';
+    }
+    if(note){
+      html += '<div class="p-note">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(note) + '</div>';
+    }
+    html += '<div class="ve-actions">' +
+      '<button class="chip-btn" data-vvoice="' + esc(th) + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Normal</button>' +
+      '<button class="chip-btn" data-vslow="' + esc(th) + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow 0.75x</button>' +
+      '<button class="chip-btn" data-vcopy="' + esc(th) + '">' + uiIcon("ic_copy", "ui-ico-sm") + ' Copy</button>' +
+      (th ? '<button class="chip-btn" data-vlocal="' + esc(th) + '" data-vtrans="' + esc(localTrans) + '">' + uiIcon("ic_phone", "ui-ico-sm") + ' Show Local</button>' : "") +
+      (th ? '<button class="chip-btn" data-vdeck="' + esc(th) + '" data-vrom="' + esc(rom) + '" data-ven="' + esc(en) + '" data-vtl="' + esc(tl) + '">' + uiIcon("ic_deck", "ui-ico-sm") + ' Study Deck</button>' : "") +
+      '</div></div>';
+  });
+  const joined = entries.map(e => (e.original_text || "").trim()).filter(Boolean).join("\n");
+  if(joined && scanTextInput) scanTextInput.value = joined;
+  html += '<button class="btn btn-ghost btn-sm" id="sendToTranslator" style="width:100%;margin-top:10px">↗ Open in Translator</button>';
+  area.innerHTML = html;
+  const prev = area.querySelector("#visionPreview");
+  if(prev) prev.addEventListener("click", ()=>{ sfxClick(); prev.classList.toggle("zoom"); });
+  area.querySelectorAll("[data-vvoice]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    speak(b.dataset.vvoice, 1.0, "th-TH");
+  }));
+  area.querySelectorAll("[data-vslow]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    speak(b.dataset.vslow, 0.75, "th-TH");
+  }));
+  area.querySelectorAll("[data-vcopy]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    copyToClipboard(b.dataset.vcopy);
+  }));
+  area.querySelectorAll("[data-vlocal]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    openShowLocal(b.dataset.vlocal, b.dataset.vtrans);
+  }));
+  area.querySelectorAll("[data-vdeck]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    addToStudyDeck(b.dataset.vdeck, b.dataset.vrom, b.dataset.ven, b.dataset.vtl);
+  }));
+  const st = document.getElementById("sendToTranslator");
+  if(st) st.addEventListener("click", ()=>{
+    sfxClick();
+    srcInput.value = joined.slice(0, 500);
+    srcSel.value = scanSource;
+    tgtSel.value = scanTarget === "both" ? "tl_PH" : scanTarget;
+    renderPoliteness();
+    document.querySelector('nav.bottom button[data-view="translate"]').click();
+    toast(TL("tSentTranslator"));
+  });
 }
 
 async function scanTranslate(){
@@ -3858,7 +4060,6 @@ function pushHistory(res, srcText, from, to){
       out: res.primary.text, outLang: res.primary.lang,
       roman: res.primary.translit || "",
       pinoy: res.pinoy || "",
-      bridge: res.bridge ? res.bridge.text : "",
       t: Date.now(),
       pinned: false
     };
@@ -3906,7 +4107,7 @@ function renderHistory(){
       sfxClick();
       state.lastResult = {
         primary: { lang: h.outLang, text: h.out, translit: h.roman },
-        bridge: h.bridge ? { lang: h.from === "tl_PH" ? "en_US" : "tl_PH", text: h.bridge, translit: "" } : null,
+        bridge: null,
         poly: null, pinoy: h.pinoy, note: "", engine: "history", matched: null
       };
       srcInput.value = h.src;
@@ -4469,7 +4670,7 @@ function wireSubtabs(barId, keys){
     if(key === "trace" && typeof resizeTrace === "function") resizeTrace();
   });
 }
-wireSubtabs("learnTabs", ["tones", "trace", "write", "culture"]);
+wireSubtabs("learnTabs", ["course", "tones", "trace", "write", "culture"]);
 wireSubtabs("playTabs", ["rp", "deck"]);
 wireSubtabs("toolsTabs", ["sound", "decode"]);
 
@@ -4540,6 +4741,284 @@ function toggleToneRec(i, btn){
   }).catch(()=>{ toast(TL("tMicDenied")); });
 }
 renderTones();
+
+/* ============================================================
+   COURSE PATH — 10 structured lessons (localStorage + Firebase)
+   ============================================================ */
+const COURSE_LESSONS_KEY = "jt_lessons";
+const COURSE_LESSONS = [
+  { id:"l1", n:1, title:"Alphabet", emoji:"จ", desc:"Kilalanin ang 44 consonants at mga vowel — isulat sila sa tracing pad.", tag:"Write tab", practice:"write" },
+  { id:"l2", n:2, title:"Tones", emoji:"🎵", desc:"Sanayin ang tenga sa 5 tones ng Thai — mid, low, falling, high, rising.", tag:"Tones tab", practice:"tones",
+    vocab:[ {th:"กา", ro:"kaa", en:"mid tone"}, {th:"ก่า", ro:"kàa", en:"low tone"}, {th:"ก้า", ro:"káa", en:"falling tone"}, {th:"ก๋า", ro:"kǎa", en:"rising tone"} ] },
+  { id:"l3", n:3, title:"Greetings", emoji:"🙏", desc:"Ang mga unang salita na ginagamit araw-araw sa Thailand.", vocab:[
+    {th:"สวัสดี", ro:"sawatdee", en:"hello / goodbye"},
+    {th:"สบายดีไหม", ro:"sabai dee mai", en:"how are you?"},
+    {th:"สบายดี", ro:"sabai dee", en:"I'm fine"},
+    {th:"ลาก่อนนะ", ro:"la gon na", en:"see you later"},
+    {th:"โชคดี", ro:"chok dee", en:"good luck"} ] },
+  { id:"l4", n:4, title:"Numbers", emoji:"📒", desc:"Maging bihasa sa pagbilang at paghingi ng presyo.", vocab:[
+    {th:"หนึ่ง", ro:"neung", en:"1"}, {th:"สอง", ro:"song", en:"2"}, {th:"สาม", ro:"saam", en:"3"},
+    {th:"สิบ", ro:"sib", en:"10"}, {th:"ร้อย", ro:"roi", en:"100"}, {th:"เท่าไหร่", ro:"thao rai", en:"how much?"} ] },
+  { id:"l5", n:5, title:"Food & Drinks", emoji:"🍜", desc:"Order ng pagkain na parang lokal — pad thai, khao pad, at iba pa.", vocab:[
+    {th:"ข้าวผัด", ro:"khao pad", en:"fried rice"}, {th:"ผัดไทย", ro:"pad thai", en:"pad thai"}, {th:"น้ำ", ro:"naam", en:"water"},
+    {th:"เผ็ด", ro:"phet", en:"spicy"}, {th:"อร่อย", ro:"a-roi", en:"delicious"}, {th:"เบียร์", ro:"beer", en:"beer"} ] },
+  { id:"l6", n:6, title:"Family & People", emoji:"👨‍👩‍👧", desc:"Mga panawag sa pamilya at sa ibang tao.", vocab:[
+    {th:"พ่อ", ro:"phaw", en:"father"}, {th:"แม่", ro:"mae", en:"mother"}, {th:"พี่", ro:"phi", en:"older sibling"},
+    {th:"น้อง", ro:"nong", en:"younger sibling"}, {th:"ผม", ro:"phom", en:"I (male)"}, {th:"ฉัน", ro:"chan", en:"I (female)"} ] },
+  { id:"l7", n:7, title:"Colors", emoji:"🎨", desc:"Mga kulay para sa shopping at paglalarawan.", vocab:[
+    {th:"สีแดง", ro:"see daeng", en:"red"}, {th:"สีฟ้า", ro:"see faa", en:"blue"}, {th:"เขียว", ro:"khiao", en:"green"},
+    {th:"เหลือง", ro:"lueang", en:"yellow"}, {th:"สีดำ", ro:"see dam", en:"black"}, {th:"สีขาว", ro:"see khao", en:"white"} ] },
+  { id:"l8", n:8, title:"Travel & Directions", emoji:"🚗", desc:"Magtanong ng daan at magpa-stop sa taxi o tuk-tuk.", vocab:[
+    {th:"ไป...", ro:"pai...", en:"go to..."}, {th:"จอดตรงนี้", ro:"jot trong nee", en:"stop here"}, {th:"ซ้าย", ro:"saai", en:"left"},
+    {th:"ขวา", ro:"khwaa", en:"right"}, {th:"ตรง", ro:"trong", en:"straight"}, {th:"อยู่ไหน", ro:"yoo nai", en:"where is...?"} ] },
+  { id:"l9", n:9, title:"Time & Days", emoji:"⏰", desc:"Oras, araw, at mga salita para sa schedule.", vocab:[
+    {th:"วันนี้", ro:"wan nee", en:"today"}, {th:"เช้า", ro:"chao", en:"morning"}, {th:"บ่าย", ro:"baai", en:"afternoon"},
+    {th:"คืน", ro:"khuen", en:"evening"}, {th:"กี่โมง", ro:"kee mong", en:"what time?"}, {th:"พรุ่งนี้", ro:"phrung nee", en:"tomorrow"} ] },
+  { id:"l10", n:10, title:"Polite Particles", emoji:"🎓", desc:"Ang khrap at kha — ang susi sa magalang na pakikipag-usap sa Thai.", vocab:[
+    {th:"ครับ", ro:"khrap", en:"polite (male)"}, {th:"ค่ะ", ro:"kha", en:"polite (female)"}, {th:"ขอบคุณครับ/ค่ะ", ro:"khop khun khrap/kha", en:"thank you"},
+    {th:"ได้ไหม", ro:"dai mai", en:"can I? / may I?"}, {th:"ไม่เป็นไร", ro:"mai pen rai", en:"it's okay / no worries"} ] }
+];
+let courseOpenId = null;
+let courseLearned = (()=>{
+  try{ return new Set(JSON.parse(localStorage.getItem(COURSE_LESSONS_KEY) || "[]")); }catch(e){ return new Set(); }
+})();
+function courseSave(){
+  try{ localStorage.setItem(COURSE_LESSONS_KEY, JSON.stringify(Array.from(courseLearned))); }catch(e){ }
+  jttCloudSync();
+}
+function courseCompletedCount(){ return COURSE_LESSONS.filter(l => courseLearned.has(l.id)).length; }
+function renderCoursePath(){
+  const path = document.getElementById("lessonPath");
+  if(!path) return;
+  const fill = document.getElementById("courseProgFill");
+  const lbl = document.getElementById("courseProgLbl");
+  const doneN = courseCompletedCount();
+  if(fill) fill.style.width = Math.round(doneN / COURSE_LESSONS.length * 100) + "%";
+  if(lbl) lbl.textContent = doneN + " / " + COURSE_LESSONS.length;
+  const firstUndone = COURSE_LESSONS.find(l => !courseLearned.has(l.id));
+  path.innerHTML = "";
+  COURSE_LESSONS.forEach(l => {
+    const done = courseLearned.has(l.id);
+    const step = document.createElement("div");
+    step.className = "lesson-step" + (done ? " done" : (firstUndone && l.id === firstUndone.id ? " next" : ""));
+    step.dataset.lesson = l.id;
+    const check = done ? '<span class="lesson-check">✔</span>' : "";
+    const line = l.n < COURSE_LESSONS.length ? '<div class="lesson-line"></div>' : '<div style="flex:1"></div>';
+    step.innerHTML =
+      '<div class="lesson-rail"><div class="lesson-num">' + (done ? "✔" : l.n) + '</div>' + line + '</div>' +
+      '<div class="lesson-body">' +
+        '<div class="lesson-title">' + l.emoji + " " + esc(l.title) + " " + check +
+          (l.tag ? '<span class="lesson-tag">' + esc(l.tag) + '</span>' : "") + '</div>' +
+        '<div class="lesson-desc">' + esc(l.desc) + '</div>' +
+        (courseOpenId === l.id ? '<div class="lesson-detail">' + courseDetailHtml(l) + '</div>' : "") +
+      '</div>';
+    path.appendChild(step);
+  });
+  path.querySelectorAll(".lesson-step").forEach(step => {
+    step.addEventListener("click", (e) => {
+      if(e.target.closest("[data-ldone],[data-lpractice],[data-lspeak]")) return;
+      sfxClick();
+      courseOpenId = courseOpenId === step.dataset.lesson ? null : step.dataset.lesson;
+      renderCoursePath();
+
+    });
+  });
+  path.querySelectorAll("[data-lspeak]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    speakThai(b.dataset.lspeak || "", true);
+  }));
+  path.querySelectorAll("[data-lpractice]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    const tab = b.dataset.lpractice;
+    const bar = document.getElementById("learnTabs");
+    const btn = bar && bar.querySelector('button[data-lt="' + tab + '"]');
+    if(btn) btn.click();
+  }));
+  path.querySelectorAll("[data-ldone]").forEach(b => b.addEventListener("click", () => {
+    sfxPop();
+    const id = b.dataset.ldone;
+    if(courseLearned.has(id)){ courseLearned.delete(id); toast("Lesson marked as not done"); }
+    else { courseLearned.add(id); courseOpenId = null; toast("✔ " + TL("lessonDone", { n: (COURSE_LESSONS.find(l => l.id === id) || {}).n || "" })); }
+    courseSave();
+    renderCoursePath();
+  }));
+}
+function courseDetailHtml(l){
+  let html = "";
+  if(l.vocab && l.vocab.length){
+    html += '<div class="lesson-vocab">' + l.vocab.map(v =>
+      '<div class="lesson-vocab-row">' +
+        '<button class="chip-btn" data-lspeak="' + esc(v.th) + '" title="Play audio">' + uiIcon("ic_speaker", "ui-ico-sm") + '</button>' +
+        '<span class="lesson-vocab-th">' + esc(v.th) + '</span>' +
+        '<span><b>' + esc(v.ro) + '</b> <span class="lesson-vocab-ro">— ' + esc(v.en) + '</span></span>' +
+      '</div>'
+    ).join("") + '</div>';
+  }
+  html += '<div class="lesson-actions">';
+  if(l.practice){
+    html += '<button class="btn btn-ghost btn-sm" data-lpractice="' + l.practice + '">' + uiIcon("ic_learn", "ui-ico-sm") + '<span>Practice ngayon</span></button>';
+  }
+  if(courseLearned.has(l.id)){
+    html += '<button class="btn btn-ghost btn-sm" data-ldone="' + l.id + '">✔ ' + esc(TL("lessonDoneBtn")) + '</button>';
+  } else {
+    html += '<button class="btn btn-primary btn-sm" data-ldone="' + l.id + '">' + esc(TL("lessonMarkDone")) + '</button>';
+  }
+  html += '</div>';
+  return html;
+}
+renderCoursePath();
+/* ============================================================
+   DAILY STREAK REMINDER — Web Push (FCM) + local fallback
+   Permission is ONLY requested when the user toggles it on in Settings.
+   Set JTT_VAPID_KEY (Firebase Console → Project settings →
+   Cloud Messaging → Web Push certificates) to enable real FCM pushes;
+   without it the reminder runs locally via notifications + Periodic Sync.
+   ============================================================ */
+const REMINDER_KEY = "jt_reminder";
+const JTT_VAPID_KEY = "";
+const REMINDER_DEFAULT_HOUR = 19;
+let reminderFiredDate = null;
+
+function reminderRead(){
+  try{
+    const p = JSON.parse(localStorage.getItem(REMINDER_KEY) || "");
+    return { on: !!(p && p.on), hour: (p && p.hour) || REMINDER_DEFAULT_HOUR };
+  }catch(e){ return { on: false, hour: REMINDER_DEFAULT_HOUR }; }
+}
+function reminderWrite(p){
+  try{ localStorage.setItem(REMINDER_KEY, JSON.stringify(p)); }catch(e){ }
+}
+function jttReminderIdbOpen(){
+  return new Promise((res) => {
+    const req = indexedDB.open("jtt-reminder", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("prefs");
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => res(null);
+  });
+}
+function jttReminderIdbSet(key, val){
+  return jttReminderIdbOpen().then((db) => new Promise((res) => {
+    if(!db) return res(false);
+    try{
+      const tx = db.transaction("prefs", "readwrite");
+      tx.objectStore("prefs").put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    }catch(e){ res(false); }
+  }));
+}
+function reminderSendPrefs(){
+  const prefs = reminderRead();
+  jttReminderIdbSet("prefs", prefs);
+  navigator.serviceWorker.ready.then((reg) => {
+    const sw = reg.active || reg.waiting || reg.installing;
+    if(sw) sw.postMessage({ type: "JTT_REMINDER_PREFS", prefs: prefs });
+  }).catch(()=>{ });
+}
+async function jttReminderFcmSetup(){
+  if(!JTT_VAPID_KEY) return;
+  try{
+    if(typeof firebase === "undefined" || !firebase.messaging || !firebase.messaging.isSupported()) return;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: JTT_VAPID_KEY });
+    if(token && jttCloudOk && jttUser && jttProfile && !jttProfile.offline){
+      jttDb.collection("users").doc(jttUser.uid).set({
+        fcmToken: token,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(()=>{ });
+    }
+  }catch(e){ }
+}
+async function jttReminderEnable(){
+  reminderSendPrefs();
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    if("periodicSync" in reg){
+      const status = await navigator.permissions.query({ name: "periodic-background-sync" });
+      if(status.state === "granted"){
+        await reg.periodicSync.register("jtt-streak-reminder", { minInterval: 12 * 60 * 60 * 1000 });
+      }
+    }
+  }catch(e){ }
+  jttReminderFcmSetup();
+}
+function jttReminderDisable(){
+  reminderSendPrefs();
+  try{
+    navigator.serviceWorker.ready.then((reg) => {
+      if("periodicSync" in reg) reg.periodicSync.unregister("jtt-streak-reminder").catch(()=>{ });
+    }).catch(()=>{ });
+  }catch(e){ }
+}
+function reminderStudiedToday(){
+  let d;
+  try{ d = JSON.parse(localStorage.getItem("jt_daily") || ""); }catch(e){ d = null; }
+  return !!(d && d.last === new Date().toDateString());
+}
+function reminderLocalTick(){
+  if(reminderFiredDate === new Date().toDateString()) return;
+  const p = reminderRead();
+  if(!p.on) return;
+  if(!("Notification" in window) || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+  if(reminderStudiedToday()){
+    reminderFiredDate = new Date().toDateString();
+    jttReminderIdbSet("done-" + new Date().toDateString(), true);
+    return;
+  }
+  const now = new Date();
+  if(now.getHours() < p.hour) return;
+  reminderFiredDate = now.toDateString();
+  jttReminderIdbSet("done-" + now.toDateString(), true);
+  navigator.serviceWorker.ready.then((reg) => reg.showNotification("Juan to Thai — Daily Streak Reminder", {
+    body: "Kumusta! Huwag mong palampasin ang streak mo ngayon — mag-quiz o mag-aral na!",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: "jtt-streak-reminder",
+    renotify: true,
+    data: { url: "./" }
+  })).catch(()=>{ });
+}
+function syncReminderToggleUI(){
+  const t = document.getElementById("streakReminderToggle");
+  if(t) t.checked = reminderRead().on;
+}
+async function jttReminderToggle(){
+  sfxClick();
+  const p = reminderRead();
+  if(!p.on){
+    if(!("Notification" in window) || !navigator.serviceWorker){
+      toast(TL("streakReminderUnsupported"));
+      syncReminderToggleUI();
+      return;
+    }
+    let perm = "default";
+    try{ perm = await Notification.requestPermission(); }
+    catch(e){ perm = Notification.permission; }
+    if(perm !== "granted"){
+      toast(TL("streakReminderDenied"));
+      syncReminderToggleUI();
+      return;
+    }
+    p.on = true;
+    reminderWrite(p);
+    await jttReminderEnable();
+    toast(TL("streakReminderOn"));
+  } else {
+    p.on = false;
+    reminderWrite(p);
+    jttReminderDisable();
+    syncReminderToggleUI();
+  }
+  syncReminderToggleUI();
+  jttCloudSync();
+}
+const streakReminderToggleEl = document.getElementById("streakReminderToggle");
+if(streakReminderToggleEl){
+  syncReminderToggleUI();
+  streakReminderToggleEl.addEventListener("click", jttReminderToggle);
+}
+setInterval(reminderLocalTick, 60 * 1000);
+setTimeout(reminderLocalTick, 8000);
 
 /* ============================================================
    HOME — daily stats + text/voice posts (no photos/videos)
@@ -4639,30 +5118,87 @@ function toggleHomeRec(){
     }
   }).catch(() => { toast(TL("tMicDenied")); });
 }
+function feedCloudOn(){ return jttCloudOk && jttUser && jttProfile && !jttProfile.offline; }
+let feedUnsubs = [];
+let feedCache = [];
+function feedStop(){
+  feedUnsubs.forEach(u => { try{ u(); }catch(e){} });
+  feedUnsubs = [];
+  feedCache = [];
+}
+function feedPostTime(p){
+  try{ return (p.ts && typeof p.ts.toMillis === "function") ? p.ts.toMillis() : (p.ts || 0); }
+  catch(e){ return 0; }
+}
+function feedStart(){
+  feedStop();
+  if(!feedCloudOn() || !jttDb) return;
+  const uids = [jttUser.uid].concat(jttProfile.friends || []);
+  for(let i = 0; i < uids.length; i += 10){
+    const chunk = uids.slice(i, i + 10);
+    try{
+      const unsub = jttDb.collection("posts").where("uid", "in", chunk).limit(50).onSnapshot(snap => {
+        const fresh = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+        feedCache = feedCache.filter(p => !chunk.includes(p.uid)).concat(fresh);
+        feedCache.sort((a, b) => feedPostTime(b) - feedPostTime(a));
+        feedCache = feedCache.slice(0, HOME_POSTS_MAX);
+        renderPostFeed();
+      }, () => { feedStop(); renderPostFeed(); });
+      feedUnsubs.push(unsub);
+    }catch(e){ }
+  }
+}
 function renderPostFeed(){
   const feed = document.getElementById("postFeed");
   if(!feed) return;
-  const list = postsLoad();
+  const cloud = feedCloudOn();
+  const title = document.getElementById("postFeedTitle");
+  if(title) title.textContent = cloud ? TL("feedTitle") : TL("feedGuestTitle");
+  if(cloud && !feedUnsubs.length && !feedCache.length){
+    feed.innerHTML = '<div class="muted" style="text-align:center;padding:8px 0">' + esc(TL("feedCloudOff")) + '</div>';
+    return;
+  }
+  const list = cloud ? feedCache : postsLoad();
   if(!list.length){ feed.innerHTML = '<div class="muted" style="text-align:center;padding:8px 0">' + esc(TL("postNoPosts")) + '</div>'; return; }
   feed.innerHTML = "";
   list.forEach(p => {
     const div = document.createElement("div");
     div.className = "post-item";
-    let inner = p.text ? '<div class="post-txt">' + esc(p.text) + "</div>" : "";
-    if(p.voice){
-      inner += '<div class="post-meta"><button class="chip-btn" data-pv="' + p.id + '">' + uiIcon("ic_play", "ui-ico-sm") + " " + esc(TL("postPlay")) + "</button></div>";
+    const mine = cloud ? (p.uid === jttUser.uid) : true;
+    let inner = "";
+    if(cloud){
+      const ava = p.photoURL
+        ? '<img src="' + esc(p.photoURL) + '" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">'
+        : '<span style="display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--line);align-items:center;justify-content:center;vertical-align:middle;margin-right:6px">' + uiIcon("ic_user", "ui-ico-sm") + '</span>';
+      inner += '<div class="post-meta">' + ava + '<b>' + esc(p.name || "Learner") + '</b></div>';
     }
-    inner += '<div class="post-meta"><span>' + esc(new Date(p.ts).toLocaleString()) + '</span><button class="chip-btn" data-pdel="' + p.id + '">' + uiIcon("ic_trash", "ui-ico-sm") + "</button></div>";
+    if(p.text) inner += '<div class="post-txt">' + esc(p.text) + "</div>";
+    if(p.voice){
+      inner += '<div class="post-meta"><button class="chip-btn" data-pv="' + esc(p.id) + '">' + uiIcon("ic_play", "ui-ico-sm") + " " + esc(TL("postPlay")) + "</button></div>";
+    }
+    inner += '<div class="post-meta"><span>' + esc(new Date(feedPostTime(p) || Date.now()).toLocaleString()) + '</span>' +
+      (mine ? '<button class="chip-btn" data-pdel="' + esc(p.id) + '">' + uiIcon("ic_trash", "ui-ico-sm") + "</button>" : "") + '</div>';
     div.innerHTML = inner;
     feed.appendChild(div);
   });
   feed.querySelectorAll("[data-pv]").forEach(b => b.addEventListener("click", () => {
     sfxClick();
-    const p = postsLoad().find(x => String(x.id) === b.dataset.pv);
+    const src = cloud ? feedCache : postsLoad();
+    const p = src.find(x => String(x.id) === b.dataset.pv);
     if(p && p.voice){ try{ new Audio(p.voice).play(); }catch(e){} }
   }));
   feed.querySelectorAll("[data-pdel]").forEach(b => b.addEventListener("click", () => {
     sfxClick();
+    if(cloud){
+      const p = feedCache.find(x => String(x.id) === b.dataset.pdel);
+      if(p && jttDb){
+        jttDb.collection("posts").doc(p.id).delete().catch(()=>{});
+        feedCache = feedCache.filter(x => x.id !== p.id);
+        toast(TL("postDeleted"));
+        renderPostFeed();
+      }
+      return;
+    }
     postsSave(postsLoad().filter(x => String(x.id) !== b.dataset.pdel));
     toast(TL("postDeleted"));
     renderPostFeed();
@@ -4674,6 +5210,24 @@ function submitHomePost(){
   const ta = document.getElementById("postText");
   const text = (ta && ta.value || "").trim();
   if(!text && !homePendingVoice){ toast(TL("postNeedText")); return; }
+  if(feedCloudOn() && jttDb){
+    const payload = {
+      uid: jttUser.uid,
+      name: (jttProfile && jttProfile.displayName) || jttUser.displayName || "Learner",
+      photoURL: jttUser.photoURL || (jttProfile && jttProfile.photoURL) || "",
+      text: text,
+      voice: homePendingVoice || null,
+      ts: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    jttDb.collection("posts").add(payload).then(() => {
+      if(ta) ta.value = "";
+      homePendingVoice = null;
+      const vs = document.getElementById("postVoiceState");
+      if(vs) vs.textContent = "";
+      toast(TL("postPosted"));
+    }).catch(() => { toast(TL("postVoiceTooBig")); });
+    return;
+  }
   const list = postsLoad();
   list.unshift({ id: Date.now(), ts: Date.now(), text: text, voice: homePendingVoice || null });
   if(postsSave(list.slice(0, HOME_POSTS_MAX))){
@@ -5791,6 +6345,12 @@ const I18N = {
     tabFaves: "Favorites",
     clearRecent: "Clear Recent (naka-save ang favorites)",
     scanTitle: "I-scan ang Thai Text",
+    scanModeLabel: "Scan mode",
+    scanModeAuto: "✨ Auto",
+    scanModeMenu: "🍜 Menu",
+    scanModeSign: "🪧 Sign",
+    scanModeLabel2: "🧴 Label",
+    scanModeNote: "Auto = kahit anong image. Menu = pagkain/allergens. Sign = rules/directions. Label = produkto/paggamit.",
     scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
     camStart: "I-on ang camera",
     camFlip: "Palit camera",
@@ -5803,6 +6363,17 @@ const I18N = {
     dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-post!",
     dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-post.",
     postTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    lessonDone: "Natapos mo ang Lesson {n}!",
+    lessonMarkDone: "✓ Mark as complete",
+    lessonDoneBtn: "Tapos na",
+    feedTitle: "Feed ng barkada (posts ng friends mo)",
+    feedGuestTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    feedCloudOff: "Mag-sign in para makita ang posts ng friends mo at makapag-share.",
+    streakReminder: "🔥 Daily Streak Reminder",
+    streakReminderNote: "I-o-on nito ang notifications para maalala ka araw-araw.",
+    streakReminderOn: "Naka-on ang reminder — may notification ka kapag di ka pa nag-aaral.",
+    streakReminderDenied: "Naka-block ang notifications — i-enable sa browser settings.",
+    streakReminderUnsupported: "Hindi supported ang notifications sa browser na ito.",
     postLocked: "Mag-quiz o mag-aral muna ngayong araw para makapag-post. Text at voice lang — bawal ang picture at video.",
     postPlaceholder: "I-share ang natutunan mo ngayon… (text lang, walang picture/video)",
     postRecord: "Voice",
@@ -5920,6 +6491,12 @@ const I18N = {
     tabFaves: "Favorites",
     clearRecent: "Clear Recent (keeps favorites)",
     scanTitle: "Scan Thai Text",
+    scanModeLabel: "Scan mode",
+    scanModeAuto: "✨ Auto",
+    scanModeMenu: "🍜 Menu",
+    scanModeSign: "🪧 Sign",
+    scanModeLabel2: "🧴 Label",
+    scanModeNote: "Auto = anything. Menu = dishes, allergens, how to order. Sign = rules, warnings, directions. Label = product info and usage.",
     scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
     camStart: "Start camera",
     camFlip: "Flip camera",
@@ -5932,6 +6509,17 @@ const I18N = {
     dailyDone: "Daily done — you can post now!",
     dailyNotDone: "No daily yet today — study or take a quiz to unlock posting.",
     postTitle: "Your personal journal (saved on this device)",
+    lessonDone: "You finished Lesson {n}!",
+    lessonMarkDone: "✓ Mark as complete",
+    lessonDoneBtn: "Done",
+    feedTitle: "Friends feed (posts from your friends)",
+    feedGuestTitle: "Your personal journal (saved on this device)",
+    feedCloudOff: "Sign in to see your friends' posts and share your own.",
+    streakReminder: "🔥 Daily Streak Reminder",
+    streakReminderNote: "Turning this on asks for notification permission so we can remind you daily.",
+    streakReminderOn: "Reminder on — you'll get a notification when you haven't studied yet.",
+    streakReminderDenied: "Notifications are blocked — enable them in browser settings.",
+    streakReminderUnsupported: "Notifications aren't supported in this browser.",
     postLocked: "Complete today's daily first to post. Text and voice only — no pictures or videos.",
     postPlaceholder: "Share what you learned today… (text only, no pictures/videos)",
     postRecord: "Voice",
@@ -6195,7 +6783,7 @@ function goToView(target){
   tutorStopRec();
   document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b.dataset.view === target));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
-  if(target === "home") renderHome();
+  if(target === "home"){ feedStart(); renderHome(); }
   if(target === "scan") scanViewOpened();
   if(target === "phrasebook") renderPhrasebook();
   if(target === "flashcards") buildDeck();
@@ -6518,6 +7106,7 @@ function jttApplyEmailMode(prefix){
 async function jttSignOut(){
   try{ if(jttAuth) await jttAuth.signOut(); }catch(e){ }
   jttUser = null; jttProfile = null;
+  try{ feedStop(); }catch(e){ }
   renderAcctBtn(); closeAcctModal();
   toast("Signed out");
 }
@@ -6573,6 +7162,15 @@ function jttApplyCloudMax(d){
     const merged = take(ms.best, pair[1]);
     if(merged !== ms.best){ ms.best = merged; localStorage.setItem(pair[0], JSON.stringify(ms)); changed = true; }
   });
+  if(Array.isArray(d.lessons)){
+    const before = courseLearned.size;
+    d.lessons.forEach(id => courseLearned.add(id));
+    if(courseLearned.size !== before){
+      courseSave();
+      changed = true;
+      renderCoursePath();
+    }
+  }
   if(changed){ persistScore(); persistCoins(); statRender(); renderMarathonStats(); updateCoinsPill(); }
 }
 
@@ -6597,6 +7195,8 @@ function jttCloudSync(){
         xp: s.xp, bestStreak: s.bestStreak,
         marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
         coins: s.coins,
+        lessons: Array.from(courseLearned),
+        reminderOn: reminderRead().on,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       jttProfile.xp = s.xp; jttProfile.bestStreak = s.bestStreak;
@@ -6630,6 +7230,7 @@ async function jttEnsureProfile(user){
         marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
         coins: s.coins,
         friends: [],
+        lessons: Array.from(courseLearned),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       jttProfile = (await ref.get()).data() || {};
@@ -6644,6 +7245,7 @@ async function jttEnsureProfile(user){
         marathonBest: (marathonStats("jt_marathon") || {}).best || 0,
         marathonRevBest: (marathonStats("jt_marathon_rev") || {}).best || 0,
         coins: state.coins,
+        lessons: Array.from(new Set([...(Array.isArray(d.lessons) ? d.lessons : []), ...Array.from(courseLearned)])),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       jttProfile = (await ref.get()).data() || d;
@@ -6724,7 +7326,7 @@ function renderAcct(){
 }
 
 function jttReadImageFile(file, cb){
-  if(!file || !/^image\//.test(file.type)){ toast(TL("phBadFile")); return; }
+  if(!file || !/^image\/(jpeg|png)$/.test(file.type)){ toast(TL("phBadFile")); return; }
   const r = new FileReader();
   r.onload = () => {
     const img = new Image();

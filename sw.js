@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v48";
+const CACHE_NAME = "juan-to-thai-v49";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -19,6 +19,7 @@ const APP_SHELL = [
   "./assets/app/global-search.js",
   "./assets/app/audio-cache.js",
   "./assets/app/url-handlers.js",
+  "./firebase-messaging-sw.js",
   "./assets/ui/brand/app_logo.png",
   "./assets/ui/brand/app_logo_circle.png",
   "./assets/ui/icons/badge_tl.svg",
@@ -58,6 +59,87 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data && event.data.type === "JTT_REMINDER_PREFS"){
+    event.waitUntil(jttReminderIdbSet("prefs", event.data.prefs || null));
+  }
+});
+
+/* --- Daily Streak Reminder local fallback ---
+   Prefs arrive from the page via postMessage and are stored in
+   IndexedDB, so Periodic Background Sync (installed PWAs on
+   Chromium/Android) can fire the reminder with no tab open. */
+const REMINDER_DB = "jtt-reminder";
+const REMINDER_STORE = "prefs";
+
+function jttReminderIdbOpen(){
+  return new Promise((res) => {
+    const req = indexedDB.open(REMINDER_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(REMINDER_STORE);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => res(null);
+  });
+}
+function jttReminderIdbGet(key){
+  return jttReminderIdbOpen().then((db) => new Promise((res) => {
+    if(!db) return res(null);
+    try{
+      const rq = db.transaction(REMINDER_STORE, "readonly").objectStore(REMINDER_STORE).get(key);
+      rq.onsuccess = () => res(rq.result || null);
+      rq.onerror = () => res(null);
+    }catch(e){ res(null); }
+  }));
+}
+function jttReminderIdbSet(key, val){
+  return jttReminderIdbOpen().then((db) => new Promise((res) => {
+    if(!db) return res(false);
+    try{
+      const tx = db.transaction(REMINDER_STORE, "readwrite");
+      tx.objectStore(REMINDER_STORE).put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    }catch(e){ res(false); }
+  }));
+}
+
+async function jttReminderDue(){
+  const prefs = await jttReminderIdbGet("prefs");
+  if(!prefs || !prefs.on) return false;
+  const now = new Date();
+  if(prefs.hour !== undefined && now.getHours() < prefs.hour) return false;
+  const key = "done-" + now.toDateString();
+  if(await jttReminderIdbGet(key)) return false;
+  await jttReminderIdbSet(key, true);
+  return true;
+}
+
+function jttReminderShow(){
+  return self.registration.showNotification("Juan to Thai \u2014 Daily Streak Reminder", {
+    body: "Kumusta! Huwag mong palampasin ang streak mo ngayon \u2014 mag-quiz o mag-aral na!",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: "jtt-streak-reminder",
+    renotify: true,
+    data: { url: "./" }
+  });
+}
+
+self.addEventListener("periodicsync", (event) => {
+  if(event.tag !== "jtt-streak-reminder") return;
+  event.waitUntil((async () => {
+    if(await jttReminderDue()) await jttReminderShow();
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil((async () => {
+    const clientList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for(const client of clientList){
+      try{ await client.focus(); return; }catch(e){ }
+    }
+    try{ await self.clients.openWindow(url); }catch(e){ }
+  })());
 });
 
 self.addEventListener("activate", (event) => {
