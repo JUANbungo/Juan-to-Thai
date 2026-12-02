@@ -1722,6 +1722,7 @@ function politenessDirective(){
 }
 
 async function geminiTranslate(text, from, to){
+  const gT0 = Date.now();
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
   const tgtName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[to]] || "Thai";
   const isThaiOut = to === "th_TH";
@@ -1785,7 +1786,8 @@ async function geminiTranslate(text, from, to){
     text: parsed.translation,
     translit: parsed.romanization || "",
     pinoy: parsed.pinoy_phonetics || "",
-    note: parsed.note || ""
+    note: parsed.note || "",
+    ms: Date.now() - gT0
   };
 }
 
@@ -1819,6 +1821,7 @@ function jttChunkText(text, max){
 }
 
 async function myMemoryTranslate(text, from, to){
+  const mT0 = Date.now();
   if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
   const s = SHORT_LANG[from === "auto" ? guessSourceLang(text) : from];
   const t = SHORT_LANG[to];
@@ -1839,7 +1842,7 @@ async function myMemoryTranslate(text, from, to){
     }
     return part;
   })()));
-  return { text: parts.join(" "), translit: "" };
+  return { text: parts.join(" "), translit: "", ms: Date.now() - mT0 };
 }
 
 function guessSourceLang(text){
@@ -1872,7 +1875,7 @@ function transCacheKey(text, from, to){
 async function translateHybrid(text, from, to){
   const ck = transCacheKey(text, from, to);
   const cached = transCache.get(ck);
-  if(cached) return cached;
+  if(cached) return Object.assign({}, cached, { cached: true });
   const online = navigator.onLine !== false;
   if(!online) jttOfflineNotice();
   let lastErr = null;
@@ -2585,6 +2588,8 @@ async function doTranslate(){
       pinoy: main.pinoy || "",
       note: main.note || "",
       engine: main.engine,
+      ms: main.ms || 0,
+      cached: !!main.cached,
       matched: null
     };
     renderOutput(state.lastResult, "live", null);
@@ -2599,9 +2604,16 @@ async function doTranslate(){
   }
 }
 
+let transBusyTimer = null;
 function setBusy(b){
   translateBtn.disabled = b;
-  translateBtn.innerHTML = b ? "Translating…" : "Translate";
+  if(transBusyTimer){ clearInterval(transBusyTimer); transBusyTimer = null; }
+  if(!b){ translateBtn.innerHTML = "Translate"; return; }
+  const busyT0 = Date.now();
+  translateBtn.innerHTML = "Translating…";
+  transBusyTimer = setInterval(()=>{
+    translateBtn.innerHTML = "Translating… " + Math.round((Date.now() - busyT0) / 1000) + "s";
+  }, 500);
 }
 
 function pickOffline(phrase, lang){
@@ -2660,12 +2672,13 @@ function renderOutput(res, mode, matched){
   const isThai = res.primary.lang === "th_TH";
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
+  const latTag = res.cached ? " · cached" : (res.ms ? " · " + (res.ms / 1000).toFixed(1) + "s" : "");
   const badge = engine === "gemini"
-    ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI</span>'
+    ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI' + latTag + '</span>'
     : engine === "history"
       ? '<span class="badge badge-mymem">History</span>'
       : engine === "mymemory"
-      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)</span>'
+      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)' + latTag + '</span>'
       : '<span class="badge badge-offline">' + uiIcon("ic_info", "ui-ico-sm") + ' Offline dictionary</span>';
 
   let html = '<div class="card">';
