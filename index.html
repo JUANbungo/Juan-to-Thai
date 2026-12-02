@@ -543,6 +543,27 @@
   .tone-svg{width:100%;height:56px;margin:6px 0}
   .tone-svg path{stroke:var(--primary);stroke-width:7;fill:none;stroke-linecap:round}
   .tone-desc{font-size:.82rem;color:var(--ink-soft)}
+  /* --- Course Path (Learn) --- */
+  .lesson-path{display:flex;flex-direction:column;gap:0;margin-top:8px}
+  .lesson-step{position:relative;display:flex;gap:12px;align-items:flex-start;padding:0 0 18px 0;cursor:pointer}
+  .lesson-step:last-child{padding-bottom:2px}
+  .lesson-rail{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;align-self:stretch}
+  .lesson-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;border:2px solid var(--line);background:var(--card);color:var(--ink);flex-shrink:0;transition:background .2s,border-color .2s}
+  .lesson-step.done .lesson-num{background:var(--good);border-color:var(--good);color:var(--text-on-feedback)}
+  .lesson-step.next .lesson-num{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft,rgba(79,138,75,.15))}
+  .lesson-line{flex:1;width:3px;min-height:14px;background:var(--line);border-radius:2px;margin-top:2px}
+  .lesson-step.done .lesson-line{background:var(--good)}
+  .lesson-body{flex:1;min-width:0;padding-top:6px}
+  .lesson-title{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lesson-check{color:var(--good);font-weight:900}
+  .lesson-desc{font-size:.8rem;color:var(--ink-soft);margin-top:2px}
+  .lesson-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--primary-soft,rgba(79,138,75,.14));color:var(--primary);white-space:nowrap}
+  .lesson-detail{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px}
+  .lesson-detail .lesson-vocab{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .lesson-vocab-row{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .lesson-vocab-th{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.15rem;font-weight:700;min-width:64px}
+  .lesson-vocab-ro{color:var(--ink-soft);font-size:.8rem}
+  .lesson-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .tone-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
   .trace-stage{position:relative;margin:12px auto 0;border:2px dashed var(--line);border-radius:14px;background:var(--bg-card);aspect-ratio:1/1;max-width:340px;touch-action:none;overflow:hidden}
   .trace-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -679,7 +700,7 @@
     </div>
 
     <div class="card">
-      <h2 data-i18n="postFeedTitle">Mga post mo</h2>
+      <h2 data-i18n="postFeedTitle" id="postFeedTitle">Mga post mo</h2>
       <div id="postFeed"></div>
     </div>
   </section>
@@ -979,10 +1000,24 @@
   <!-- ==================== LEARN ==================== -->
   <section id="view-learn" class="view">
     <div class="subtabs" id="learnTabs">
-      <button data-lt="tones" class="on"><img src="./assets/ui/icons/ic_music.svg" alt="" class="ui-ico"><span data-i18n="ltTones">Tones</span></button>
+      <button data-lt="course" class="on"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><span data-i18n="ltCourse">Course</span></button>
+      <button data-lt="tones"><img src="./assets/ui/icons/ic_music.svg" alt="" class="ui-ico"><span data-i18n="ltTones">Tones</span></button>
       <button data-lt="trace"><img src="./assets/ui/icons/ic_pen.svg" alt="" class="ui-ico"><span data-i18n="ltTrace">Tracing</span></button>
       <button data-lt="write"><img src="./assets/ui/icons/ic_learn.svg" alt="" class="ui-ico"><span data-i18n="ltWrite">Write</span></button>
       <button data-lt="culture"><img src="./assets/ui/icons/ic_bridge.svg" alt="" class="ui-ico"><span data-i18n="ltCulture">Culture</span></button>
+    </div>
+    <div id="pane-course">
+      <div class="card">
+        <div class="section-label">Course Path</div>
+        <p class="muted" style="font-size:.82rem">Sundan ang mga aral mula 1 hanggang 10. May ✓ kapag natapos mo na — naka-save ito sa profile mo (at naka-sync kapag naka-sign in ka).</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <div class="progress-bar" style="flex:1;margin-bottom:0"><div class="progress-fill" id="courseProgFill" style="width:0%"></div></div>
+          <b id="courseProgLbl" style="font-size:.85rem;white-space:nowrap">0 / 10</b>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lesson-path" id="lessonPath"></div>
+      </div>
     </div>
     <div id="pane-tones">
       <div class="card"><p style="font-size:.9rem"><b>5-Tone Ear Trainer</b> — pakinggan ang bawat tone, tapos <b>record mo ang sarili mo</b> at i-compare side-by-side. Ganito ang natutunan ng bata: nakikinig muna, tinatry ulit.</p></div>
@@ -1139,6 +1174,9 @@
       <button class="btn btn-ghost btn-sm" id="settingsExitRow" style="flex:1"><img src="./assets/ui/icons/ic_exit.svg" alt="" class="ui-ico"><span data-i18n="setExitRow">Exit</span></button>
     </div>
 
+    <div class="section-label" data-i18n="streakReminder">🔥 Daily Streak Reminder</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streakReminderToggle"> <span data-i18n="streakReminderNote">I-o-on nito ang notifications para maalala ka araw-araw.</span></label>
+
     <div class="section-label" data-i18n="volLabel">Lakas ng tunog</div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
       <img src="./assets/ui/icons/ic_speaker.svg" alt="" class="ui-ico">
@@ -1268,7 +1306,7 @@
       <button class="icon-btn" id="closeAcct" aria-label="Close" title="Close"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"></button>
     </div>
     <div id="acctBody"></div>
-    <input type="file" id="acctPhotoInput" accept="image/*" hidden aria-label="Upload profile photo">
+    <input type="file" id="acctPhotoInput" accept="image/jpeg,image/png" hidden aria-label="Upload profile photo (JPG or PNG only)">
   </div>
 </div>
 
@@ -1349,6 +1387,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 (function(){
   var JTT_VERSION = "8.41";
@@ -4469,7 +4508,7 @@ function wireSubtabs(barId, keys){
     if(key === "trace" && typeof resizeTrace === "function") resizeTrace();
   });
 }
-wireSubtabs("learnTabs", ["tones", "trace", "write", "culture"]);
+wireSubtabs("learnTabs", ["course", "tones", "trace", "write", "culture"]);
 wireSubtabs("playTabs", ["rp", "deck"]);
 wireSubtabs("toolsTabs", ["sound", "decode"]);
 
@@ -4540,6 +4579,284 @@ function toggleToneRec(i, btn){
   }).catch(()=>{ toast(TL("tMicDenied")); });
 }
 renderTones();
+
+/* ============================================================
+   COURSE PATH — 10 structured lessons (localStorage + Firebase)
+   ============================================================ */
+const COURSE_LESSONS_KEY = "jt_lessons";
+const COURSE_LESSONS = [
+  { id:"l1", n:1, title:"Alphabet", emoji:"จ", desc:"Kilalanin ang 44 consonants at mga vowel — isulat sila sa tracing pad.", tag:"Write tab", practice:"write" },
+  { id:"l2", n:2, title:"Tones", emoji:"🎵", desc:"Sanayin ang tenga sa 5 tones ng Thai — mid, low, falling, high, rising.", tag:"Tones tab", practice:"tones",
+    vocab:[ {th:"กา", ro:"kaa", en:"mid tone"}, {th:"ก่า", ro:"kàa", en:"low tone"}, {th:"ก้า", ro:"káa", en:"falling tone"}, {th:"ก๋า", ro:"kǎa", en:"rising tone"} ] },
+  { id:"l3", n:3, title:"Greetings", emoji:"🙏", desc:"Ang mga unang salita na ginagamit araw-araw sa Thailand.", vocab:[
+    {th:"สวัสดี", ro:"sawatdee", en:"hello / goodbye"},
+    {th:"สบายดีไหม", ro:"sabai dee mai", en:"how are you?"},
+    {th:"สบายดี", ro:"sabai dee", en:"I'm fine"},
+    {th:"ลาก่อนนะ", ro:"la gon na", en:"see you later"},
+    {th:"โชคดี", ro:"chok dee", en:"good luck"} ] },
+  { id:"l4", n:4, title:"Numbers", emoji:"📒", desc:"Maging bihasa sa pagbilang at paghingi ng presyo.", vocab:[
+    {th:"หนึ่ง", ro:"neung", en:"1"}, {th:"สอง", ro:"song", en:"2"}, {th:"สาม", ro:"saam", en:"3"},
+    {th:"สิบ", ro:"sib", en:"10"}, {th:"ร้อย", ro:"roi", en:"100"}, {th:"เท่าไหร่", ro:"thao rai", en:"how much?"} ] },
+  { id:"l5", n:5, title:"Food & Drinks", emoji:"🍜", desc:"Order ng pagkain na parang lokal — pad thai, khao pad, at iba pa.", vocab:[
+    {th:"ข้าวผัด", ro:"khao pad", en:"fried rice"}, {th:"ผัดไทย", ro:"pad thai", en:"pad thai"}, {th:"น้ำ", ro:"naam", en:"water"},
+    {th:"เผ็ด", ro:"phet", en:"spicy"}, {th:"อร่อย", ro:"a-roi", en:"delicious"}, {th:"เบียร์", ro:"beer", en:"beer"} ] },
+  { id:"l6", n:6, title:"Family & People", emoji:"👨‍👩‍👧", desc:"Mga panawag sa pamilya at sa ibang tao.", vocab:[
+    {th:"พ่อ", ro:"phaw", en:"father"}, {th:"แม่", ro:"mae", en:"mother"}, {th:"พี่", ro:"phi", en:"older sibling"},
+    {th:"น้อง", ro:"nong", en:"younger sibling"}, {th:"ผม", ro:"phom", en:"I (male)"}, {th:"ฉัน", ro:"chan", en:"I (female)"} ] },
+  { id:"l7", n:7, title:"Colors", emoji:"🎨", desc:"Mga kulay para sa shopping at paglalarawan.", vocab:[
+    {th:"สีแดง", ro:"see daeng", en:"red"}, {th:"สีฟ้า", ro:"see faa", en:"blue"}, {th:"เขียว", ro:"khiao", en:"green"},
+    {th:"เหลือง", ro:"lueang", en:"yellow"}, {th:"สีดำ", ro:"see dam", en:"black"}, {th:"สีขาว", ro:"see khao", en:"white"} ] },
+  { id:"l8", n:8, title:"Travel & Directions", emoji:"🚗", desc:"Magtanong ng daan at magpa-stop sa taxi o tuk-tuk.", vocab:[
+    {th:"ไป...", ro:"pai...", en:"go to..."}, {th:"จอดตรงนี้", ro:"jot trong nee", en:"stop here"}, {th:"ซ้าย", ro:"saai", en:"left"},
+    {th:"ขวา", ro:"khwaa", en:"right"}, {th:"ตรง", ro:"trong", en:"straight"}, {th:"อยู่ไหน", ro:"yoo nai", en:"where is...?"} ] },
+  { id:"l9", n:9, title:"Time & Days", emoji:"⏰", desc:"Oras, araw, at mga salita para sa schedule.", vocab:[
+    {th:"วันนี้", ro:"wan nee", en:"today"}, {th:"เช้า", ro:"chao", en:"morning"}, {th:"บ่าย", ro:"baai", en:"afternoon"},
+    {th:"คืน", ro:"khuen", en:"evening"}, {th:"กี่โมง", ro:"kee mong", en:"what time?"}, {th:"พรุ่งนี้", ro:"phrung nee", en:"tomorrow"} ] },
+  { id:"l10", n:10, title:"Polite Particles", emoji:"🎓", desc:"Ang khrap at kha — ang susi sa magalang na pakikipag-usap sa Thai.", vocab:[
+    {th:"ครับ", ro:"khrap", en:"polite (male)"}, {th:"ค่ะ", ro:"kha", en:"polite (female)"}, {th:"ขอบคุณครับ/ค่ะ", ro:"khop khun khrap/kha", en:"thank you"},
+    {th:"ได้ไหม", ro:"dai mai", en:"can I? / may I?"}, {th:"ไม่เป็นไร", ro:"mai pen rai", en:"it's okay / no worries"} ] }
+];
+let courseOpenId = null;
+let courseLearned = (()=>{
+  try{ return new Set(JSON.parse(localStorage.getItem(COURSE_LESSONS_KEY) || "[]")); }catch(e){ return new Set(); }
+})();
+function courseSave(){
+  try{ localStorage.setItem(COURSE_LESSONS_KEY, JSON.stringify(Array.from(courseLearned))); }catch(e){ }
+  jttCloudSync();
+}
+function courseCompletedCount(){ return COURSE_LESSONS.filter(l => courseLearned.has(l.id)).length; }
+function renderCoursePath(){
+  const path = document.getElementById("lessonPath");
+  if(!path) return;
+  const fill = document.getElementById("courseProgFill");
+  const lbl = document.getElementById("courseProgLbl");
+  const doneN = courseCompletedCount();
+  if(fill) fill.style.width = Math.round(doneN / COURSE_LESSONS.length * 100) + "%";
+  if(lbl) lbl.textContent = doneN + " / " + COURSE_LESSONS.length;
+  const firstUndone = COURSE_LESSONS.find(l => !courseLearned.has(l.id));
+  path.innerHTML = "";
+  COURSE_LESSONS.forEach(l => {
+    const done = courseLearned.has(l.id);
+    const step = document.createElement("div");
+    step.className = "lesson-step" + (done ? " done" : (firstUndone && l.id === firstUndone.id ? " next" : ""));
+    step.dataset.lesson = l.id;
+    const check = done ? '<span class="lesson-check">✔</span>' : "";
+    const line = l.n < COURSE_LESSONS.length ? '<div class="lesson-line"></div>' : '<div style="flex:1"></div>';
+    step.innerHTML =
+      '<div class="lesson-rail"><div class="lesson-num">' + (done ? "✔" : l.n) + '</div>' + line + '</div>' +
+      '<div class="lesson-body">' +
+        '<div class="lesson-title">' + l.emoji + " " + esc(l.title) + " " + check +
+          (l.tag ? '<span class="lesson-tag">' + esc(l.tag) + '</span>' : "") + '</div>' +
+        '<div class="lesson-desc">' + esc(l.desc) + '</div>' +
+        (courseOpenId === l.id ? '<div class="lesson-detail">' + courseDetailHtml(l) + '</div>' : "") +
+      '</div>';
+    path.appendChild(step);
+  });
+  path.querySelectorAll(".lesson-step").forEach(step => {
+    step.addEventListener("click", (e) => {
+      if(e.target.closest("[data-ldone],[data-lpractice],[data-lspeak]")) return;
+      sfxClick();
+      courseOpenId = courseOpenId === step.dataset.lesson ? null : step.dataset.lesson;
+      renderCoursePath();
+
+    });
+  });
+  path.querySelectorAll("[data-lspeak]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    speakThai(b.dataset.lspeak || "", true);
+  }));
+  path.querySelectorAll("[data-lpractice]").forEach(b => b.addEventListener("click", () => {
+    sfxClick();
+    const tab = b.dataset.lpractice;
+    const bar = document.getElementById("learnTabs");
+    const btn = bar && bar.querySelector('button[data-lt="' + tab + '"]');
+    if(btn) btn.click();
+  }));
+  path.querySelectorAll("[data-ldone]").forEach(b => b.addEventListener("click", () => {
+    sfxPop();
+    const id = b.dataset.ldone;
+    if(courseLearned.has(id)){ courseLearned.delete(id); toast("Lesson marked as not done"); }
+    else { courseLearned.add(id); courseOpenId = null; toast("✔ " + TL("lessonDone", { n: (COURSE_LESSONS.find(l => l.id === id) || {}).n || "" })); }
+    courseSave();
+    renderCoursePath();
+  }));
+}
+function courseDetailHtml(l){
+  let html = "";
+  if(l.vocab && l.vocab.length){
+    html += '<div class="lesson-vocab">' + l.vocab.map(v =>
+      '<div class="lesson-vocab-row">' +
+        '<button class="chip-btn" data-lspeak="' + esc(v.th) + '" title="Play audio">' + uiIcon("ic_speaker", "ui-ico-sm") + '</button>' +
+        '<span class="lesson-vocab-th">' + esc(v.th) + '</span>' +
+        '<span><b>' + esc(v.ro) + '</b> <span class="lesson-vocab-ro">— ' + esc(v.en) + '</span></span>' +
+      '</div>'
+    ).join("") + '</div>';
+  }
+  html += '<div class="lesson-actions">';
+  if(l.practice){
+    html += '<button class="btn btn-ghost btn-sm" data-lpractice="' + l.practice + '">' + uiIcon("ic_learn", "ui-ico-sm") + '<span>Practice ngayon</span></button>';
+  }
+  if(courseLearned.has(l.id)){
+    html += '<button class="btn btn-ghost btn-sm" data-ldone="' + l.id + '">✔ ' + esc(TL("lessonDoneBtn")) + '</button>';
+  } else {
+    html += '<button class="btn btn-primary btn-sm" data-ldone="' + l.id + '">' + esc(TL("lessonMarkDone")) + '</button>';
+  }
+  html += '</div>';
+  return html;
+}
+renderCoursePath();
+/* ============================================================
+   DAILY STREAK REMINDER — Web Push (FCM) + local fallback
+   Permission is ONLY requested when the user toggles it on in Settings.
+   Set JTT_VAPID_KEY (Firebase Console → Project settings →
+   Cloud Messaging → Web Push certificates) to enable real FCM pushes;
+   without it the reminder runs locally via notifications + Periodic Sync.
+   ============================================================ */
+const REMINDER_KEY = "jt_reminder";
+const JTT_VAPID_KEY = "";
+const REMINDER_DEFAULT_HOUR = 19;
+let reminderFiredDate = null;
+
+function reminderRead(){
+  try{
+    const p = JSON.parse(localStorage.getItem(REMINDER_KEY) || "");
+    return { on: !!(p && p.on), hour: (p && p.hour) || REMINDER_DEFAULT_HOUR };
+  }catch(e){ return { on: false, hour: REMINDER_DEFAULT_HOUR }; }
+}
+function reminderWrite(p){
+  try{ localStorage.setItem(REMINDER_KEY, JSON.stringify(p)); }catch(e){ }
+}
+function jttReminderIdbOpen(){
+  return new Promise((res) => {
+    const req = indexedDB.open("jtt-reminder", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("prefs");
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => res(null);
+  });
+}
+function jttReminderIdbSet(key, val){
+  return jttReminderIdbOpen().then((db) => new Promise((res) => {
+    if(!db) return res(false);
+    try{
+      const tx = db.transaction("prefs", "readwrite");
+      tx.objectStore("prefs").put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    }catch(e){ res(false); }
+  }));
+}
+function reminderSendPrefs(){
+  const prefs = reminderRead();
+  jttReminderIdbSet("prefs", prefs);
+  navigator.serviceWorker.ready.then((reg) => {
+    const sw = reg.active || reg.waiting || reg.installing;
+    if(sw) sw.postMessage({ type: "JTT_REMINDER_PREFS", prefs: prefs });
+  }).catch(()=>{ });
+}
+async function jttReminderFcmSetup(){
+  if(!JTT_VAPID_KEY) return;
+  try{
+    if(typeof firebase === "undefined" || !firebase.messaging || !firebase.messaging.isSupported()) return;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: JTT_VAPID_KEY });
+    if(token && jttCloudOk && jttUser && jttProfile && !jttProfile.offline){
+      jttDb.collection("users").doc(jttUser.uid).set({
+        fcmToken: token,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(()=>{ });
+    }
+  }catch(e){ }
+}
+async function jttReminderEnable(){
+  reminderSendPrefs();
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    if("periodicSync" in reg){
+      const status = await navigator.permissions.query({ name: "periodic-background-sync" });
+      if(status.state === "granted"){
+        await reg.periodicSync.register("jtt-streak-reminder", { minInterval: 12 * 60 * 60 * 1000 });
+      }
+    }
+  }catch(e){ }
+  jttReminderFcmSetup();
+}
+function jttReminderDisable(){
+  reminderSendPrefs();
+  try{
+    navigator.serviceWorker.ready.then((reg) => {
+      if("periodicSync" in reg) reg.periodicSync.unregister("jtt-streak-reminder").catch(()=>{ });
+    }).catch(()=>{ });
+  }catch(e){ }
+}
+function reminderStudiedToday(){
+  let d;
+  try{ d = JSON.parse(localStorage.getItem("jt_daily") || ""); }catch(e){ d = null; }
+  return !!(d && d.last === new Date().toDateString());
+}
+function reminderLocalTick(){
+  if(reminderFiredDate === new Date().toDateString()) return;
+  const p = reminderRead();
+  if(!p.on) return;
+  if(!("Notification" in window) || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+  if(reminderStudiedToday()){
+    reminderFiredDate = new Date().toDateString();
+    jttReminderIdbSet("done-" + new Date().toDateString(), true);
+    return;
+  }
+  const now = new Date();
+  if(now.getHours() < p.hour) return;
+  reminderFiredDate = now.toDateString();
+  jttReminderIdbSet("done-" + now.toDateString(), true);
+  navigator.serviceWorker.ready.then((reg) => reg.showNotification("Juan to Thai — Daily Streak Reminder", {
+    body: "Kumusta! Huwag mong palampasin ang streak mo ngayon — mag-quiz o mag-aral na!",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: "jtt-streak-reminder",
+    renotify: true,
+    data: { url: "./" }
+  })).catch(()=>{ });
+}
+function syncReminderToggleUI(){
+  const t = document.getElementById("streakReminderToggle");
+  if(t) t.checked = reminderRead().on;
+}
+async function jttReminderToggle(){
+  sfxClick();
+  const p = reminderRead();
+  if(!p.on){
+    if(!("Notification" in window) || !navigator.serviceWorker){
+      toast(TL("streakReminderUnsupported"));
+      syncReminderToggleUI();
+      return;
+    }
+    let perm = "default";
+    try{ perm = await Notification.requestPermission(); }
+    catch(e){ perm = Notification.permission; }
+    if(perm !== "granted"){
+      toast(TL("streakReminderDenied"));
+      syncReminderToggleUI();
+      return;
+    }
+    p.on = true;
+    reminderWrite(p);
+    await jttReminderEnable();
+    toast(TL("streakReminderOn"));
+  } else {
+    p.on = false;
+    reminderWrite(p);
+    jttReminderDisable();
+    syncReminderToggleUI();
+  }
+  syncReminderToggleUI();
+  jttCloudSync();
+}
+const streakReminderToggleEl = document.getElementById("streakReminderToggle");
+if(streakReminderToggleEl){
+  syncReminderToggleUI();
+  streakReminderToggleEl.addEventListener("click", jttReminderToggle);
+}
+setInterval(reminderLocalTick, 60 * 1000);
+setTimeout(reminderLocalTick, 8000);
 
 /* ============================================================
    HOME — daily stats + text/voice posts (no photos/videos)
@@ -4639,30 +4956,87 @@ function toggleHomeRec(){
     }
   }).catch(() => { toast(TL("tMicDenied")); });
 }
+function feedCloudOn(){ return jttCloudOk && jttUser && jttProfile && !jttProfile.offline; }
+let feedUnsubs = [];
+let feedCache = [];
+function feedStop(){
+  feedUnsubs.forEach(u => { try{ u(); }catch(e){} });
+  feedUnsubs = [];
+  feedCache = [];
+}
+function feedPostTime(p){
+  try{ return (p.ts && typeof p.ts.toMillis === "function") ? p.ts.toMillis() : (p.ts || 0); }
+  catch(e){ return 0; }
+}
+function feedStart(){
+  feedStop();
+  if(!feedCloudOn() || !jttDb) return;
+  const uids = [jttUser.uid].concat(jttProfile.friends || []);
+  for(let i = 0; i < uids.length; i += 10){
+    const chunk = uids.slice(i, i + 10);
+    try{
+      const unsub = jttDb.collection("posts").where("uid", "in", chunk).limit(50).onSnapshot(snap => {
+        const fresh = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+        feedCache = feedCache.filter(p => !chunk.includes(p.uid)).concat(fresh);
+        feedCache.sort((a, b) => feedPostTime(b) - feedPostTime(a));
+        feedCache = feedCache.slice(0, HOME_POSTS_MAX);
+        renderPostFeed();
+      }, () => { feedStop(); renderPostFeed(); });
+      feedUnsubs.push(unsub);
+    }catch(e){ }
+  }
+}
 function renderPostFeed(){
   const feed = document.getElementById("postFeed");
   if(!feed) return;
-  const list = postsLoad();
+  const cloud = feedCloudOn();
+  const title = document.getElementById("postFeedTitle");
+  if(title) title.textContent = cloud ? TL("feedTitle") : TL("feedGuestTitle");
+  if(cloud && !feedUnsubs.length && !feedCache.length){
+    feed.innerHTML = '<div class="muted" style="text-align:center;padding:8px 0">' + esc(TL("feedCloudOff")) + '</div>';
+    return;
+  }
+  const list = cloud ? feedCache : postsLoad();
   if(!list.length){ feed.innerHTML = '<div class="muted" style="text-align:center;padding:8px 0">' + esc(TL("postNoPosts")) + '</div>'; return; }
   feed.innerHTML = "";
   list.forEach(p => {
     const div = document.createElement("div");
     div.className = "post-item";
-    let inner = p.text ? '<div class="post-txt">' + esc(p.text) + "</div>" : "";
-    if(p.voice){
-      inner += '<div class="post-meta"><button class="chip-btn" data-pv="' + p.id + '">' + uiIcon("ic_play", "ui-ico-sm") + " " + esc(TL("postPlay")) + "</button></div>";
+    const mine = cloud ? (p.uid === jttUser.uid) : true;
+    let inner = "";
+    if(cloud){
+      const ava = p.photoURL
+        ? '<img src="' + esc(p.photoURL) + '" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">'
+        : '<span style="display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--line);align-items:center;justify-content:center;vertical-align:middle;margin-right:6px">' + uiIcon("ic_user", "ui-ico-sm") + '</span>';
+      inner += '<div class="post-meta">' + ava + '<b>' + esc(p.name || "Learner") + '</b></div>';
     }
-    inner += '<div class="post-meta"><span>' + esc(new Date(p.ts).toLocaleString()) + '</span><button class="chip-btn" data-pdel="' + p.id + '">' + uiIcon("ic_trash", "ui-ico-sm") + "</button></div>";
+    if(p.text) inner += '<div class="post-txt">' + esc(p.text) + "</div>";
+    if(p.voice){
+      inner += '<div class="post-meta"><button class="chip-btn" data-pv="' + esc(p.id) + '">' + uiIcon("ic_play", "ui-ico-sm") + " " + esc(TL("postPlay")) + "</button></div>";
+    }
+    inner += '<div class="post-meta"><span>' + esc(new Date(feedPostTime(p) || Date.now()).toLocaleString()) + '</span>' +
+      (mine ? '<button class="chip-btn" data-pdel="' + esc(p.id) + '">' + uiIcon("ic_trash", "ui-ico-sm") + "</button>" : "") + '</div>';
     div.innerHTML = inner;
     feed.appendChild(div);
   });
   feed.querySelectorAll("[data-pv]").forEach(b => b.addEventListener("click", () => {
     sfxClick();
-    const p = postsLoad().find(x => String(x.id) === b.dataset.pv);
+    const src = cloud ? feedCache : postsLoad();
+    const p = src.find(x => String(x.id) === b.dataset.pv);
     if(p && p.voice){ try{ new Audio(p.voice).play(); }catch(e){} }
   }));
   feed.querySelectorAll("[data-pdel]").forEach(b => b.addEventListener("click", () => {
     sfxClick();
+    if(cloud){
+      const p = feedCache.find(x => String(x.id) === b.dataset.pdel);
+      if(p && jttDb){
+        jttDb.collection("posts").doc(p.id).delete().catch(()=>{});
+        feedCache = feedCache.filter(x => x.id !== p.id);
+        toast(TL("postDeleted"));
+        renderPostFeed();
+      }
+      return;
+    }
     postsSave(postsLoad().filter(x => String(x.id) !== b.dataset.pdel));
     toast(TL("postDeleted"));
     renderPostFeed();
@@ -4674,6 +5048,24 @@ function submitHomePost(){
   const ta = document.getElementById("postText");
   const text = (ta && ta.value || "").trim();
   if(!text && !homePendingVoice){ toast(TL("postNeedText")); return; }
+  if(feedCloudOn() && jttDb){
+    const payload = {
+      uid: jttUser.uid,
+      name: (jttProfile && jttProfile.displayName) || jttUser.displayName || "Learner",
+      photoURL: jttUser.photoURL || (jttProfile && jttProfile.photoURL) || "",
+      text: text,
+      voice: homePendingVoice || null,
+      ts: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    jttDb.collection("posts").add(payload).then(() => {
+      if(ta) ta.value = "";
+      homePendingVoice = null;
+      const vs = document.getElementById("postVoiceState");
+      if(vs) vs.textContent = "";
+      toast(TL("postPosted"));
+    }).catch(() => { toast(TL("postVoiceTooBig")); });
+    return;
+  }
   const list = postsLoad();
   list.unshift({ id: Date.now(), ts: Date.now(), text: text, voice: homePendingVoice || null });
   if(postsSave(list.slice(0, HOME_POSTS_MAX))){
@@ -5803,6 +6195,17 @@ const I18N = {
     dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-post!",
     dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-post.",
     postTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    lessonDone: "Natapos mo ang Lesson {n}!",
+    lessonMarkDone: "✓ Mark as complete",
+    lessonDoneBtn: "Tapos na",
+    feedTitle: "Feed ng barkada (posts ng friends mo)",
+    feedGuestTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    feedCloudOff: "Mag-sign in para makita ang posts ng friends mo at makapag-share.",
+    streakReminder: "🔥 Daily Streak Reminder",
+    streakReminderNote: "I-o-on nito ang notifications para maalala ka araw-araw.",
+    streakReminderOn: "Naka-on ang reminder — may notification ka kapag di ka pa nag-aaral.",
+    streakReminderDenied: "Naka-block ang notifications — i-enable sa browser settings.",
+    streakReminderUnsupported: "Hindi supported ang notifications sa browser na ito.",
     postLocked: "Mag-quiz o mag-aral muna ngayong araw para makapag-post. Text at voice lang — bawal ang picture at video.",
     postPlaceholder: "I-share ang natutunan mo ngayon… (text lang, walang picture/video)",
     postRecord: "Voice",
@@ -5932,6 +6335,17 @@ const I18N = {
     dailyDone: "Daily done — you can post now!",
     dailyNotDone: "No daily yet today — study or take a quiz to unlock posting.",
     postTitle: "Your personal journal (saved on this device)",
+    lessonDone: "You finished Lesson {n}!",
+    lessonMarkDone: "✓ Mark as complete",
+    lessonDoneBtn: "Done",
+    feedTitle: "Friends feed (posts from your friends)",
+    feedGuestTitle: "Your personal journal (saved on this device)",
+    feedCloudOff: "Sign in to see your friends' posts and share your own.",
+    streakReminder: "🔥 Daily Streak Reminder",
+    streakReminderNote: "Turning this on asks for notification permission so we can remind you daily.",
+    streakReminderOn: "Reminder on — you'll get a notification when you haven't studied yet.",
+    streakReminderDenied: "Notifications are blocked — enable them in browser settings.",
+    streakReminderUnsupported: "Notifications aren't supported in this browser.",
     postLocked: "Complete today's daily first to post. Text and voice only — no pictures or videos.",
     postPlaceholder: "Share what you learned today… (text only, no pictures/videos)",
     postRecord: "Voice",
@@ -6195,7 +6609,7 @@ function goToView(target){
   tutorStopRec();
   document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on", b.dataset.view === target));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-" + target));
-  if(target === "home") renderHome();
+  if(target === "home"){ feedStart(); renderHome(); }
   if(target === "scan") scanViewOpened();
   if(target === "phrasebook") renderPhrasebook();
   if(target === "flashcards") buildDeck();
@@ -6518,6 +6932,7 @@ function jttApplyEmailMode(prefix){
 async function jttSignOut(){
   try{ if(jttAuth) await jttAuth.signOut(); }catch(e){ }
   jttUser = null; jttProfile = null;
+  try{ feedStop(); }catch(e){ }
   renderAcctBtn(); closeAcctModal();
   toast("Signed out");
 }
@@ -6573,6 +6988,15 @@ function jttApplyCloudMax(d){
     const merged = take(ms.best, pair[1]);
     if(merged !== ms.best){ ms.best = merged; localStorage.setItem(pair[0], JSON.stringify(ms)); changed = true; }
   });
+  if(Array.isArray(d.lessons)){
+    const before = courseLearned.size;
+    d.lessons.forEach(id => courseLearned.add(id));
+    if(courseLearned.size !== before){
+      courseSave();
+      changed = true;
+      renderCoursePath();
+    }
+  }
   if(changed){ persistScore(); persistCoins(); statRender(); renderMarathonStats(); updateCoinsPill(); }
 }
 
@@ -6597,6 +7021,8 @@ function jttCloudSync(){
         xp: s.xp, bestStreak: s.bestStreak,
         marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
         coins: s.coins,
+        lessons: Array.from(courseLearned),
+        reminderOn: reminderRead().on,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       jttProfile.xp = s.xp; jttProfile.bestStreak = s.bestStreak;
@@ -6630,6 +7056,7 @@ async function jttEnsureProfile(user){
         marathonBest: s.marathonBest, marathonRevBest: s.marathonRevBest,
         coins: s.coins,
         friends: [],
+        lessons: Array.from(courseLearned),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       jttProfile = (await ref.get()).data() || {};
@@ -6644,6 +7071,7 @@ async function jttEnsureProfile(user){
         marathonBest: (marathonStats("jt_marathon") || {}).best || 0,
         marathonRevBest: (marathonStats("jt_marathon_rev") || {}).best || 0,
         coins: state.coins,
+        lessons: Array.from(new Set([...(Array.isArray(d.lessons) ? d.lessons : []), ...Array.from(courseLearned)])),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       jttProfile = (await ref.get()).data() || d;
@@ -6724,7 +7152,7 @@ function renderAcct(){
 }
 
 function jttReadImageFile(file, cb){
-  if(!file || !/^image\//.test(file.type)){ toast(TL("phBadFile")); return; }
+  if(!file || !/^image\/(jpeg|png)$/.test(file.type)){ toast(TL("phBadFile")); return; }
   const r = new FileReader();
   r.onload = () => {
     const img = new Image();
