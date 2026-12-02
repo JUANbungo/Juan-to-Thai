@@ -2916,44 +2916,6 @@ function renderOutput(res, mode, matched){
 function pickThaiVoice(){ return voiceFor("th-TH"); }
 const ttsBlobCache = new Map();
 let ttsAudioEl = null;
-window.jttTtsCache = (function(){
-  let dbp = null;
-  function open(){
-    if(dbp) return dbp;
-    dbp = new Promise((resolve)=>{
-      try{
-        const rq = indexedDB.open("jtt-audio", 1);
-        rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore("audio"); }catch(_){} };
-        rq.onsuccess = ()=>resolve(rq.result);
-        rq.onerror = ()=>resolve(null);
-        rq.onblocked = ()=>resolve(null);
-      }catch(_){ resolve(null); }
-    });
-    return dbp;
-  }
-  function txKey(voiceId, text){ return (voiceId || "") + "|" + text; }
-  return {
-    async get(text, voiceId){
-      const db = await open();
-      if(!db) return null;
-      return new Promise((resolve)=>{
-        try{
-          const rq = db.transaction("audio", "readonly").objectStore("audio").get(txKey(voiceId, text));
-          rq.onsuccess = ()=>resolve(rq.result || null);
-          rq.onerror = ()=>resolve(null);
-        }catch(_){ resolve(null); }
-      });
-    },
-    async put(text, voiceId, blob){
-      const db = await open();
-      if(!db || !blob) return;
-      try{
-        const tx = db.transaction("audio", "readwrite");
-        tx.objectStore("audio").put(blob, txKey(voiceId, text));
-      }catch(_){ }
-    }
-  };
-})();
 function speak(text, rate, lang){
   const target = lang || (THAI_RE.test(text) ? "th-TH" : "en-US");
   if(target === "th-TH") return speakThai(text, rate);
