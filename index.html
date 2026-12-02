@@ -1724,6 +1724,36 @@ function politenessDirective(){
   return "casual style: natural everyday speech, no polite particles";
 }
 
+const AZURE_LANG = { tl: "fil", en: "en", th: "th" };
+async function azureTranslate(text, from, to){
+  const aT0 = Date.now();
+  if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
+  const s = AZURE_LANG[SHORT_LANG[from === "auto" ? guessSourceLang(text) : from]];
+  const t = AZURE_LANG[SHORT_LANG[to]];
+  if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/azure", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 1000), from: s, to: t })
+    }, 8000);
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(res.status === 404 || res.status === 401 || res.status === 403){
+    tierBackoff.azure = Date.now() + 10 * 60 * 1000;
+    const e = new Error("Azure tier not configured"); e.kind = "http"; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error("Azure error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  let out = "";
+  if(json && typeof json.translation === "string") out = json.translation;
+  else if(json && Array.isArray(json) && json[0] && json[0].translations && json[0].translations[0]) out = json[0].translations[0].text || "";
+  if(!out){ const e = new Error("empty translation"); e.kind = "api"; throw e; }
+  return { text: out, translit: "", pinoy: "", note: "", ms: Date.now() - aT0 };
+}
+
 async function geminiTranslate(text, from, to){
   const gT0 = Date.now();
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
@@ -1866,7 +1896,7 @@ function transCachePersist(){
     localStorage.setItem(TRANS_CACHE_LS_KEY, JSON.stringify(Array.from(transCache.entries()).slice(-TRANS_CACHE_MAX)));
   }catch(e){ }
 }
-const tierBackoff = { gemini: 0, mymemory: 0 };
+const tierBackoff = { azure: 0, gemini: 0, mymemory: 0 };
 const TIER_BACKOFF_MS = 5 * 60 * 1000;
 function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
 function noteQuotaBackoff(t, err){
@@ -1882,6 +1912,16 @@ async function translateHybrid(text, from, to){
   const online = navigator.onLine !== false;
   if(!online) jttOfflineNotice();
   let lastErr = null;
+  if(online && !tierBlocked("azure")){
+    try{
+      const a = await azureTranslate(text, from, to);
+      a.engine = "azure";
+      transCache.set(ck, a);
+      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
+      transCachePersist();
+      return a;
+    }catch(err){ lastErr = err; noteQuotaBackoff("azure", err); }
+  }
   if(online && !tierBlocked("gemini")){
     try{
       const g = await geminiTranslate(text, from, to);
@@ -2475,7 +2515,7 @@ function transPrefetchRun(){
   const text = srcInput.value.trim();
   if(!text || text.length > 300) return;
   if(navigator.onLine === false) return;
-  if(tierBlocked("gemini") && tierBlocked("mymemory")) return;
+  if(tierBlocked("azure") && tierBlocked("gemini") && tierBlocked("mymemory")) return;
   const from = srcSel.value;
   const to = tgtSel.value;
   if(!from || !to || from === to) return;
@@ -2614,7 +2654,7 @@ function applyTranslationResult(main, text, from, to, opts){
   if(opts && opts.celebrate){ sfxPop(); revealResult(); }
 }
 
-async function doTranslate(){
+async function doTranslate(voice){
   const text = srcInput.value.trim();
   if(!text){ toast(TL("tTypeFirst")); return; }
   sfxClick();
@@ -2625,6 +2665,10 @@ async function doTranslate(){
   try{
     const main = await translateHybrid(text, from, to);
     applyTranslationResult(main, text, from, to, { history: true, celebrate: true });
+    if(voice){
+      const said = state.lastResult && state.lastResult.primary ? state.lastResult.primary.text : main.text;
+      speak(said, 1.0, outLangCode(to));
+    }
   }catch(err){
     state.online = false; updateApiPill();
     renderOfflineResult(text, from, to, engineNotice(err));
@@ -2702,7 +2746,9 @@ function renderOutput(res, mode, matched){
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
   const latTag = res.cached ? " · cached" : (res.ms ? " · " + (res.ms / 1000).toFixed(1) + "s" : "");
-  const badge = engine === "gemini"
+  const badge = engine === "azure"
+    ? '<span class="badge badge-live">⚡ Fast (Azure)' + latTag + '</span>'
+    : engine === "gemini"
     ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI' + latTag + '</span>'
     : engine === "history"
       ? '<span class="badge badge-mymem">History</span>'
@@ -3972,7 +4018,9 @@ function renderScanOutput(original, results){
       return;
     }
     const langName = LANG_NAMES[r.lang] || r.lang;
-    const badge = r.engine === "gemini"
+    const badge = r.engine === "azure"
+      ? '<span class="badge badge-live">⚡ Fast (Azure)</span>'
+      : r.engine === "gemini"
       ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
       : r.mode === "live"
         ? '<span class="badge badge-mymem">Online (Free)</span>'
@@ -4077,7 +4125,7 @@ function toggleMic(){
     micStatus.textContent = "";
     if(srcInput.value.trim()){
       setModeBanner(null);
-      doTranslate();
+      doTranslate(true);
     }
   };
   try{ recog.start(); }
