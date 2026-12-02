@@ -219,6 +219,8 @@
   .p-th{font-family:'Noto Sans Thai','Inter',sans-serif;font-size:1.15rem;font-weight:600;color:var(--thai)}
   .p-ph{font-size:.85rem;font-style:italic;color:var(--thai)}
   .p-note{font-size:.78rem;color:var(--note-ink);background:var(--note-bg);border:1px solid var(--note-line);border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.45}
+  .live-tgl{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;color:var(--ink);cursor:pointer;user-select:none;white-space:nowrap}
+  .live-tgl input{accent-color:var(--accent,#7a8450);width:15px;height:15px;margin:0;cursor:pointer}
   .phrase-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
   .star-btn{
     position:absolute;top:12px;right:12px;background:none;border:none;
@@ -764,8 +766,9 @@
       </div>
 
       <textarea id="srcInput" placeholder="I-type ang gusto mong i-translate… e.g. Magkano po ito?" data-i18n-ph="inputPh" maxlength="500"></textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px;gap:10px">
         <span class="muted" id="charCount">0 / 500</span>
+        <label class="live-tgl" id="liveTglWrap"><input type="checkbox" id="liveTgl"><span data-i18n="liveAuto">Auto-translate</span></label>
         <span class="muted" data-i18n="ctrlEnter">Ctrl + Enter to translate</span>
       </div>
       <button class="btn btn-primary jtt-btn-primary" id="translateBtn" data-i18n="translate">Translate</button>
@@ -1722,6 +1725,7 @@ function politenessDirective(){
 }
 
 async function geminiTranslate(text, from, to){
+  const gT0 = Date.now();
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
   const tgtName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[to]] || "Thai";
   const isThaiOut = to === "th_TH";
@@ -1785,7 +1789,8 @@ async function geminiTranslate(text, from, to){
     text: parsed.translation,
     translit: parsed.romanization || "",
     pinoy: parsed.pinoy_phonetics || "",
-    note: parsed.note || ""
+    note: parsed.note || "",
+    ms: Date.now() - gT0
   };
 }
 
@@ -1819,6 +1824,7 @@ function jttChunkText(text, max){
 }
 
 async function myMemoryTranslate(text, from, to){
+  const mT0 = Date.now();
   if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
   const s = SHORT_LANG[from === "auto" ? guessSourceLang(text) : from];
   const t = SHORT_LANG[to];
@@ -1839,7 +1845,7 @@ async function myMemoryTranslate(text, from, to){
     }
     return part;
   })()));
-  return { text: parts.join(" "), translit: "" };
+  return { text: parts.join(" "), translit: "", ms: Date.now() - mT0 };
 }
 
 function guessSourceLang(text){
@@ -1872,7 +1878,7 @@ function transCacheKey(text, from, to){
 async function translateHybrid(text, from, to){
   const ck = transCacheKey(text, from, to);
   const cached = transCache.get(ck);
-  if(cached) return cached;
+  if(cached) return Object.assign({}, cached, { cached: true });
   const online = navigator.onLine !== false;
   if(!online) jttOfflineNotice();
   let lastErr = null;
@@ -2442,8 +2448,19 @@ srcInput.addEventListener("input", ()=>{
    ============================================================ */
 const TRANS_PREFETCH_DELAY_MS = 700;
 const TRANS_PREFETCH_MAX_PER_MIN = 6;
+const LIVE_TGL_KEY = "jt_live_translate";
 let transPrefetchTimer = null;
 let transPrefetchTimes = [];
+const liveTgl = document.getElementById("liveTgl");
+function liveTranslateOn(){ return !!(liveTgl && liveTgl.checked); }
+if(liveTgl){
+  liveTgl.checked = localStorage.getItem(LIVE_TGL_KEY) !== "0";
+  liveTgl.addEventListener("change", ()=>{
+    localStorage.setItem(LIVE_TGL_KEY, liveTgl.checked ? "1" : "0");
+    sfxClick();
+    if(liveTgl.checked) transPrefetchSchedule();
+  });
+}
 function transPrefetchAllowed(){
   const now = Date.now();
   transPrefetchTimes = transPrefetchTimes.filter(t => now - t < 60000);
@@ -2462,11 +2479,27 @@ function transPrefetchRun(){
   const from = srcSel.value;
   const to = tgtSel.value;
   if(!from || !to || from === to) return;
-  if(transCache.has(transCacheKey(text, from, to))) return;
+  const live = liveTranslateOn();
+  const hit = transCache.get(transCacheKey(text, from, to));
+  if(hit){
+    if(live) renderLiveResult(Object.assign({}, hit, { cached: true }), text, from, to);
+    return;
+  }
   if(!transPrefetchAllowed()) return;
   transPrefetchTimes.push(Date.now());
-  translateHybrid(text, from, to).catch(()=>{ });
+  translateHybrid(text, from, to).then(res=>{
+    if(live && !translateBtn.disabled &&
+       srcInput.value.trim() === text && srcSel.value === from && tgtSel.value === to){
+      renderLiveResult(res, text, from, to);
+    }
+  }).catch(()=>{ });
 }
+function renderLiveResult(res, text, from, to){
+  setModeBanner(null);
+  try{ applyTranslationResult(res, text, from, to, { history: false, celebrate: false }); }
+  catch(_){ }
+}
+srcInput.addEventListener("input", transPrefetchSchedule);
 tgtSel.addEventListener("change", transPrefetchSchedule);
 srcSel.addEventListener("change", transPrefetchSchedule);
 document.addEventListener("keydown", e=>{
@@ -2546,6 +2579,41 @@ function applyPoliteness(thaiText){
   return { text: clean + p.th, appended: p };
 }
 
+function applyTranslationResult(main, text, from, to, opts){
+  state.online = true; updateApiPill();
+  let outText = main.text;
+  let outTranslit = main.translit || "";
+  let usedPoly = null;
+  if(to === "th_TH" && main.engine !== "gemini"){
+    const applied = applyPoliteness(outText);
+    outText = applied.text;
+    usedPoly = applied.appended;
+    if(applied.appended){
+      if(outTranslit && !outTranslit.toLowerCase().includes(applied.appended.roman.slice(0, 4))){
+        outTranslit = outTranslit.replace(/\s+$/, "") + " " + applied.appended.roman;
+      } else if(!outTranslit){
+        outTranslit = applied.appended.roman;
+      }
+    }
+  }
+  let autoRoman = false;
+  if(to === "th_TH" && !outTranslit){ outTranslit = romanizeThai(outText); autoRoman = true; }
+  state.lastResult = {
+    primary: { lang: to, text: outText, translit: outTranslit, auto: autoRoman },
+    bridge: null,
+    poly: usedPoly,
+    pinoy: main.pinoy || "",
+    note: main.note || "",
+    engine: main.engine,
+    ms: main.ms || 0,
+    cached: !!main.cached,
+    matched: null
+  };
+  renderOutput(state.lastResult, "live", null);
+  if(opts && opts.history) pushHistory(state.lastResult, text, from, to);
+  if(opts && opts.celebrate){ sfxPop(); revealResult(); }
+}
+
 async function doTranslate(){
   const text = srcInput.value.trim();
   if(!text){ toast(TL("tTypeFirst")); return; }
@@ -2554,43 +2622,9 @@ async function doTranslate(){
   const to = tgtSel.value;
   setBusy(true);
   setModeBanner(null);
-
   try{
     const main = await translateHybrid(text, from, to);
-    state.online = true; updateApiPill();
-
-    let outText = main.text;
-    let outTranslit = main.translit || "";
-    let usedPoly = null;
-
-    if(to === "th_TH" && main.engine !== "gemini"){
-      const applied = applyPoliteness(outText);
-      outText = applied.text;
-      usedPoly = applied.appended;
-      if(applied.appended){
-        if(outTranslit && !outTranslit.toLowerCase().includes(applied.appended.roman.slice(0, 4))){
-          outTranslit = outTranslit.replace(/\s+$/, "") + " " + applied.appended.roman;
-        } else if(!outTranslit){
-          outTranslit = applied.appended.roman;
-        }
-      }
-    }
-    let autoRoman = false;
-    if(to === "th_TH" && !outTranslit){ outTranslit = romanizeThai(outText); autoRoman = true; }
-
-    state.lastResult = {
-      primary: { lang: to, text: outText, translit: outTranslit, auto: autoRoman },
-      bridge: null,
-      poly: usedPoly,
-      pinoy: main.pinoy || "",
-      note: main.note || "",
-      engine: main.engine,
-      matched: null
-    };
-    renderOutput(state.lastResult, "live", null);
-    pushHistory(state.lastResult, text, from, to);
-    sfxPop();
-    revealResult();
+    applyTranslationResult(main, text, from, to, { history: true, celebrate: true });
   }catch(err){
     state.online = false; updateApiPill();
     renderOfflineResult(text, from, to, engineNotice(err));
@@ -2599,9 +2633,16 @@ async function doTranslate(){
   }
 }
 
+let transBusyTimer = null;
 function setBusy(b){
   translateBtn.disabled = b;
-  translateBtn.innerHTML = b ? "Translating…" : "Translate";
+  if(transBusyTimer){ clearInterval(transBusyTimer); transBusyTimer = null; }
+  if(!b){ translateBtn.innerHTML = "Translate"; return; }
+  const busyT0 = Date.now();
+  translateBtn.innerHTML = "Translating…";
+  transBusyTimer = setInterval(()=>{
+    translateBtn.innerHTML = "Translating… " + Math.round((Date.now() - busyT0) / 1000) + "s";
+  }, 500);
 }
 
 function pickOffline(phrase, lang){
@@ -2660,12 +2701,13 @@ function renderOutput(res, mode, matched){
   const isThai = res.primary.lang === "th_TH";
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
+  const latTag = res.cached ? " · cached" : (res.ms ? " · " + (res.ms / 1000).toFixed(1) + "s" : "");
   const badge = engine === "gemini"
-    ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI</span>'
+    ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI' + latTag + '</span>'
     : engine === "history"
       ? '<span class="badge badge-mymem">History</span>'
       : engine === "mymemory"
-      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)</span>'
+      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)' + latTag + '</span>'
       : '<span class="badge badge-offline">' + uiIcon("ic_info", "ui-ico-sm") + ' Offline dictionary</span>';
 
   let html = '<div class="card">';
@@ -2700,7 +2742,7 @@ function renderOutput(res, mode, matched){
       if(act === "speak"){ sfxClick(); speak(res.primary.text, 1.0, outLang); }
       else if(act === "slow"){ sfxClick(); speak(res.primary.text, 0.75, "th-TH"); }
       else if(act === "local"){ openShowLocal(res.primary.text, srcInput.value); }
-      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, to === "tl_PH" ? res.primary.text : ""); }
+      else if(act === "study"){ addToStudyDeck(res.primary.text, res.primary.translit || "", srcInput.value, res.primary.lang === "tl_PH" ? res.primary.text : ""); }
       else if(act === "copy"){ copyToClipboard(res.primary.text); }
       else if(act === "fave"){
         const ok = toggleFaveByData(res.primary.text, res.primary.translit);
@@ -6380,6 +6422,7 @@ const I18N = {
     wContinueAs: "Tuloy bilang",
     inputPh: "I-type ang gusto mong i-translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter para mag-translate",
+    liveAuto: "Auto-translate",
     translate: "Isalin",
     speak: "Magsalita",
     listen: "Pakinggan",
@@ -6526,6 +6569,7 @@ const I18N = {
     wContinueAs: "Continue as",
     inputPh: "Type what you want to translate\u2026 e.g. Magkano po ito?",
     ctrlEnter: "Ctrl + Enter to translate",
+    liveAuto: "Auto-translate",
     translate: "Translate",
     speak: "Speak",
     listen: "Listen",
