@@ -1849,7 +1849,17 @@ function guessSourceLang(text){
   return tlMarkers.some(m => n.includes(m)) ? "tl_PH" : "en_US";
 }
 
-const transCache = new Map();
+const TRANS_CACHE_LS_KEY = "jt_transcache";
+const TRANS_CACHE_MAX = 150;
+const transCache = (()=>{
+  try{ return new Map(JSON.parse(localStorage.getItem(TRANS_CACHE_LS_KEY) || "[]")); }
+  catch(e){ return new Map(); }
+})();
+function transCachePersist(){
+  try{
+    localStorage.setItem(TRANS_CACHE_LS_KEY, JSON.stringify(Array.from(transCache.entries()).slice(-TRANS_CACHE_MAX)));
+  }catch(e){ }
+}
 const tierBackoff = { gemini: 0, mymemory: 0 };
 const TIER_BACKOFF_MS = 5 * 60 * 1000;
 function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
@@ -1871,7 +1881,8 @@ async function translateHybrid(text, from, to){
       const g = await geminiTranslate(text, from, to);
       g.engine = "gemini";
       transCache.set(ck, g);
-      if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
+      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
+      transCachePersist();
       return g;
     }catch(err){ lastErr = err; noteQuotaBackoff("gemini", err); }
   }
@@ -1880,7 +1891,8 @@ async function translateHybrid(text, from, to){
       const m = await myMemoryTranslate(text, from, to);
       m.engine = "mymemory";
       transCache.set(ck, m);
-      if(transCache.size > 150) transCache.delete(transCache.keys().next().value);
+      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
+      transCachePersist();
       return m;
     }catch(err){ lastErr = err; noteQuotaBackoff("mymemory", err); }
   }
@@ -2421,6 +2433,42 @@ const translateBtn = document.getElementById("translateBtn");
 srcInput.addEventListener("input", ()=>{
   document.getElementById("charCount").textContent = srcInput.value.length + " / 500";
 });
+
+/* ============================================================
+   LIVE TRANSLATE PREFETCH — translate-as-you-type (debounced).
+   Warms the translation cache in the background so pressing
+   Translate is instant when the AI already finished. Guarded:
+   only online, short texts, max 6 prefetches per minute.
+   ============================================================ */
+const TRANS_PREFETCH_DELAY_MS = 700;
+const TRANS_PREFETCH_MAX_PER_MIN = 6;
+let transPrefetchTimer = null;
+let transPrefetchTimes = [];
+function transPrefetchAllowed(){
+  const now = Date.now();
+  transPrefetchTimes = transPrefetchTimes.filter(t => now - t < 60000);
+  return transPrefetchTimes.length < TRANS_PREFETCH_MAX_PER_MIN;
+}
+function transPrefetchSchedule(){
+  clearTimeout(transPrefetchTimer);
+  transPrefetchTimer = setTimeout(transPrefetchRun, TRANS_PREFETCH_DELAY_MS);
+}
+function transPrefetchRun(){
+  if(translateBtn.disabled) return;
+  const text = srcInput.value.trim();
+  if(!text || text.length > 300) return;
+  if(navigator.onLine === false) return;
+  if(tierBlocked("gemini") && tierBlocked("mymemory")) return;
+  const from = srcSel.value;
+  const to = tgtSel.value;
+  if(!from || !to || from === to) return;
+  if(transCache.has(transCacheKey(text, from, to))) return;
+  if(!transPrefetchAllowed()) return;
+  transPrefetchTimes.push(Date.now());
+  translateHybrid(text, from, to).catch(()=>{ });
+}
+tgtSel.addEventListener("change", transPrefetchSchedule);
+srcSel.addEventListener("change", transPrefetchSchedule);
 document.addEventListener("keydown", e=>{
   if((e.ctrlKey || e.metaKey) && e.key === "Enter" &&
      document.getElementById("view-translate").classList.contains("active")){
