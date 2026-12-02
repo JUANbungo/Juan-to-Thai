@@ -1240,6 +1240,18 @@
     <p class="muted" style="margin-top:4px;font-size:.72rem"><span data-i18n="voiceLabNote1">Libre: gumawa ng voice sa</span> <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> <span data-i18n="voiceLabNote2">→ Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</span></p>
     </div>
 
+    <div class="section-label" data-i18n="audioPackTitle">🎧 Offline audio pack</div>
+    <button class="btn btn-ghost btn-sm" id="audioPackBtn" style="width:100%"><span data-i18n="audioPackBtn">Pre-cache phrasebook audio (offline pack)</span></button>
+    <p class="muted" id="audioPackStatus" style="margin-top:4px;font-size:.72rem"></p>
+
+    <div class="section-label" data-i18n="dictPackTitle">📚 Offline dictionary pack</div>
+    <p class="muted" style="font-size:.76rem;margin:2px 0 6px" data-i18n="dictPackDesc">I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.</p>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-sm" id="dictImportBtn" style="flex:1"><span data-i18n="dictImportBtn">Import dictionary (.json)</span></button>
+      <span class="muted" id="dictCount" style="font-size:.75rem"></span>
+    </div>
+    <input type="file" id="dictFileInput" accept=".json,application/json" style="display:none">
+
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="poly-chip" data-g="male"><span data-i18n="chipMale">&#9794; Khrap (lalaki)</span></button>
@@ -1253,7 +1265,7 @@
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> <span data-i18n="streetTalk">&#129331; Street Talk register (casual spoken Thai)</span></label>
 
     <div class="howto" style="display:none">
-      <b>Translation engine:</b> ① <b>Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
+      <b>Translation engine:</b> ① <b>Fast neural MT</b> for short phrases via our secure cloud proxy → ② <b>Gemini AI</b> for long sentences and AI nuance (no API key needed — automatic!)
       → ② <b>MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>Offline dictionary</b> (works with no internet).
       Thai audio uses <b>ElevenLabs (Mali voice)</b> via the same proxy, with your browser voice as automatic fallback.
     </div>
@@ -1427,6 +1439,7 @@
 <script src="./data/culture.js"></script>
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
+<script src="./data/dictionary.js"></script>
 <script src="./assets/ui/js/ui_icons.js?v=8.41"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1724,6 +1737,64 @@ function politenessDirective(){
   return "casual style: natural everyday speech, no polite particles";
 }
 
+const AZURE_LANG = { tl: "fil", en: "en", th: "th" };
+async function azureTranslate(text, from, to){
+  const aT0 = Date.now();
+  if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
+  const s = AZURE_LANG[SHORT_LANG[from === "auto" ? guessSourceLang(text) : from]];
+  const t = AZURE_LANG[SHORT_LANG[to]];
+  if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/azure", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 1000), from: s, to: t })
+    }, 8000);
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(res.status === 404 || res.status === 401 || res.status === 403){
+    tierBackoff.azure = Date.now() + 10 * 60 * 1000;
+    const e = new Error("Azure tier not configured"); e.kind = "http"; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error("Azure error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  let out = "";
+  if(json && typeof json.translation === "string") out = json.translation;
+  else if(json && Array.isArray(json) && json[0] && json[0].translations && json[0].translations[0]) out = json[0].translations[0].text || "";
+  if(!out){ const e = new Error("empty translation"); e.kind = "api"; throw e; }
+  return { text: out, translit: "", pinoy: "", note: "", ms: Date.now() - aT0 };
+}
+
+const GTX_LANG = { tl: "tl", en: "en", th: "th" };
+async function googleMTTranslate(text, from, to){
+  const xT0 = Date.now();
+  if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
+  const s = GTX_LANG[SHORT_LANG[from === "auto" ? guessSourceLang(text) : from]];
+  const t = GTX_LANG[SHORT_LANG[to]];
+  if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/gtx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 2000), from: s, to: t })
+    }, 6000);
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(res.status === 404 || res.status === 401 || res.status === 403){
+    tierBackoff.gtx = Date.now() + 10 * 60 * 1000;
+    const e = new Error("Fast tier not configured"); e.kind = "http"; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error("Fast translate error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  const out = (json && typeof json.translation === "string") ? json.translation : "";
+  if(!out){ const e = new Error("empty translation"); e.kind = "api"; throw e; }
+  return { text: out, translit: "", pinoy: "", note: "", ms: Date.now() - xT0 };
+}
+
 async function geminiTranslate(text, from, to){
   const gT0 = Date.now();
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
@@ -1866,7 +1937,7 @@ function transCachePersist(){
     localStorage.setItem(TRANS_CACHE_LS_KEY, JSON.stringify(Array.from(transCache.entries()).slice(-TRANS_CACHE_MAX)));
   }catch(e){ }
 }
-const tierBackoff = { gemini: 0, mymemory: 0 };
+const tierBackoff = { azure: 0, gtx: 0, gemini: 0, mymemory: 0 };
 const TIER_BACKOFF_MS = 5 * 60 * 1000;
 function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
 function noteQuotaBackoff(t, err){
@@ -1882,25 +1953,21 @@ async function translateHybrid(text, from, to){
   const online = navigator.onLine !== false;
   if(!online) jttOfflineNotice();
   let lastErr = null;
-  if(online && !tierBlocked("gemini")){
+  const tierFn = { azure: azureTranslate, gtx: googleMTTranslate, gemini: geminiTranslate, mymemory: myMemoryTranslate };
+  const fastFirst = text.length <= 120;
+  const tierOrder = fastFirst
+    ? ["azure", "gtx", "gemini", "mymemory"]
+    : ["gemini", "azure", "gtx", "mymemory"];
+  for(const tier of tierOrder){
+    if(!online || tierBlocked(tier)) continue;
     try{
-      const g = await geminiTranslate(text, from, to);
-      g.engine = "gemini";
-      transCache.set(ck, g);
+      const r = await tierFn[tier](text, from, to);
+      r.engine = tier;
+      transCache.set(ck, r);
       if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
       transCachePersist();
-      return g;
-    }catch(err){ lastErr = err; noteQuotaBackoff("gemini", err); }
-  }
-  if(online && !tierBlocked("mymemory")){
-    try{
-      const m = await myMemoryTranslate(text, from, to);
-      m.engine = "mymemory";
-      transCache.set(ck, m);
-      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
-      transCachePersist();
-      return m;
-    }catch(err){ lastErr = err; noteQuotaBackoff("mymemory", err); }
+      return r;
+    }catch(err){ lastErr = err; noteQuotaBackoff(tier, err); }
   }
   if(!lastErr){
     lastErr = new Error(online ? "quota" : "offline");
@@ -2397,19 +2464,162 @@ const MORE_PHRASES = [
   {id:"w157", cat:"emergency", en:"Call the police!", tl:"Tawagin ang pulis!", th:"เรียกตำรวจ!", ph:"rîak tam-rùat!", note:""},
   {id:"w158", cat:"emergency", en:"I lost my passport", tl:"Nawala ang passport ko", th:"พาสปอร์ตหาย", ph:"paa-sòrt hǎay", note:"หาย (hǎay) = nawala."},
   {id:"w159", cat:"emergency", en:"I lost my phone", tl:"Nawala ang cellphone ko", th:"มือถือหาย", ph:"mûe-thǔe hǎay", note:""},
-  {id:"w160", cat:"emergency", en:"Where is the toilet?", tl:"Nasaan ang banyo?", th:"ห้องน้ำอยู่ที่ไหน", ph:"hôong-náam yùu thîi nǎi", note:"ห้องน้ำ (hôong-náam) = 'water room'."}
+  {id:"w160", cat:"emergency", en:"Where is the toilet?", tl:"Nasaan ang banyo?", th:"ห้องน้ำอยู่ที่ไหน", ph:"hôong-náam yùu thîi nǎi", note:"ห้องน้ำ (hôong-náam) = 'water room'."},
+
+  /* --- Expanded vocabulary: shopping & money --- */
+  {id:"w161", cat:"shopping", en:"Do you accept credit card?", tl:"Tumatanggap ba kayo ng credit card?", th:"รับบัตรเครดิตไหม", ph:"ráp bàt khree-dìt mǎi", note:"Maliit na tindahan: cash lang."},
+  {id:"w162", cat:"shopping", en:"Too expensive", tl:"Ang mahal naman", th:"แพงเกินไป", ph:"phaeng gəən pai", note:"Sabi mo ito, lalabas ang 'last price'!"},
+  {id:"w163", cat:"shopping", en:"Can you lower the price?", tl:"Pwede bang tawad?", th:"ลดหน่อยได้ไหม", ph:"lót nòi dâi mǎi", note:"Laging mag-bargain sa palengke."},
+  {id:"w164", cat:"shopping", en:"Just looking", tl:"Nag-iistambay lang / Titingin lang", th:"ดูเฉยๆ", ph:"duu chəəi-chəəi", note:"Para iwas-saleslady."},
+  {id:"w165", cat:"shopping", en:"I'll take it", tl:"Kunin ko na", th:"เอาอันนี้", ph:"ao an-níi", note:""},
+  {id:"w166", cat:"shopping", en:"Wrong size", tl:"Mali ang sukat", th:"ขนาดไม่ถูก", ph:"khà-nàat mâi thùuk", note:""},
+  {id:"w167", cat:"shopping", en:"Do you have another color?", tl:"May iba ba kayong kulay?", th:"มีสีอื่นไหม", ph:"mii sǐi ùen mǎi", note:""},
+  {id:"w168", cat:"shopping", en:"Where is the cashier?", tl:"Nasaan ang bayaran?", th:"จ่ายเงินที่ไหน", ph:"jàay ngəən thîi nǎi", note:""},
+  {id:"w169", cat:"shopping", en:"That's all", tl:"Iyan lang", th:"เท่านี้ครับ/ค่ะ", ph:"thào-níi khráp/khâ", note:"Sabi ng cashier bago mag-total."},
+  {id:"w170", cat:"shopping", en:"Refund", tl:"Ibalik ang bayad", th:"คืนเงิน", ph:"khʉən ngəən", note:""},
+  {id:"w171", cat:"shopping", en:"Exchange (item)", tl:"Palitin", th:"เปลี่ยนได้ไหม", ph:"plìian dâi mǎi", note:""},
+  {id:"w172", cat:"shopping", en:"Free gift", tl:"Libreng pasalubong", th:"ของแถม", ph:"khɔ̌ɔng thǎem", note:""},
+
+  /* --- Expanded vocabulary: food & restaurant --- */
+  {id:"w173", cat:"food", en:"Not spicy, please", tl:"Huwag maanghang", th:"ไม่เผ็ดนะ", ph:"mâi phèt ná", note:"Minsan kahit sinabi mo, may anghang pa rin!"},
+  {id:"w174", cat:"food", en:"Little bit spicy", tl:"Konting anghang lang", th:"เผ็ดนิดหน่อย", ph:"phèt nít nòi", note:""},
+  {id:"w175", cat:"food", en:"I'm vegetarian", tl:"Vegetarian ako", th:"ผมกินผักอย่างเดียว", ph:"phǒm kin phàk yàang diao", note:"Female: ดิฉันกินผักอย่างเดียว."},
+  {id:"w176", cat:"food", en:"No MSG, please", tl:"Walang MSG please", th:"ไม่ใส่ผงชูรส", ph:"mâi sài phǒng-chuu-rót", note:""},
+  {id:"w177", cat:"food", en:"No peanuts", tl:"Walang mani", th:"ไม่ใส่ถั่ว", ph:"mâi sài thûa", note:"Importante sa allergy!"},
+  {id:"w178", cat:"food", en:"Is this pork?", tl:"Baboy ba ito?", th:"อันนี้หมูไหม", ph:"an-níi mǔu mǎi", note:"Para sa hindi kumakain ng baboy."},
+  {id:"w179", cat:"food", en:"The check, please", tl:"Ang bill nga po", th:"เช็คบิลด้วยครับ/ค่ะ", ph:"chék-bin dûay khráp/khâ", note:""},
+  {id:"w180", cat:"food", en:"I want to order", tl:"Mag-oorder ako", th:"สั่งอาหารครับ/ค่ะ", ph:"sàng aa-hǎan khráp/khâ", note:""},
+  {id:"w181", cat:"food", en:"Take away", tl:"Take-out / Pabalot", th:"กลับบ้าน", ph:"glap bâan", note:"Literally 'umuwi' — means to-go."},
+  {id:"w182", cat:"food", en:"Very delicious!", tl:"Sobrang sarap!", th:"อร่อยมาก!", ph:"à-rɔ̀i mâak!", note:"Natuwa ang suki kapag narinig ito."},
+  {id:"w183", cat:"food", en:"I'm full", tl:"Busog na ako", th:"อิ่มแล้ว", ph:"ìm lɛ́ɛw", note:""},
+  {id:"w184", cat:"food", en:"Hot water", tl:"Mainit na tubig", th:"น้ำร้อน", ph:"náam rɔ́ɔn", note:""},
+
+  /* --- Expanded vocabulary: transport & directions --- */
+  {id:"w185", cat:"transport", en:"Please use the meter", tl:"I-on ang meter please", th:"ใช้มิเตอร์ด้วยครับ/ค่ะ", ph:"chái mii-dəə dûay khráp/khâ", note:"Importante sa taxi sa Bangkok!"},
+  {id:"w186", cat:"transport", en:"Stop here", tl:"Ihinto dito", th:"จอดตรงนี้", ph:"jɔ̀t trong-níi", note:""},
+  {id:"w187", cat:"transport", en:"Go to the airport", tl:"Punta sa airport", th:"ไปสนามบิน", ph:"pai sà-nǎam-bin", note:""},
+  {id:"w188", cat:"transport", en:"How long does it take?", tl:"Gaano katagal?", th:"ใช้เวลานานไหม", ph:"chái wee-laa naan mǎi", note:""},
+  {id:"w189", cat:"transport", en:"I'm lost", tl:"Nawawala ako", th:"ผมหลงทาง", ph:"phǒm lǒng thaang", note:"Female: ดิฉันหลงทาง."},
+  {id:"w190", cat:"transport", en:"Slow down", tl:"Bagalan mo", th:"ช้าลง", ph:"cháa long", note:""},
+  {id:"w191", cat:"transport", en:"Turn on the aircon", tl:"I-on ang aircon", th:"เปิดแอร์ด้วย", ph:"pəət ɛɛ dûay", note:""},
+  {id:"w192", cat:"transport", en:"Is it far from here?", tl:"Malayo ba dito?", th:"ไกลจากที่นี่ไหม", ph:"glai jàak thîi-nîi mǎi", note:""},
+
+  /* --- Expanded vocabulary: time & schedule --- */
+  {id:"w193", cat:"time", en:"What time is it?", tl:"Anong oras na?", th:"ตอนนี้กี่โมง", ph:"tɔɔn-níi gìi moong", note:""},
+  {id:"w194", cat:"time", en:"What time does it open?", tl:"Anong oras bubuksan?", th:"เปิดกี่โมง", ph:"pəət gìi moong", note:""},
+  {id:"w195", cat:"time", en:"What time does it close?", tl:"Anong oras magsasara?", th:"ปิดกี่โมง", ph:"pìt gìi moong", note:""},
+  {id:"w196", cat:"time", en:"Today / Tomorrow", tl:"Ngayon / Bukas", th:"วันนี้ / พรุ่งนี้", ph:"wan-níi / phrûng-níi", note:""},
+  {id:"w197", cat:"time", en:"Late", tl:"Late / Nahuli", th:"สาย", ph:"sǎai", note:"มาสาย = dumating na late."},
+  {id:"w198", cat:"time", en:"Early", tl:"Maaga", th:"เช้า", ph:"cháo", note:""},
+  {id:"w199", cat:"time", en:"Wait a moment", tl:"Sandali lang", th:"รอแป๊บนะ", ph:"rɔɔ pǽp ná", note:""},
+
+  /* --- Expanded vocabulary: small talk --- */
+  {id:"w200", cat:"greetings", en:"Have you eaten?", tl:"Kumain ka na ba?", th:"กินข้าวหรือยัง", ph:"kin khâao rǔʉ yang", note:"Parang kamustahan natin!"},
+  {id:"w201", cat:"greetings", en:"What are you doing?", tl:"Anong ginagawa mo?", th:"ทำอะไรอยู่", ph:"tham à-rai yùu", note:""},
+  {id:"w202", cat:"greetings", en:"Long time no see", tl:"Ang tagal nating hindi nagkita", th:"ไม่ได้เจอกันนาน", ph:"mâi dâi jəə gan naan", note:""},
+  {id:"w203", cat:"greetings", en:"See you later", tl:"Kitakits / Babay", th:"แล้วเจอกัน", ph:"lɛ́ɛw jəə gan", note:""},
+  {id:"w204", cat:"greetings", en:"Take care", tl:"Ingat", th:"ดูแลตัวเองด้วย", ph:"duu-lae tua-eeng dûay", note:""},
+  {id:"w205", cat:"greetings", en:"Congratulations!", tl:"Congrats!", th:"ยินดีด้วย!", ph:"yin-dii dûay!", note:""},
+  {id:"w206", cat:"greetings", en:"Happy Birthday", tl:"Maligayang kaarawan", th:"สุขสันต์วันเกิด", ph:"sùk-sǎn wan-gəət", note:""},
+  {id:"w207", cat:"greetings", en:"Good luck", tl:"Good luck", th:"ขอให้โชคดี", ph:"khɔ̌ɔ hâi chôok dii", note:""},
+  {id:"w208", cat:"greetings", en:"No worries / It's okay", tl:"Walang anuman / Okay lang", th:"ไม่เป็นไร", ph:"mâi pen rai", note:"Paboritong salita ng mga Thai — chill lang!"}
 ];
 
 function allPhrases(){
   return PHRASES.concat(EXTRA_PHRASES).concat(MORE_PHRASES).concat(state.saved);
 }
 
+let DICT_IMPORTED = [];
+function dictIdbOpen(){
+  if(dictIdbOpen._p) return dictIdbOpen._p;
+  dictIdbOpen._p = new Promise((resolve)=>{
+    try{
+      const rq = indexedDB.open("jtt-dict", 1);
+      rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore("entries"); }catch(_){} };
+      rq.onsuccess = ()=>resolve(rq.result);
+      rq.onerror = ()=>resolve(null);
+      rq.onblocked = ()=>resolve(null);
+    }catch(_){ resolve(null); }
+  });
+  return dictIdbOpen._p;
+}
+function dictEntryKey(e){
+  const th = norm(e.th || "");
+  if(th) return "th|" + th;
+  const en = norm(e.en || "");
+  if(en) return "en|" + en;
+  return "";
+}
+async function dictLoadImported(){
+  const db = await dictIdbOpen();
+  if(!db){ updateDictPackLabel(); return; }
+  DICT_IMPORTED = await new Promise((resolve)=>{
+    try{
+      const rq = db.transaction("entries", "readonly").objectStore("entries").getAll();
+      rq.onsuccess = ()=>resolve(rq.result || []);
+      rq.onerror = ()=>resolve([]);
+    }catch(_){ resolve([]); }
+  });
+  updateDictPackLabel();
+}
+async function dictImportArray(arr){
+  if(!Array.isArray(arr)) throw new Error("bad format");
+  const db = await dictIdbOpen();
+  if(!db) throw new Error("storage unavailable");
+  const cleaned = [];
+  const seen = new Set();
+  arr.forEach(e=>{
+    if(!e || typeof e !== "object" || !e.th || !String(e.th).trim()) return;
+    const entry = { th: String(e.th).trim(), en: String(e.en || "").slice(0, 300), tl: String(e.tl || "").slice(0, 300), ph: String(e.ph || "").slice(0, 300), note: String(e.note || "").slice(0, 500) };
+    const k = dictEntryKey(entry);
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    cleaned.push(entry);
+  });
+  if(!cleaned.length) throw new Error("no valid entries");
+  await new Promise((resolve, reject)=>{
+    try{
+      const tx = db.transaction("entries", "readwrite");
+      const store = tx.objectStore("entries");
+      cleaned.forEach(e=>{ store.put(e, dictEntryKey(e)); });
+      tx.oncomplete = ()=>resolve();
+      tx.onerror = ()=>reject(new Error("write failed"));
+      tx.onabort = ()=>reject(new Error("write failed"));
+    }catch(err){ reject(err); }
+  });
+  await dictLoadImported();
+  return cleaned.length;
+}
+function updateDictPackLabel(){
+  const el = document.getElementById("dictCount");
+  const builtin = (window.JTT_DICTIONARY || []).length;
+  const total = builtin + DICT_IMPORTED.length;
+  if(el) el.textContent = total ? total + " offline words" + (DICT_IMPORTED.length ? " (" + builtin + " built-in + " + DICT_IMPORTED.length + " imported)" : "") : "";
+}
+function extraOfflinePhrases(){
+  const out = [];
+  try{
+    (window.JTT_SOUNDBOARD || []).forEach(cat=>{
+      (cat.phrases || []).forEach(p=>{
+        if(p && p.th) out.push({ id: "sb_" + ((p.en || p.th) + "").replace(/\s+/g, "_").slice(0, 40), cat: "soundboard", en: p.en || "", tl: p.tl || "", th: p.th, ph: p.roman || "", note: p.pinoy ? "Pinoy: " + p.pinoy : "" });
+      });
+    });
+    (window.JTT_CULTURE || []).forEach(c=>{
+      if(c && c.th){
+        const thMain = String(c.th).split("/").map(s=>s.trim()).filter(Boolean)[0] || c.th;
+        out.push({ id: "cul_" + (c.id || (c.title || "").slice(0, 20)), cat: "culture", en: c.title || c.filipino || "", tl: c.filipino || "", th: thMain, ph: c.th_roman || "", note: (c.body || "").slice(0, 140) });
+      }
+    });
+  }catch(_){ }
+  return out;
+}
 function offlineLookup(text){
   const n = norm(text);
   if(!n) return null;
   const isThai = THAI_RE.test(text);
   let best = null, bestScore = 0;
-  for(const p of allPhrases()){
+  const pool = allPhrases().concat(extraOfflinePhrases()).concat(DICT_IMPORTED).concat(window.JTT_DICTIONARY || []);
+  for(const p of pool){
     const candidates = isThai ? [norm(p.th)] : [norm(p.en), norm(p.tl)];
     for(const cand of candidates){
       if(!cand) continue;
@@ -2475,7 +2685,7 @@ function transPrefetchRun(){
   const text = srcInput.value.trim();
   if(!text || text.length > 300) return;
   if(navigator.onLine === false) return;
-  if(tierBlocked("gemini") && tierBlocked("mymemory")) return;
+  if(tierBlocked("azure") && tierBlocked("gtx") && tierBlocked("gemini") && tierBlocked("mymemory")) return;
   const from = srcSel.value;
   const to = tgtSel.value;
   if(!from || !to || from === to) return;
@@ -2614,7 +2824,7 @@ function applyTranslationResult(main, text, from, to, opts){
   if(opts && opts.celebrate){ sfxPop(); revealResult(); }
 }
 
-async function doTranslate(){
+async function doTranslate(voice){
   const text = srcInput.value.trim();
   if(!text){ toast(TL("tTypeFirst")); return; }
   sfxClick();
@@ -2625,6 +2835,10 @@ async function doTranslate(){
   try{
     const main = await translateHybrid(text, from, to);
     applyTranslationResult(main, text, from, to, { history: true, celebrate: true });
+    if(voice){
+      const said = state.lastResult && state.lastResult.primary ? state.lastResult.primary.text : main.text;
+      speak(said, 1.0, outLangCode(to));
+    }
   }catch(err){
     state.online = false; updateApiPill();
     renderOfflineResult(text, from, to, engineNotice(err));
@@ -2702,12 +2916,16 @@ function renderOutput(res, mode, matched){
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
   const latTag = res.cached ? " · cached" : (res.ms ? " · " + (res.ms / 1000).toFixed(1) + "s" : "");
-  const badge = engine === "gemini"
+  const badge = engine === "gtx"
+    ? '<span class="badge badge-live">⚡ Fast' + latTag + '</span>'
+    : engine === "azure"
+    ? '<span class="badge badge-live">⚡ Fast (Azure)' + latTag + '</span>'
+    : engine === "gemini"
     ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI' + latTag + '</span>'
     : engine === "history"
       ? '<span class="badge badge-mymem">History</span>'
       : engine === "mymemory"
-      ? '<span class="badge badge-mymem">' + uiIcon("ic_globe", "ui-ico-sm") + ' Online (Free)' + latTag + '</span>'
+      ? '<span class="badge badge-mymem">⚡ Fast' + latTag + '</span>'
       : '<span class="badge badge-offline">' + uiIcon("ic_info", "ui-ico-sm") + ' Offline dictionary</span>';
 
   let html = '<div class="card">';
@@ -3972,10 +4190,14 @@ function renderScanOutput(original, results){
       return;
     }
     const langName = LANG_NAMES[r.lang] || r.lang;
-    const badge = r.engine === "gemini"
+    const badge = r.engine === "gtx"
+      ? '<span class="badge badge-live">⚡ Fast</span>'
+      : r.engine === "azure"
+      ? '<span class="badge badge-live">⚡ Fast (Azure)</span>'
+      : r.engine === "gemini"
       ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
       : r.mode === "live"
-        ? '<span class="badge badge-mymem">Online (Free)</span>'
+        ? '<span class="badge badge-mymem">⚡ Fast</span>'
         : '<span class="badge badge-offline">Offline dictionary</span>';
     html += '<div class="out-card' + (r.lang === "th_TH" ? " thai" : "") + '" style="margin-top:12px">' +
       '<div class="out-head"><span class="out-lang">' + esc(langName) + " " + badge + "</span></div>" +
@@ -4077,7 +4299,7 @@ function toggleMic(){
     micStatus.textContent = "";
     if(srcInput.value.trim()){
       setModeBanner(null);
-      doTranslate();
+      doTranslate(true);
     }
   };
   try{ recog.start(); }
@@ -6461,6 +6683,11 @@ const I18N = {
     feedGuestTitle: "Personal Journal mo ito (naka-save sa device mo)",
     feedCloudOff: "Mag-sign in para makita ang posts ng friends mo at makapag-share.",
     streakReminder: "🔥 Daily Streak Reminder",
+    audioPackTitle: "🎧 Offline audio pack",
+    audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    dictPackTitle: "📚 Offline dictionary pack",
+    dictPackDesc: "I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.",
+    dictImportBtn: "Import dictionary (.json)",
     streakReminderNote: "I-o-on nito ang notifications para maalala ka araw-araw.",
     streakReminderOn: "Naka-on ang reminder — may notification ka kapag di ka pa nag-aaral.",
     streakReminderDenied: "Naka-block ang notifications — i-enable sa browser settings.",
@@ -6608,6 +6835,11 @@ const I18N = {
     feedGuestTitle: "Your personal journal (saved on this device)",
     feedCloudOff: "Sign in to see your friends' posts and share your own.",
     streakReminder: "🔥 Daily Streak Reminder",
+    audioPackTitle: "🎧 Offline audio pack",
+    audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    dictPackTitle: "📚 Offline dictionary pack",
+    dictPackDesc: "Import a larger dictionary (.json) — offline translation works even without internet. Format: list of {th, en, tl, ph, note}.",
+    dictImportBtn: "Import dictionary (.json)",
     streakReminderNote: "Turning this on asks for notification permission so we can remind you daily.",
     streakReminderOn: "Reminder on — you'll get a notification when you haven't studied yet.",
     streakReminderDenied: "Notifications are blocked — enable them in browser settings.",
@@ -7030,6 +7262,89 @@ if(testTtsBtn){
     testTtsBtn.textContent = oldLabel;
   });
 }
+
+let audioPackRunning = false;
+const audioPackBtn = document.getElementById("audioPackBtn");
+if(audioPackBtn){
+  audioPackBtn.addEventListener("click", async ()=>{
+    if(audioPackRunning) return;
+    sfxClick();
+    const items = [];
+    const seen = new Set();
+    allPhrases().concat(extraOfflinePhrases()).concat(window.JTT_DICTIONARY || []).forEach(p=>{
+      if(p.th && !seen.has(p.th)){ seen.add(p.th); items.push(p.th); }
+    });
+    try{
+      (window.JTT_NPC || []).forEach(q=>{
+        ((q && q.vocab_unlocks) || []).forEach(v=>{
+          const t = v && v.thai;
+          if(t && !seen.has(t)){ seen.add(t); items.push(t); }
+        });
+        ((q && q.steps) || []).forEach(s=>{
+          const t = s && s.npc_line && s.npc_line.thai;
+          if(t && !seen.has(t)){ seen.add(t); items.push(t); }
+        });
+      });
+    }catch(_){ }
+    if(!items.length){ toast("Walang mai-cache na phrases."); return; }
+    const estChars = items.reduce((a, t)=>a + t.length, 0);
+    if(!window.confirm("I-dodownload ang audio ng " + items.length + " phrases/words (phrasebook + dictionary + NPC \u2014 \u2248" + estChars + " ElevenLabs chars/credits). Tuloy?")) return;
+    audioPackRunning = true;
+    const status = document.getElementById("audioPackStatus");
+    const voiceId = getTtsVoiceId();
+    let ok = 0;
+    for(let i = 0; i < items.length; i++){
+      if(navigator.onLine === false){
+        status.textContent = "Offline — naitigil. (" + ok + "/" + items.length + " naka-cache)";
+        audioPackRunning = false;
+        return;
+      }
+      try{
+        const b = await window.jttTtsCache.get(items[i], voiceId);
+        if(!b){
+          const r = await fetchT(API_PROXY_URL + "/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: items[i], voice_id: voiceId || undefined })
+          }, 20000);
+          if(r.ok){ await window.jttTtsCache.put(items[i], voiceId, await r.blob()); ok++; }
+          else if(r.status === 401 || r.status === 402 || r.status === 403){
+            status.textContent = "ElevenLabs quota/permission (" + r.status + ") — naka-cache ang " + ok + "/" + items.length + ".";
+            sfxError();
+            audioPackRunning = false;
+            return;
+          }
+        } else { ok++; }
+      }catch(_){ }
+      status.textContent = "Nai-cache: " + (i + 1) + " / " + items.length + "\u2026";
+      await new Promise(res=>setTimeout(res, 200));
+    }
+    status.textContent = "Tapos! " + ok + "/" + items.length + " naka-cache — offline audio pack ready \ud83c\udfa7";
+    sfxSuccess();
+    audioPackRunning = false;
+  });
+}
+
+const dictFileInput = document.getElementById("dictFileInput");
+const dictImportBtn = document.getElementById("dictImportBtn");
+if(dictImportBtn && dictFileInput){
+  dictImportBtn.addEventListener("click", ()=>{ sfxClick(); dictFileInput.click(); });
+  dictFileInput.addEventListener("change", async ()=>{
+    const f = dictFileInput.files && dictFileInput.files[0];
+    if(!f) return;
+    try{
+      const arr = JSON.parse(await f.text());
+      const n = await dictImportArray(arr);
+      toast("Nai-import: " + n + " entries — upgraded ang offline dictionary! \ud83d\udcda");
+      sfxSuccess();
+    }catch(err){
+      toast("Hindi na-import: " + (err.message || "invalid JSON"));
+      sfxError();
+    }
+    dictFileInput.value = "";
+  });
+}
+dictLoadImported();
 
 window.__jttReady = true;
 if("serviceWorker" in navigator){
