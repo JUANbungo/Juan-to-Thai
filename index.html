@@ -1213,6 +1213,12 @@
       <input type="file" id="restoreFileInput" accept="application/json,.json" hidden aria-label="Restore backup file">
     </div>
 
+    <div class="section-label" data-i18n="apkTitle">📲 Android app (APK)</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <a class="btn btn-ghost btn-sm" id="apkDownloadBtn" href="./apk/JuanToThai-v8.42.apk" download style="text-decoration:none"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="apkDownloadBtn">Download Android APK (v8.42)</span></a>
+      <p class="muted" style="margin:2px 0 0;font-size:.72rem" data-i18n="apkNote">Android 7.0+ · I-enable ang "Install unknown apps" para maka-install.</p>
+    </div>
+
     <div style="display:flex;gap:8px;margin-top:6px">
       <button class="btn btn-ghost btn-sm" id="settingsThemeRow" style="flex:1"><img src="./assets/ui/icons/ic_palette.svg" alt="" class="ui-ico"><span data-i18n="setThemeRow">Theme</span></button>
       <button class="btn btn-ghost btn-sm" id="settingsExitRow" style="flex:1"><img src="./assets/ui/icons/ic_exit.svg" alt="" class="ui-ico"><span data-i18n="setExitRow">Exit</span></button>
@@ -6625,6 +6631,9 @@ const I18N = {
     mvLb: "Ranks",
     acctTitle: "Account & Friends",
     guestMsg: "Sign in with Google to unlock the AI Voice Tutor, Marathon Quiz, and Friends Leaderboard \u2014 and sync your XP across devices.",
+    apkTitle: "📲 Android app (APK)",
+    apkDownloadBtn: "I-download ang Android APK (v8.42)",
+    apkNote: "Android 7.0+ · I-enable ang \"Install unknown apps\" para maka-install.",
     lockTitle: "Naka-lock ito",
     lockMsg: "Sign in with Google to unlock this feature and sync your progress across devices.",
     continueGoogle: "Continue with Google",
@@ -6777,6 +6786,9 @@ const I18N = {
     mvLb: "Ranks",
     acctTitle: "Account & Friends",
     guestMsg: "Sign in with Google to unlock the AI Voice Tutor, Marathon Quiz, and Friends Leaderboard \u2014 and sync your XP across devices.",
+    apkTitle: "📲 Android app (APK)",
+    apkDownloadBtn: "Download Android APK (v8.42)",
+    apkNote: "Android 7.0+ · Enable \"Install unknown apps\" to install.",
     lockTitle: "Locked feature",
     lockMsg: "Sign in with Google to unlock this feature and sync your progress across devices.",
     continueGoogle: "Continue with Google",
@@ -6929,6 +6941,9 @@ const I18N = {
     mvLb: "\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A",
     acctTitle: "\u0E1A\u0E31\u0E0D\u0E0A\u0E35 & \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19",
     guestMsg: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E49\u0E27\u0E22 Google \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01 AI Voice Tutor, Marathon Quiz \u0E41\u0E25\u0E30\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A \u0E41\u0E25\u0E30\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E02\u0E49\u0E32\u0E21\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C",
+    apkTitle: "\ud83d\udcf2 \u0E41\u0E2D\u0E1B Android (APK)",
+    apkDownloadBtn: "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14 APK \u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A Android (v8.42)",
+    apkNote: "Android 7.0+ · \u0E40\u0E1B\u0E34\u0E14 'Install unknown apps' \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07",
     lockTitle: "\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E25\u0E47\u0E2D\u0E01",
     lockMsg: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A\u0E14\u0E49\u0E27\u0E22 Google \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E41\u0E25\u0E30\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E02\u0E49\u0E32\u0E21\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C",
     continueGoogle: "\u0E14\u0E33\u0E40\u0E19\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E14\u0E49\u0E27\u0E22 Google",
