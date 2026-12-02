@@ -1253,7 +1253,7 @@
     <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:4px 0"><input type="checkbox" id="streetToggle"> <span data-i18n="streetTalk">&#129331; Street Talk register (casual spoken Thai)</span></label>
 
     <div class="howto" style="display:none">
-      <b>Translation engine:</b> ① <b>Gemini AI</b> via our secure cloud proxy (no API key needed — automatic!)
+      <b>Translation engine:</b> ① <b>Fast neural MT</b> for short phrases via our secure cloud proxy → ② <b>Gemini AI</b> for long sentences and AI nuance (no API key needed — automatic!)
       → ② <b>MyMemory</b> (fallback if the proxy is unreachable) → ③ <b>Offline dictionary</b> (works with no internet).
       Thai audio uses <b>ElevenLabs (Mali voice)</b> via the same proxy, with your browser voice as automatic fallback.
     </div>
@@ -1754,6 +1754,34 @@ async function azureTranslate(text, from, to){
   return { text: out, translit: "", pinoy: "", note: "", ms: Date.now() - aT0 };
 }
 
+const GTX_LANG = { tl: "tl", en: "en", th: "th" };
+async function googleMTTranslate(text, from, to){
+  const xT0 = Date.now();
+  if(navigator.onLine === false){ const e = new Error("offline"); e.kind = "network"; throw e; }
+  const s = GTX_LANG[SHORT_LANG[from === "auto" ? guessSourceLang(text) : from]];
+  const t = GTX_LANG[SHORT_LANG[to]];
+  if(!s || !t || s === t){ const e = new Error("unsupported pair"); e.kind = "api"; throw e; }
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/gtx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 2000), from: s, to: t })
+    }, 6000);
+  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  if(res.status === 404 || res.status === 401 || res.status === 403){
+    tierBackoff.gtx = Date.now() + 10 * 60 * 1000;
+    const e = new Error("Fast tier not configured"); e.kind = "http"; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error("Fast translate error " + res.status); e.kind = "http"; e.status = res.status; throw e; }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){ const e = new Error("bad json"); e.kind = "badjson"; throw e; }
+  const out = (json && typeof json.translation === "string") ? json.translation : "";
+  if(!out){ const e = new Error("empty translation"); e.kind = "api"; throw e; }
+  return { text: out, translit: "", pinoy: "", note: "", ms: Date.now() - xT0 };
+}
+
 async function geminiTranslate(text, from, to){
   const gT0 = Date.now();
   const srcName = { tl:"Tagalog", en:"English", th:"Thai" }[SHORT_LANG[from]] || "auto-detect";
@@ -1896,7 +1924,7 @@ function transCachePersist(){
     localStorage.setItem(TRANS_CACHE_LS_KEY, JSON.stringify(Array.from(transCache.entries()).slice(-TRANS_CACHE_MAX)));
   }catch(e){ }
 }
-const tierBackoff = { azure: 0, gemini: 0, mymemory: 0 };
+const tierBackoff = { azure: 0, gtx: 0, gemini: 0, mymemory: 0 };
 const TIER_BACKOFF_MS = 5 * 60 * 1000;
 function tierBlocked(t){ return Date.now() < tierBackoff[t]; }
 function noteQuotaBackoff(t, err){
@@ -1912,35 +1940,21 @@ async function translateHybrid(text, from, to){
   const online = navigator.onLine !== false;
   if(!online) jttOfflineNotice();
   let lastErr = null;
-  if(online && !tierBlocked("azure")){
+  const tierFn = { azure: azureTranslate, gtx: googleMTTranslate, gemini: geminiTranslate, mymemory: myMemoryTranslate };
+  const fastFirst = text.length <= 120;
+  const tierOrder = fastFirst
+    ? ["azure", "gtx", "gemini", "mymemory"]
+    : ["gemini", "azure", "gtx", "mymemory"];
+  for(const tier of tierOrder){
+    if(!online || tierBlocked(tier)) continue;
     try{
-      const a = await azureTranslate(text, from, to);
-      a.engine = "azure";
-      transCache.set(ck, a);
+      const r = await tierFn[tier](text, from, to);
+      r.engine = tier;
+      transCache.set(ck, r);
       if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
       transCachePersist();
-      return a;
-    }catch(err){ lastErr = err; noteQuotaBackoff("azure", err); }
-  }
-  if(online && !tierBlocked("gemini")){
-    try{
-      const g = await geminiTranslate(text, from, to);
-      g.engine = "gemini";
-      transCache.set(ck, g);
-      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
-      transCachePersist();
-      return g;
-    }catch(err){ lastErr = err; noteQuotaBackoff("gemini", err); }
-  }
-  if(online && !tierBlocked("mymemory")){
-    try{
-      const m = await myMemoryTranslate(text, from, to);
-      m.engine = "mymemory";
-      transCache.set(ck, m);
-      if(transCache.size > TRANS_CACHE_MAX) transCache.delete(transCache.keys().next().value);
-      transCachePersist();
-      return m;
-    }catch(err){ lastErr = err; noteQuotaBackoff("mymemory", err); }
+      return r;
+    }catch(err){ lastErr = err; noteQuotaBackoff(tier, err); }
   }
   if(!lastErr){
     lastErr = new Error(online ? "quota" : "offline");
@@ -2515,7 +2529,7 @@ function transPrefetchRun(){
   const text = srcInput.value.trim();
   if(!text || text.length > 300) return;
   if(navigator.onLine === false) return;
-  if(tierBlocked("azure") && tierBlocked("gemini") && tierBlocked("mymemory")) return;
+  if(tierBlocked("azure") && tierBlocked("gtx") && tierBlocked("gemini") && tierBlocked("mymemory")) return;
   const from = srcSel.value;
   const to = tgtSel.value;
   if(!from || !to || from === to) return;
@@ -2746,7 +2760,9 @@ function renderOutput(res, mode, matched){
   const faved = isThai ? isFaved(res.primary.text) : false;
   const engine = res.engine || (mode === "live" ? "mymemory" : "offline");
   const latTag = res.cached ? " · cached" : (res.ms ? " · " + (res.ms / 1000).toFixed(1) + "s" : "");
-  const badge = engine === "azure"
+  const badge = engine === "gtx"
+    ? '<span class="badge badge-live">⚡ Fast' + latTag + '</span>'
+    : engine === "azure"
     ? '<span class="badge badge-live">⚡ Fast (Azure)' + latTag + '</span>'
     : engine === "gemini"
     ? '<span class="badge badge-live">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' Gemini AI' + latTag + '</span>'
@@ -4018,7 +4034,9 @@ function renderScanOutput(original, results){
       return;
     }
     const langName = LANG_NAMES[r.lang] || r.lang;
-    const badge = r.engine === "azure"
+    const badge = r.engine === "gtx"
+      ? '<span class="badge badge-live">⚡ Fast</span>'
+      : r.engine === "azure"
       ? '<span class="badge badge-live">⚡ Fast (Azure)</span>'
       : r.engine === "gemini"
       ? '<span class="badge badge-live">\u2728 Gemini AI</span>'
