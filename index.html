@@ -349,6 +349,38 @@
     position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;
     font-size:.78rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);
   }
+  /* --- Context-Aware Camera Scan (Gemini Vision) --- */
+  .scan-laser{
+    position:absolute;left:6%;right:6%;height:3px;border-radius:3px;top:14%;z-index:3;
+    background:linear-gradient(90deg,rgba(90,220,120,0),#7be07b 22%,#c8f7c8 50%,#7be07b 78%,rgba(90,220,120,0));
+    box-shadow:0 0 10px rgba(123,224,123,.95),0 0 26px rgba(79,138,75,.55);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .scan-viewport.scanning .scan-laser{opacity:1;animation:scanLaserSweep 1.8s ease-in-out infinite}
+  @keyframes scanLaserSweep{0%{top:14%}50%{top:84%}100%{top:14%}}
+  .vision-preview{
+    position:relative;border-radius:14px;overflow:hidden;margin-top:12px;cursor:zoom-in;
+    border:1.5px solid var(--line);background:var(--card);
+  }
+  .vision-preview img{display:block;width:42%;max-width:240px;max-height:190px;object-fit:cover;margin:0 auto;transition:width .25s ease,max-width .25s ease,max-height .25s ease}
+  .vision-preview.zoom{cursor:zoom-out}
+  .vision-preview.zoom img{width:100%;max-width:none;max-height:none}
+  .vision-tap-hint{
+    position:absolute;top:8px;right:8px;font-size:.68rem;pointer-events:none;
+    background:rgba(15,15,15,.55);color:#fff;border:none;backdrop-filter:blur(3px);
+  }
+  .vision-preview.zoom .vision-tap-hint{display:none}
+  .vision-head{margin-top:12px}
+  .vision-entry{
+    border-radius:14px;padding:12px 14px;margin-top:12px;
+    border:1.5px solid var(--line);background:var(--surface-warm);
+  }
+  .vision-entry .ve-thai{font-size:1.45rem;line-height:1.35;color:var(--thai-ink);font-family:'Noto Sans Thai','Inter',sans-serif;word-break:break-word}
+  .vision-entry .ve-translit{font-size:.85rem;color:var(--ink-soft);margin-top:4px}
+  .vision-entry .ve-trans{margin-top:7px;font-size:1.05rem;font-weight:600;color:var(--ink);line-height:1.4}
+  .vision-entry .ve-trans .ve-lang{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--primary);display:block;margin-bottom:1px}
+  .vision-entry .ve-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .vision-status{margin-top:10px}
 
   @media(min-width:640px){
     main{padding:20px 20px 0}
@@ -907,6 +939,7 @@
       <div class="scan-viewport" id="scanViewport">
         <video id="scanVideo" playsinline muted></video>
         <div class="scan-frame"></div>
+        <div class="scan-laser"></div>
         <div class="scan-hint" id="scanHint">Camera is off</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
@@ -916,6 +949,14 @@
       <button class="btn btn-ghost" id="camStopBtn" style="width:100%;margin-top:9px;display:none"><img src="./assets/ui/icons/ic_close.svg" alt="" class="ui-ico"><span data-i18n="camStop">Stop camera</span></button>
       <button class="btn btn-ghost" id="uploadPhotoBtn" style="width:100%;margin-top:9px"><img src="./assets/ui/icons/ic_upload.svg" alt="" class="ui-ico"><span data-i18n="uploadPhoto">Upload photo</span></button>
       <input type="file" id="scanFileInput" accept="image/*" hidden style="display:none">
+      <div class="section-label" style="margin-top:12px" data-i18n="scanModeLabel">Scan mode</div>
+      <div class="seg" id="scanModeSeg" style="margin-bottom:4px">
+        <button data-mode="auto" class="on"><span data-i18n="scanModeAuto">✨ Auto</span></button>
+        <button data-mode="menu"><span data-i18n="scanModeMenu">🍜 Menu</span></button>
+        <button data-mode="sign"><span data-i18n="scanModeSign">🪧 Sign</span></button>
+        <button data-mode="label"><span data-i18n="scanModeLabel2">🧴 Label</span></button>
+      </div>
+      <p class="muted" style="font-size:.74rem;margin:2px 0 0" data-i18n="scanModeNote">Auto = kahit anong image. Menu = pagkain/allergens. Sign = rules/directions. Label = produkto/paggamit.</p>
       <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="scanBtn">Scan text</span></button>
       <div class="progress-bar" id="scanProgressWrap" style="display:none;margin-top:12px"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="muted" id="scanStatus" style="margin-top:8px"></div>
@@ -3458,13 +3499,13 @@ function voiceFor(lang){
 }
 
 /* ============================================================
-   SCAN — camera OCR (Tesseract.js) + translate
+   SCAN — context-aware camera scan (Gemini Vision) + translate
    ============================================================ */
 let camStream = null;
 let camFacing = "environment";
 let scanTarget = "tl_PH";
 let scanSource = "th_TH";
-let tessPromise = null;
+let scanMode = "auto";
 
 const scanVideo = document.getElementById("scanVideo");
 const scanTextInput = document.getElementById("scanText");
@@ -3487,22 +3528,15 @@ function scanViewOpened(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     setScanStatus("Camera is not available here (needs HTTPS, e.g. GitHub Pages). Use manual paste below. 📋");
   }
-  loadTesseract().catch(()=>{});
 }
 
-function loadTesseract(){
-  if(window.Tesseract) return Promise.resolve();
-  if(!tessPromise){
-    tessPromise = new Promise((resolve, reject)=>{
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-      s.onload = ()=>resolve();
-      s.onerror = ()=>{ tessPromise = null; reject(new Error("OCR engine failed to load (no internet?)")); };
-      document.head.appendChild(s);
-    });
-  }
-  return tessPromise;
-}
+document.getElementById("scanModeSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-mode]");
+  if(!b) return;
+  scanMode = b.dataset.mode;
+  sfxClick();
+  document.querySelectorAll("#scanModeSeg button").forEach(x=>x.classList.toggle("on", x === b));
+});
 
 function camOn(on){
   const startBtn = document.getElementById("camStartBtn");
@@ -3597,7 +3631,7 @@ document.getElementById("scanFileInput").addEventListener("change", (e)=>{
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       sfxClick();
-      await ocrFromCanvas(canvas);
+      analyzeScanCanvas(canvas);
     }catch(err){
       URL.revokeObjectURL(url);
       setScanProgress(0, "");
@@ -3628,58 +3662,224 @@ async function scanImage(){
   canvas.height = Math.round(sh * scale);
   const ctx = canvas.getContext("2d");
   ctx.drawImage(scanVideo, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  preprocessForOcr(ctx, canvas.width, canvas.height);
-  await ocrFromCanvas(canvas);
+  analyzeScanCanvas(canvas);
 }
-function preprocessForOcr(ctx, w, h){
-  try{
-    const img = ctx.getImageData(0, 0, w, h);
-    const d = img.data;
-    let min = 255, max = 0;
-    for(let i = 0; i < d.length; i += 64){
-      const g = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
-      if(g < min) min = g;
-      if(g > max) max = g;
+/* --- Gemini Vision pipeline (replaces Tesseract.js OCR) --- */
+const SCAN_VISION_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    item_type: { type: "STRING" },
+    summary: { type: "STRING" },
+    entries: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          original_text: { type: "STRING" },
+          romanization: { type: "STRING" },
+          pinoy_phonetics: { type: "STRING" },
+          translation_tl: { type: "STRING" },
+          translation_en: { type: "STRING" },
+          context_note: { type: "STRING" }
+        },
+        required: ["original_text", "translation_tl", "translation_en"]
+      }
     }
-    const k = 255 / Math.max(40, max - min);
-    for(let i = 0; i < d.length; i += 4){
-      const g = Math.max(0, Math.min(255, ((d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) - min) * k));
-      d[i] = d[i+1] = d[i+2] = g;
-      d[i+3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }catch(e){}
+  },
+  required: ["item_type", "summary", "entries"]
+};
+function scanModePrompt(mode){
+  const base =
+    "You are a Thai language cultural guide helping Filipino travelers in Thailand. " +
+    "Read ALL visible text in the image accurately — Thai or English — including stylized fonts, menu boards, curved bottles, small labels, or handwriting. " +
+    "For every important phrase, produce one entry with the original text, its romanization, a natural Tagalog translation (translation_tl), a natural English translation (translation_en), and pinoy_phonetics (how a Filipino would naturally pronounce it). " +
+    "Write each context_note in natural conversational Tagalog (add English in parentheses for key terms when helpful). " +
+    "Return up to 8 key entries, most important first. " +
+    "If the image is blurry, unreadable, or has no text at all, set item_type to \"unreadable\", return an empty entries array, and explain in summary what went wrong (mas malapit, mas magandang ilaw, o walang text).";
+  const per = {
+    auto: "The user selected AUTO mode: auto-detect what the image is (menu, street sign, product label, poster, storefront, etc.), set item_type accordingly, and make each context_note the single most helpful cultural or practical tip for a Filipino traveler.",
+    menu: "The user selected MENU/FOOD mode: this is likely a Thai menu or food item. For each dish explain the ingredients, the spice level (mai phet / phet nit noi / phet mak), whether it contains pork or is halal-friendly, possible peanut or other allergens, and how to order it. Set item_type to \"menu\" or \"food product\".",
+    sign: "The user selected STREET SIGN mode: this is likely a Thai street sign, warning sign, or directional sign. For each entry explain the rule, warning, direction, or cultural etiquette it conveys (e.g., remove shoes, no smoking, temple dress code, respect for royalty). Set item_type to \"street sign\" or \"signage\".",
+    label: "The user selected PRODUCT LABEL mode: this is likely a Thai product label (snack, drink, cosmetic, or medicine). For each entry explain what the product is, how to use it, and its key ingredients or warnings. Set item_type to \"product label\"."
+  };
+  return base + " " + (per[mode] || per.auto);
 }
 
-async function ocrFromCanvas(canvas){
-  setScanProgress(0.05, "Loading OCR engine… (unang beses: ~10-15 MB download)");
-  try{
-    await loadTesseract();
-    const result = await Tesseract.recognize(canvas, scanSource === "en_US" ? "eng" : "tha+eng", {
-      logger: m=>{
-        if(m.status === "recognizing text"){
-          setScanProgress(m.progress, "Reading text… " + Math.round(m.progress * 100) + "%");
-        } else if(m.status && m.progress !== undefined && m.progress > 0 && m.status !== "recognizing text"){
-          setScanProgress(Math.min(0.4, m.progress * 0.4), m.status + "…");
-        }
-      }
-    });
-    const text = (result.data.text || "").replace(/\s*\n\s*/g, " ").replace(/\s+/g, " ").trim();
-    if(!text){
-      sfxError();
-      setScanProgress(0, "");
-      setScanStatus("Walang nabasang teksto — lumapit pa, maganda ang ilaw, o i-type manually. 💡");
-      return;
-    }
-    scanTextInput.value = text;
-    setScanProgress(1, "Scan complete ✅");
-    sfxSuccess();
-    scanTranslate();
-  }catch(err){
+function analyzeScanCanvas(canvas){
+  if(!navigator.onLine){
     sfxError();
     setScanProgress(0, "");
-    setScanStatus("OCR failed: " + err.message + " — i-type o i-paste na lang ang text sa baba.");
+    setScanStatus("Offline — hindi available ang Vision AI ngayon. I-type o i-paste na lang ang text sa baba. 📋");
+    toast(TL("offlineToast"));
+    return;
   }
+  const maxDim = 1024;
+  const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(canvas.width * scale));
+  c.height = Math.max(1, Math.round(canvas.height * scale));
+  c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL("image/jpeg", 0.75);
+  const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
+  visionAnalyze(b64, dataUrl);
+}
+
+async function visionAnalyze(b64, dataUrl){
+  const vp = document.getElementById("scanViewport");
+  if(vp) vp.classList.add("scanning");
+  setScanProgress(0.15, "Binabasa ng Vision AI ang image… ✨");
+  const body = {
+    contents: [{ parts: [
+      { inlineData: { mimeType: "image/jpeg", data: b64 } },
+      { text: scanModePrompt(scanMode) }
+    ]}],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: "application/json",
+      responseSchema: SCAN_VISION_SCHEMA
+    }
+  };
+  let res;
+  try{
+    res = await fetchT(API_PROXY_URL + "/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }, 25000);
+  }catch(err){
+    if(vp) vp.classList.remove("scanning");
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Hindi naabot ang Vision AI (network error/timeout) — subukan ulit, o i-type manually sa baba.");
+    return;
+  }
+  if(vp) vp.classList.remove("scanning");
+  if(res.status === 429){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Quota exceeded (429) — masyadong mabilis ang mga scan. Sandali lang tapos i-try ulit. 🙏");
+    return;
+  }
+  if(!res.ok){
+    let detail = "";
+    try{ const j = await res.json(); detail = (j.error && j.error.message) || ""; }catch(_){}
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Vision AI error " + res.status + (detail ? ": " + detail : "") + " — i-type o i-paste na lang ang text sa baba.");
+    return;
+  }
+  let json;
+  try{ json = await res.json(); }
+  catch(_){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Sira ang sagot ng Vision AI (bad JSON) — subukan ulit.");
+    return;
+  }
+  let raw = "";
+  try{ raw = json.candidates[0].content.parts[0].text || ""; }catch(_){}
+  let data = null;
+  try{ data = JSON.parse(raw); }
+  catch(_){
+    const mt = raw.match(/\{[\s\S]*\}/);
+    if(mt){ try{ data = JSON.parse(mt[0]); }catch(__){} }
+  }
+  if(!data || !Array.isArray(data.entries)){
+    setScanProgress(0, "");
+    sfxError();
+    setScanStatus("Hindi mabasa ng Vision AI ang image — lumapit pa o maganda ang ilaw, tapos i-scan ulit. 💡");
+    return;
+  }
+  setScanProgress(1, "Scan complete ✅");
+  sfxSuccess();
+  renderVisionOutput(data, dataUrl);
+}
+
+function renderVisionOutput(data, dataUrl){
+  const area = document.getElementById("scanOutput");
+  if(!area) return;
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  let html = "";
+  if(dataUrl){
+    html += '<div class="vision-preview" id="visionPreview">' +
+      '<img src="' + esc(dataUrl) + '" alt="Captured scan">' +
+      '<span class="chip-btn vision-tap-hint">🔍 Tap to zoom</span>' +
+      '</div>';
+  }
+  html += '<div class="vision-head"><div class="out-head"><span class="out-lang">✨ Vision AI' +
+    (data.item_type ? ' <span class="badge badge-live">' + esc(data.item_type) + '</span>' : "") +
+    '</span></div>' +
+    (data.summary ? '<p class="muted" style="margin:4px 0 0">' + esc(data.summary) + '</p>' : "") + '</div>';
+  if(!entries.length){
+    html += '<div class="banner banner-warn" style="margin-top:10px"><span>⚠️</span><span>Walang nabasang entry — subukan ulit na mas malapit at maganda ang ilaw, o i-type manually sa baba.</span></div>';
+  }
+  entries.forEach((e, i) => {
+    const th = e.original_text || "";
+    const rom = e.romanization || "";
+    const pin = e.pinoy_phonetics || "";
+    const tl = e.translation_tl || "";
+    const en = e.translation_en || "";
+    const note = e.context_note || "";
+    const localTrans = scanTarget === "en_US" ? en : (tl || en);
+    html += '<div class="vision-entry">' +
+      '<div class="ve-thai">' + esc(th) + '</div>' +
+      (rom && !state.hideRoman ? '<div class="ve-translit">' + uiIcon("ic_speaker", "ui-ico-sm") + ' <i>' + esc(rom) + '</i></div>' : "") +
+      (pin && state.pinoy ? '<div class="ve-translit"><i>🇵🇭 ' + esc(pin) + '</i></div>' : "");
+    if(scanTarget === "both"){
+      if(tl) html += '<div class="ve-trans"><span class="ve-lang">Tagalog</span>' + esc(tl) + '</div>';
+      if(en) html += '<div class="ve-trans"><span class="ve-lang">English</span>' + esc(en) + '</div>';
+    } else if(scanTarget === "en_US"){
+      if(en) html += '<div class="ve-trans">' + esc(en) + '</div>';
+    } else if(tl){
+      html += '<div class="ve-trans">' + esc(tl) + '</div>';
+    }
+    if(note){
+      html += '<div class="p-note">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(note) + '</div>';
+    }
+    html += '<div class="ve-actions">' +
+      '<button class="chip-btn" data-vvoice="' + esc(th) + '">' + uiIcon("ic_speaker", "ui-ico-sm") + ' Normal</button>' +
+      '<button class="chip-btn" data-vslow="' + esc(th) + '">' + uiIcon("ic_slow", "ui-ico-sm") + ' Slow 0.75x</button>' +
+      '<button class="chip-btn" data-vcopy="' + esc(th) + '">' + uiIcon("ic_copy", "ui-ico-sm") + ' Copy</button>' +
+      (th ? '<button class="chip-btn" data-vlocal="' + esc(th) + '" data-vtrans="' + esc(localTrans) + '">' + uiIcon("ic_phone", "ui-ico-sm") + ' Show Local</button>' : "") +
+      (th ? '<button class="chip-btn" data-vdeck="' + esc(th) + '" data-vrom="' + esc(rom) + '" data-ven="' + esc(en) + '" data-vtl="' + esc(tl) + '">' + uiIcon("ic_deck", "ui-ico-sm") + ' Study Deck</button>' : "") +
+      '</div></div>';
+  });
+  const joined = entries.map(e => (e.original_text || "").trim()).filter(Boolean).join("\n");
+  if(joined && scanTextInput) scanTextInput.value = joined;
+  html += '<button class="btn btn-ghost btn-sm" id="sendToTranslator" style="width:100%;margin-top:10px">↗ Open in Translator</button>';
+  area.innerHTML = html;
+  const prev = area.querySelector("#visionPreview");
+  if(prev) prev.addEventListener("click", ()=>{ sfxClick(); prev.classList.toggle("zoom"); });
+  area.querySelectorAll("[data-vvoice]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    speak(b.dataset.vvoice, 1.0, "th-TH");
+  }));
+  area.querySelectorAll("[data-vslow]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    speak(b.dataset.vslow, 0.75, "th-TH");
+  }));
+  area.querySelectorAll("[data-vcopy]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    copyToClipboard(b.dataset.vcopy);
+  }));
+  area.querySelectorAll("[data-vlocal]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    openShowLocal(b.dataset.vlocal, b.dataset.vtrans);
+  }));
+  area.querySelectorAll("[data-vdeck]").forEach(b=>b.addEventListener("click", ()=>{
+    sfxClick();
+    addToStudyDeck(b.dataset.vdeck, b.dataset.vrom, b.dataset.ven, b.dataset.vtl);
+  }));
+  const st = document.getElementById("sendToTranslator");
+  if(st) st.addEventListener("click", ()=>{
+    sfxClick();
+    srcInput.value = joined.slice(0, 500);
+    srcSel.value = scanSource;
+    tgtSel.value = scanTarget === "both" ? "tl_PH" : scanTarget;
+    renderPoliteness();
+    document.querySelector('nav.bottom button[data-view="translate"]').click();
+    toast(TL("tSentTranslator"));
+  });
 }
 
 async function scanTranslate(){
@@ -6183,6 +6383,12 @@ const I18N = {
     tabFaves: "Favorites",
     clearRecent: "Clear Recent (naka-save ang favorites)",
     scanTitle: "I-scan ang Thai Text",
+    scanModeLabel: "Scan mode",
+    scanModeAuto: "✨ Auto",
+    scanModeMenu: "🍜 Menu",
+    scanModeSign: "🪧 Sign",
+    scanModeLabel2: "🧴 Label",
+    scanModeNote: "Auto = kahit anong image. Menu = pagkain/allergens. Sign = rules/directions. Label = produkto/paggamit.",
     scanDesc: "I-tutok ang camera sa Thai text \u2014 signage, menu, label \u2014 tapos i-scan para i-translate. Puwedeng i-paste o i-type ang text nang manual sa baba.",
     camStart: "I-on ang camera",
     camFlip: "Palit camera",
@@ -6323,6 +6529,12 @@ const I18N = {
     tabFaves: "Favorites",
     clearRecent: "Clear Recent (keeps favorites)",
     scanTitle: "Scan Thai Text",
+    scanModeLabel: "Scan mode",
+    scanModeAuto: "✨ Auto",
+    scanModeMenu: "🍜 Menu",
+    scanModeSign: "🪧 Sign",
+    scanModeLabel2: "🧴 Label",
+    scanModeNote: "Auto = anything. Menu = dishes, allergens, how to order. Sign = rules, warnings, directions. Label = product info and usage.",
     scanDesc: "Point your camera at Thai text \u2014 signage, menus, labels \u2014 then scan to translate. You can also paste or type text manually below.",
     camStart: "Start camera",
     camFlip: "Flip camera",
