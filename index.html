@@ -1240,6 +1240,18 @@
     <p class="muted" style="margin-top:4px;font-size:.72rem"><span data-i18n="voiceLabNote1">Libre: gumawa ng voice sa</span> <a href="https://elevenlabs.io/app/voice-lab" target="_blank" rel="noopener">elevenlabs.io/app/voice-lab</a> <span data-i18n="voiceLabNote2">→ Save to My Voices → i-paste ang Voice ID dito. Blank = default (Mali).</span></p>
     </div>
 
+    <div class="section-label" data-i18n="audioPackTitle">🎧 Offline audio pack</div>
+    <button class="btn btn-ghost btn-sm" id="audioPackBtn" style="width:100%"><span data-i18n="audioPackBtn">Pre-cache phrasebook audio (offline pack)</span></button>
+    <p class="muted" id="audioPackStatus" style="margin-top:4px;font-size:.72rem"></p>
+
+    <div class="section-label" data-i18n="dictPackTitle">📚 Offline dictionary pack</div>
+    <p class="muted" style="font-size:.76rem;margin:2px 0 6px" data-i18n="dictPackDesc">I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.</p>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-sm" id="dictImportBtn" style="flex:1"><span data-i18n="dictImportBtn">Import dictionary (.json)</span></button>
+      <span class="muted" id="dictCount" style="font-size:.75rem"></span>
+    </div>
+    <input type="file" id="dictFileInput" accept=".json,application/json" style="display:none">
+
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="poly-chip" data-g="male"><span data-i18n="chipMale">&#9794; Khrap (lalaki)</span></button>
@@ -2458,12 +2470,95 @@ function allPhrases(){
   return PHRASES.concat(EXTRA_PHRASES).concat(MORE_PHRASES).concat(state.saved);
 }
 
+let DICT_IMPORTED = [];
+function dictIdbOpen(){
+  if(dictIdbOpen._p) return dictIdbOpen._p;
+  dictIdbOpen._p = new Promise((resolve)=>{
+    try{
+      const rq = indexedDB.open("jtt-dict", 1);
+      rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore("entries"); }catch(_){} };
+      rq.onsuccess = ()=>resolve(rq.result);
+      rq.onerror = ()=>resolve(null);
+      rq.onblocked = ()=>resolve(null);
+    }catch(_){ resolve(null); }
+  });
+  return dictIdbOpen._p;
+}
+function dictEntryKey(e){
+  const th = norm(e.th || "");
+  if(th) return "th|" + th;
+  const en = norm(e.en || "");
+  if(en) return "en|" + en;
+  return "";
+}
+async function dictLoadImported(){
+  const db = await dictIdbOpen();
+  if(!db){ updateDictPackLabel(); return; }
+  DICT_IMPORTED = await new Promise((resolve)=>{
+    try{
+      const rq = db.transaction("entries", "readonly").objectStore("entries").getAll();
+      rq.onsuccess = ()=>resolve(rq.result || []);
+      rq.onerror = ()=>resolve([]);
+    }catch(_){ resolve([]); }
+  });
+  updateDictPackLabel();
+}
+async function dictImportArray(arr){
+  if(!Array.isArray(arr)) throw new Error("bad format");
+  const db = await dictIdbOpen();
+  if(!db) throw new Error("storage unavailable");
+  const cleaned = [];
+  const seen = new Set();
+  arr.forEach(e=>{
+    if(!e || typeof e !== "object" || !e.th || !String(e.th).trim()) return;
+    const entry = { th: String(e.th).trim(), en: String(e.en || "").slice(0, 300), tl: String(e.tl || "").slice(0, 300), ph: String(e.ph || "").slice(0, 300), note: String(e.note || "").slice(0, 500) };
+    const k = dictEntryKey(entry);
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    cleaned.push(entry);
+  });
+  if(!cleaned.length) throw new Error("no valid entries");
+  await new Promise((resolve, reject)=>{
+    try{
+      const tx = db.transaction("entries", "readwrite");
+      const store = tx.objectStore("entries");
+      cleaned.forEach(e=>{ store.put(e, dictEntryKey(e)); });
+      tx.oncomplete = ()=>resolve();
+      tx.onerror = ()=>reject(new Error("write failed"));
+      tx.onabort = ()=>reject(new Error("write failed"));
+    }catch(err){ reject(err); }
+  });
+  await dictLoadImported();
+  return cleaned.length;
+}
+function updateDictPackLabel(){
+  const el = document.getElementById("dictCount");
+  if(el) el.textContent = (DICT_IMPORTED.length ? DICT_IMPORTED.length + " imported" : "built-in") ;
+}
+function extraOfflinePhrases(){
+  const out = [];
+  try{
+    (window.JTT_SOUNDBOARD || []).forEach(cat=>{
+      (cat.phrases || []).forEach(p=>{
+        if(p && p.th) out.push({ id: "sb_" + ((p.en || p.th) + "").replace(/\s+/g, "_").slice(0, 40), cat: "soundboard", en: p.en || "", tl: p.tl || "", th: p.th, ph: p.roman || "", note: p.pinoy ? "Pinoy: " + p.pinoy : "" });
+      });
+    });
+    (window.JTT_CULTURE || []).forEach(c=>{
+      if(c && c.th){
+        const thMain = String(c.th).split("/").map(s=>s.trim()).filter(Boolean)[0] || c.th;
+        out.push({ id: "cul_" + (c.id || (c.title || "").slice(0, 20)), cat: "culture", en: c.title || c.filipino || "", tl: c.filipino || "", th: thMain, ph: c.th_roman || "", note: (c.body || "").slice(0, 140) });
+      }
+    });
+  }catch(_){ }
+  return out;
+}
 function offlineLookup(text){
   const n = norm(text);
   if(!n) return null;
   const isThai = THAI_RE.test(text);
   let best = null, bestScore = 0;
-  for(const p of allPhrases()){
+  const pool = allPhrases().concat(extraOfflinePhrases()).concat(DICT_IMPORTED);
+  for(const p of pool){
     const candidates = isThai ? [norm(p.th)] : [norm(p.en), norm(p.tl)];
     for(const cand of candidates){
       if(!cand) continue;
@@ -2821,6 +2916,44 @@ function renderOutput(res, mode, matched){
 function pickThaiVoice(){ return voiceFor("th-TH"); }
 const ttsBlobCache = new Map();
 let ttsAudioEl = null;
+window.jttTtsCache = (function(){
+  let dbp = null;
+  function open(){
+    if(dbp) return dbp;
+    dbp = new Promise((resolve)=>{
+      try{
+        const rq = indexedDB.open("jtt-audio", 1);
+        rq.onupgradeneeded = ()=>{ try{ rq.result.createObjectStore("audio"); }catch(_){} };
+        rq.onsuccess = ()=>resolve(rq.result);
+        rq.onerror = ()=>resolve(null);
+        rq.onblocked = ()=>resolve(null);
+      }catch(_){ resolve(null); }
+    });
+    return dbp;
+  }
+  function txKey(voiceId, text){ return (voiceId || "") + "|" + text; }
+  return {
+    async get(text, voiceId){
+      const db = await open();
+      if(!db) return null;
+      return new Promise((resolve)=>{
+        try{
+          const rq = db.transaction("audio", "readonly").objectStore("audio").get(txKey(voiceId, text));
+          rq.onsuccess = ()=>resolve(rq.result || null);
+          rq.onerror = ()=>resolve(null);
+        }catch(_){ resolve(null); }
+      });
+    },
+    async put(text, voiceId, blob){
+      const db = await open();
+      if(!db || !blob) return;
+      try{
+        const tx = db.transaction("audio", "readwrite");
+        tx.objectStore("audio").put(blob, txKey(voiceId, text));
+      }catch(_){ }
+    }
+  };
+})();
 function speak(text, rate, lang){
   const target = lang || (THAI_RE.test(text) ? "th-TH" : "en-US");
   if(target === "th-TH") return speakThai(text, rate);
@@ -6527,6 +6660,11 @@ const I18N = {
     feedGuestTitle: "Personal Journal mo ito (naka-save sa device mo)",
     feedCloudOff: "Mag-sign in para makita ang posts ng friends mo at makapag-share.",
     streakReminder: "🔥 Daily Streak Reminder",
+    audioPackTitle: "🎧 Offline audio pack",
+    audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    dictPackTitle: "📚 Offline dictionary pack",
+    dictPackDesc: "I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.",
+    dictImportBtn: "Import dictionary (.json)",
     streakReminderNote: "I-o-on nito ang notifications para maalala ka araw-araw.",
     streakReminderOn: "Naka-on ang reminder — may notification ka kapag di ka pa nag-aaral.",
     streakReminderDenied: "Naka-block ang notifications — i-enable sa browser settings.",
@@ -6674,6 +6812,11 @@ const I18N = {
     feedGuestTitle: "Your personal journal (saved on this device)",
     feedCloudOff: "Sign in to see your friends' posts and share your own.",
     streakReminder: "🔥 Daily Streak Reminder",
+    audioPackTitle: "🎧 Offline audio pack",
+    audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    dictPackTitle: "📚 Offline dictionary pack",
+    dictPackDesc: "Import a larger dictionary (.json) — offline translation works even without internet. Format: list of {th, en, tl, ph, note}.",
+    dictImportBtn: "Import dictionary (.json)",
     streakReminderNote: "Turning this on asks for notification permission so we can remind you daily.",
     streakReminderOn: "Reminder on — you'll get a notification when you haven't studied yet.",
     streakReminderDenied: "Notifications are blocked — enable them in browser settings.",
@@ -7096,6 +7239,77 @@ if(testTtsBtn){
     testTtsBtn.textContent = oldLabel;
   });
 }
+
+let audioPackRunning = false;
+const audioPackBtn = document.getElementById("audioPackBtn");
+if(audioPackBtn){
+  audioPackBtn.addEventListener("click", async ()=>{
+    if(audioPackRunning) return;
+    sfxClick();
+    const items = [];
+    const seen = new Set();
+    allPhrases().concat(extraOfflinePhrases()).forEach(p=>{
+      if(p.th && !seen.has(p.th)){ seen.add(p.th); items.push(p.th); }
+    });
+    if(!items.length){ toast("Walang mai-cache na phrases."); return; }
+    const estChars = items.reduce((a, t)=>a + t.length, 0);
+    if(!window.confirm("I-dodownload ang audio ng " + items.length + " phrases (\u2248" + estChars + " ElevenLabs chars/credits). Tuloy?")) return;
+    audioPackRunning = true;
+    const status = document.getElementById("audioPackStatus");
+    const voiceId = getTtsVoiceId();
+    let ok = 0;
+    for(let i = 0; i < items.length; i++){
+      if(navigator.onLine === false){
+        status.textContent = "Offline — naitigil. (" + ok + "/" + items.length + " naka-cache)";
+        audioPackRunning = false;
+        return;
+      }
+      try{
+        const b = await window.jttTtsCache.get(items[i], voiceId);
+        if(!b){
+          const r = await fetchT(API_PROXY_URL + "/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: items[i], voice_id: voiceId || undefined })
+          }, 20000);
+          if(r.ok){ await window.jttTtsCache.put(items[i], voiceId, await r.blob()); ok++; }
+          else if(r.status === 401 || r.status === 402 || r.status === 403){
+            status.textContent = "ElevenLabs quota/permission (" + r.status + ") — naka-cache ang " + ok + "/" + items.length + ".";
+            sfxError();
+            audioPackRunning = false;
+            return;
+          }
+        } else { ok++; }
+      }catch(_){ }
+      status.textContent = "Nai-cache: " + (i + 1) + " / " + items.length + "\u2026";
+      await new Promise(res=>setTimeout(res, 200));
+    }
+    status.textContent = "Tapos! " + ok + "/" + items.length + " naka-cache — offline audio pack ready \ud83c\udfa7";
+    sfxSuccess();
+    audioPackRunning = false;
+  });
+}
+
+const dictFileInput = document.getElementById("dictFileInput");
+const dictImportBtn = document.getElementById("dictImportBtn");
+if(dictImportBtn && dictFileInput){
+  dictImportBtn.addEventListener("click", ()=>{ sfxClick(); dictFileInput.click(); });
+  dictFileInput.addEventListener("change", async ()=>{
+    const f = dictFileInput.files && dictFileInput.files[0];
+    if(!f) return;
+    try{
+      const arr = JSON.parse(await f.text());
+      const n = await dictImportArray(arr);
+      toast("Nai-import: " + n + " entries — upgraded ang offline dictionary! \ud83d\udcda");
+      sfxSuccess();
+    }catch(err){
+      toast("Hindi na-import: " + (err.message || "invalid JSON"));
+      sfxError();
+    }
+    dictFileInput.value = "";
+  });
+}
+dictLoadImported();
 
 window.__jttReady = true;
 if("serviceWorker" in navigator){
