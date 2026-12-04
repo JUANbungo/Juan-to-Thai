@@ -1453,7 +1453,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 (function(){
-  var JTT_VERSION = "8.41";
+  var JTT_VERSION = "8.42";
   window.JTT_VERSION = JTT_VERSION;
   function setVer(){ var c = document.getElementById("verChip"); if(c) c.textContent = "v" + JTT_VERSION; }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setVer); else setVer();
@@ -1479,7 +1479,7 @@
       b = document.createElement("div");
       b.id = "jttFatal";
       b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#7c2d2d;color:#fff;border-radius:14px;padding:14px;font:14px/1.4 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)";
-      b.innerHTML = '<b>Nagka-error ang app.</b> Kung ayaw gumana ng mga buttons, i-tap ang button sa ibaba.<br><span style="opacity:.85;font-size:12px">' + String(msg).slice(0,180) + '</span>' +
+      b.innerHTML = '<b>Nagka-error ang app.</b> Kung ayaw gumana ng mga buttons, i-tap ang button sa ibaba.<br><span style="opacity:.85;font-size:12px">' + String(msg == null ? "" : msg).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;").slice(0,180) + '</span>' +
         '<button onclick="jttHardReset()" style="margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:#fff;color:#7c2d2d;font-weight:800;cursor:pointer">Reset App (clear cache)</button>';
       (document.body || document.documentElement).appendChild(b);
     }catch(e){}
@@ -1600,8 +1600,8 @@ const LS = {
 };
 const state = {
   apiKey: localStorage.getItem(LS.key) || "",
-  faves: new Set(JSON.parse(localStorage.getItem(LS.faves) || "[]")),
-  saved: JSON.parse(localStorage.getItem(LS.saved) || "[]"),
+  faves: new Set((function(){ try{ return JSON.parse(localStorage.getItem(LS.faves) || "[]"); }catch(e){ return []; } })()),
+  saved: (function(){ try{ return JSON.parse(localStorage.getItem(LS.saved) || "[]"); }catch(e){ return []; } })(),
   xp: parseInt(localStorage.getItem(LS.xp) || "0", 10),
   xpToday: parseInt(localStorage.getItem("jt_xp_today") || "0", 10),
   bestStreak: parseInt(localStorage.getItem(LS.best) || "0", 10),
@@ -1731,7 +1731,7 @@ function setModeBanner(kind, msg){
   if(!kind){ el.innerHTML = ""; return; }
   const icon = kind === "err" ? "⚠️" : kind === "ok" ? "✅" : "📴";
   const cls = kind === "err" ? "err" : kind === "ok" ? "ok" : "warn";
-  el.innerHTML = '<div class="banner banner-' + cls + '"><span>' + icon + '</span><span>' + msg + '</span></div>';
+  el.innerHTML = '<div class="banner banner-' + cls + '"><span>' + icon + '</span><span>' + esc(msg) + '</span></div>';
 }
 
 /* ============================================================
@@ -2878,7 +2878,7 @@ function renderOfflineResult(text, from, to, notice){
     document.getElementById("outputArea").innerHTML =
       '<div class="card"><div class="empty-state"><div class="big"><img src="./assets/ui/icons/ic_info.svg" alt="" class="ui-ico"></div>' +
       '<p><b>Offline mode — no dictionary match.</b></p>' +
-      '<p class="muted" style="margin-top:6px">The built-in 70-phrase dictionary only covers common travel phrases while offline. ' +
+      '<p class="muted" style="margin-top:6px">The built-in offline dictionary (351 words and phrases) covers common travel words and phrases while offline. ' +
       'Reconnect to the internet for free online translation (MyMemory — no key needed), or pick a phrase from the Phrasebook.</p></div></div>';
     state.lastResult = null;
     return;
