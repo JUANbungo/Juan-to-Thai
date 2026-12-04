@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v51";
+const CACHE_NAME = "juan-to-thai-v52";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -67,6 +67,7 @@ const APP_SHELL = [
   "./assets/ui/icons/ic_cat_gym.svg",
   "./assets/ui/icons/ic_cat_isaan.svg",
   "./assets/ui/icons/ic_cat_market.svg",
+  "./assets/ui/icons/ic_cat_muay.svg",
   "./assets/ui/icons/ic_cat_numbers.svg",
   "./assets/ui/icons/ic_cat_play.svg",
   "./assets/ui/icons/ic_cat_saved.svg",
