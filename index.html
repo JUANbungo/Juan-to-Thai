@@ -1501,6 +1501,7 @@ const CATS = [
   {id:"basics",     label:"Basic Words",           icon:"ic_cat_basics"},
   {id:"numbers",    label:"Numbers & Money",       icon:"ic_cat_numbers"},
   {id:"time",       label:"Time & Days",           icon:"ic_cat_time"},
+  {id:"isaan",     label:"Isaan Dialect",        icon:"ic_cat_isaan"},
   {id:"saved",      label:"My Saved",              icon:"ic_cat_saved"}
 ];
 
@@ -2605,7 +2606,61 @@ const MORE_PHRASES = [
   {id:"w205", cat:"greetings", en:"Congratulations!", tl:"Congrats!", th:"ยินดีด้วย!", ph:"yin-dii dûay!", note:""},
   {id:"w206", cat:"greetings", en:"Happy Birthday", tl:"Maligayang kaarawan", th:"สุขสันต์วันเกิด", ph:"sùk-sǎn wan-gəət", note:""},
   {id:"w207", cat:"greetings", en:"Good luck", tl:"Good luck", th:"ขอให้โชคดี", ph:"khɔ̌ɔ hâi chôok dii", note:""},
-  {id:"w208", cat:"greetings", en:"No worries / It's okay", tl:"Walang anuman / Okay lang", th:"ไม่เป็นไร", ph:"mâi pen rai", note:"Paboritong salita ng mga Thai — chill lang!"}
+  {id:"w208", cat:"greetings", en:"No worries / It's okay", tl:"Walang anuman / Okay lang", th:"ไม่เป็นไร", ph:"mâi pen rai", note:"Paboritong salita ng mga Thai — chill lang!"},
+  /* --- Counting & Big Numbers --- */
+  {id:"n01", cat:"numbers", en:"How many?", tl:"Ilang? / Magkano?", th:"\u0E01\u0E35\u0E48", ph:"gìi", note:"Gamitin bago ang bilang o presyo. กี่บาท = magkano?"},
+  {id:"n02", cat:"numbers", en:"To count", tl:"Bumilang / Magbilang", th:"\u0E19\u0E31\u0E1A", ph:"náp", note:"Kapag nagbilang: หนึ่ง สอง สาม (nʉ̀ng sɔ̌ɔng sǎam)."},
+  {id:"n03", cat:"numbers", en:"Number / digit", tl:"Numero / bilang", th:"\u0E40\u0E25\u0E02", ph:"lêek", note:"เลขโทรศัพท์ = cell number. Sa palengke: เลขที่ (lêek thîi) = number #."},
+  {id:"n04", cat:"numbers", en:"Thirty", tl:"Tatlumpu", th:"\u0E2A\u0E32\u0E21\u0E2A\u0E34\u0E1A", ph:"sǎam sìp", note:"Pattern: numero + สิบ (sìp). 3+10 = 30, parang 'tatlo-pu'."},
+  {id:"n05", cat:"numbers", en:"Forty", tl:"Apatnapu", th:"\u0E2A\u0E35\u0E48\u0E2A\u0E34\u0E1A", ph:"sìi sìp", note:"4 + 10 = 40. Pariho lang ng pattern hanggang 90."},
+  {id:"n06", cat:"numbers", en:"Sixty", tl:"Animnapu", th:"\u0E2B\u0E01\u0E2A\u0E34\u0E1A", ph:"hòk sìp", note:"6 + 10 = 60."},
+  {id:"n07", cat:"numbers", en:"Seventy", tl:"Pitumpu", th:"\u0E40\u0E08\u0E47\u0E14\u0E2A\u0E34\u0E1A", ph:"jèt sìp", note:"7 + 10 = 70."},
+  {id:"n08", cat:"numbers", en:"Eighty", tl:"Walumpu", th:"\u0E41\u0E1B\u0E14\u0E2A\u0E34\u0E1A", ph:"pɛ̀ɛt sìp", note:"8 + 10 = 80."},
+  {id:"n09", cat:"numbers", en:"Ninety", tl:"Siyamnapu", th:"\u0E40\u0E01\u0E49\u0E32\u0E2A\u0E34\u0E1A", ph:"gâo sìp", note:"9 + 10 = 90."},
+  {id:"n10", cat:"numbers", en:"Two hundred", tl:"Dalawandaan", th:"\u0E2A\u0E2D\u0E07\u0E23\u0E49\u0E2D\u0E22", ph:"sɔ̌ɔng rɔ́ɔi", note:"ร้อย (rɔ́ɔi) = 100. ห้าร้อย = 500."},
+  {id:"n11", cat:"numbers", en:"Five hundred", tl:"Limandaan", th:"\u0E2B\u0E49\u0E32\u0E23\u0E49\u0E2D\u0E22", ph:"hâa rɔ́ɔi", note:"Bayad sa 7-11 o promo price, madalas ห้าร้อย."},
+  {id:"n12", cat:"numbers", en:"100,000 (saen)", tl:"Isang daang libo", th:"\u0E41\u0E2A\u0E19", ph:"sǎaen", note:"แสน = 100,000. Pang-Georgia ng Thai: suweldo, lupa, kotse."},
+  {id:"n13", cat:"numbers", en:"One million", tl:"Isang milyon", th:"\u0E25\u0E49\u0E32\u0E19", ph:"láan", note:"ล้าน = 1,000,000. Kaya 'Isaan' = อีสาน, 'sisenta't-siyam na libo'... joking! Ibig sabihin: hilagang-silangang Thailand."},
+  {id:"n14", cat:"numbers", en:"Twenty-one", tl:"Dalawampu't-isa", th:"\u0E22\u0E35\u0E48\u0E2A\u0E34\u0E1A\u0E40\u0E2D\u0E47\u0E14", ph:"yîi sìp èt", note:"20+1: hindi สองสิบหนึ่ง, kundi ยี่สิบเอ็ด. Special talaga ang 21!"},
+  {id:"n15", cat:"numbers", en:"Count one to ten", tl:"Bumilang isa hanggang sampu", th:"\u0E19\u0E31\u0E1A\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E16\u0E36\u0E07\u0E2A\u0E34\u0E1A", ph:"náp nʉ̀ng thʉ̌ŋ sìp", note:"Practice sentence: นับ + bilang. Subukan mo sa tutor!"},
+  /* --- Week, Month, Year --- */
+  {id:"y01", cat:"time", en:"Week", tl:"Linggo (isang linggo)", th:"\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C", ph:"sàp-daa", note:"อาทิตย์ (aa-thít) din. สองสัปดาห์ = 2 linggo."},
+  {id:"y02", cat:"time", en:"Next week", tl:"Susunod na linggo", th:"\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C\u0E2B\u0E19\u0E49\u0E32", ph:"sàp-daa nâa", note:"หน้า (nâa) = 'next' sa panahon: เดือนหน้า = next month, ปีหน้า = next year."},
+  {id:"y03", cat:"time", en:"Month", tl:"Buwan", th:"\u0E40\u0E14\u0E37\u0E2D\u0E19", ph:"dʉan", note:"Iisa ang เดือน = buwan (sky) at buwan (calendar). Parang Tagalog din!"},
+  {id:"y04", cat:"time", en:"Year", tl:"Taon", th:"\u0E1B\u0E35", ph:"pii", note:"ปีใหม่ = Bagong Taon. Thai New Year = Songkran (Abril 13-15)."},
+  {id:"y05", cat:"time", en:"Last year", tl:"Nakaraang taon", th:"\u0E1B\u0E35\u0E17\u0E35\u0E48\u0E41\u0E25\u0E49\u0E27", ph:"pii thîi lɛ́ɛo", note:"ที่แล้ว (thîi lɛ́ɛo) = 'the past'. เดือนที่แล้ว = last month."},
+  {id:"y06", cat:"time", en:"Every day", tl:"Araw-araw", th:"\u0E17\u0E38\u0E01\u0E27\u0E31\u0E19", ph:"thúk wan", note:"ทุก (thúk) = 'every': ทุกวัน, ทุกสัปดาห์ (every week), ทุกเดือน (every month)."},
+  {id:"y07", cat:"time", en:"What date today?", tl:"Anong petsa ngayon?", th:"\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32\u0E44\u0E2B\u0E23\u0E48", ph:"wan-níi wan-thîi thào-rài", note:"วันที่ (wan-thîi) = petsa. Sagot: วันที่ + numero."},
+  {id:"y08", cat:"time", en:"This month", tl:"Ngayong buwan", th:"\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E19\u0E35\u0E49", ph:"dʉan níi", note:"นี้ (níi) = 'this': วันนี้ today, สัปดาห์นี้ this week."},
+  {id:"y09", cat:"time", en:"How many days?", tl:"Ilang araw?", th:"\u0E01\u0E35\u0E48\u0E27\u0E31\u0E19", ph:"gìi wan", note:"Para sa booking o bakasyon: กี่วัน = ilang araw?"},
+  {id:"y10", cat:"time", en:"Weekend", tl:"Weekend / Sabado-Linggo", th:"\u0E2A\u0E38\u0E14\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C", ph:"sùt sàp-daa", note:"สุด (sùt) = 'end'. Sa Thailand, Sabado-Linggo din ang weekend."},
+  {id:"y11", cat:"time", en:"Buddhist year (B.E.)", tl:"Taon ng Buddha", th:"\u0E1E.\u0E28. (\u0E1E\u0E38\u0E17\u0E18\u0E28\u0E31\u0E01\u0E23\u0E32\u0E0A)", ph:"phɔ́ɔ sɔ̌ɔ (phút-thá-sàk-gà-râat)", note:"Gregorian + 543 = Thai Buddhist year! 2025 = พ.ศ. 2568."},
+  /* --- 12 Months --- */
+  {id:"mo01", cat:"time", en:"January", tl:"Enero", th:"\u0E21\u0E01\u0E23\u0E32\u0E04\u0E21", ph:"mok-gà-raa-kom", note:"Lahat ng buwan Thai: hiram sa Sanskrit, mahaba! Tandaan ang dulo: คม (-kom) = 31 araw."},
+  {id:"mo02", cat:"time", en:"February", tl:"Pebrero", th:"\u0E01\u0E38\u0E21\u0E20\u0E32\u0E1E\u0E31\u0E19\u0E18\u0E4C", ph:"kum-paa-pan", note:"Dulo พันธ์ (-pan) = Pebrero lang (28/29 araw)."},
+  {id:"mo03", cat:"time", en:"March", tl:"Marso", th:"\u0E21\u0E35\u0E19\u0E32\u0E04\u0E21", ph:"mii-naa-kom", note:"คม (-kom) = 31 araw."},
+  {id:"mo04", cat:"time", en:"April", tl:"Abril", th:"\u0E40\u0E21\u0E29\u0E32\u0E22\u0E19", ph:"mee-sǎa-yon", note:"Dulo ยน (-yon) = 30 araw. Songkran month!"},
+  {id:"mo05", cat:"time", en:"May", tl:"Mayo", th:"\u0E1E\u0E24\u0E29\u0E20\u0E32\u0E04\u0E21", ph:"prʉ́t-sà-paa-kom", note:"คม = 31 araw. Mahirap bigkasin — sabihin 'May' lang, maiintindihan din."},
+  {id:"mo06", cat:"time", en:"June", tl:"Hunyo", th:"\u0E21\u0E34\u0E16\u0E38\u0E19\u0E32\u0E22\u0E19", ph:"mí-thù-naa-yon", note:"ยน = 30 araw."},
+  {id:"mo07", cat:"time", en:"July", tl:"Hulyo", th:"\u0E01\u0E23\u0E01\u0E0E\u0E32\u0E04\u0E21", ph:"gɔ̀-rà-gà-daa-kom", note:"คม = 31 araw. Khao Phansa (Buddhist Lent) starts here."},
+  {id:"mo08", cat:"time", en:"August", tl:"Agosto", th:"\u0E2A\u0E34\u0E07\u0E2B\u0E32\u0E04\u0E21", ph:"sǐng-hǎa-kom", note:"คม = 31 araw. Birthday ng Queen Mother (Aug 12) = Mother's Day sa Thailand."},
+  {id:"mo09", cat:"time", en:"September", tl:"Setyembre", th:"\u0E01\u0E31\u0E19\u0E22\u0E32\u0E22\u0E19", ph:"gan-yaa-yon", note:"ยน = 30 araw."},
+  {id:"mo10", cat:"time", en:"October", tl:"Oktubre", th:"\u0E15\u0E38\u0E25\u0E32\u0E04\u0E21", ph:"tu-laa-kom", note:"คม = 31 araw. End of Buddhist Lent + pha khao laeng festival."},
+  {id:"mo11", cat:"time", en:"November", tl:"Nobyembre", th:"\u0E1E\u0E24\u0E28\u0E08\u0E34\u0E01\u0E32\u0E22\u0E19", ph:"prʉ́t-sà-jì-gaa-yon", note:"ยน = 30 araw. Loy Krathong month!"},
+  {id:"mo12", cat:"time", en:"December", tl:"Disyembre", th:"\u0E18\u0E31\u0E19\u0E27\u0E32\u0E04\u0E21", ph:"tan-waa-kom", note:"คม = 31 araw. Birthday ng King (Dec 5) = Father's Day sa Thailand."},
+  /* --- Isaan Dialect --- */
+  {id:"i01", cat:"isaan", en:"Have you eaten?", tl:"Kumain ka na ba?", th:"\u0E01\u0E34\u0E19\u0E02\u0E49\u0E32\u0E27\u0E1A\u0E48", ph:"kin khâo bɔ̀", note:"Isaan version ng กินข้าวรือยัง. บ่ (bɔ̀) = 'ba?' na tanong. Pinakasikat na Isaan greeting!"},
+  {id:"i02", cat:"isaan", en:"Are you well?", tl:"Kumusta ka?", th:"\u0E2A\u0E1A\u0E32\u0E22\u0E14\u0E35\u0E1A\u0E48", ph:"sà-baai dii bɔ̀", note:"Same sa Thai สบายดีไหม pero บ่ ang dulo, hindi ไหม."},
+  {id:"i03", cat:"isaan", en:"Delicious!", tl:"Masarap!", th:"\u0E41\u0E0B\u0E1A", ph:"sɛ̂ɛp", note:"แซบ = 'seap' — parang saRARAP! Famous sa som tam at larb ng Isaan."},
+  {id:"i04", cat:"isaan", en:"No / not", tl:"Hindi", th:"\u0E1A\u0E48", ph:"bɔ̀", note:"บ่ (bɔ̀) = ไม่ (mâi) sa Isaan. บ่เอา = 'hindi ko kailangan'."},
+  {id:"i05", cat:"isaan", en:"It's nothing / no worries", tl:"Walang anuman", th:"\u0E1A\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E22\u0E31\u0E07", ph:"bɔ̀ pen yǎng", note:"Isaan version ng ไม่เป็นไร! หยัง (yǎng) = 'ano' (what)."},
+  {id:"i06", cat:"isaan", en:"Where are you going?", tl:"Saan ka pupunta?", th:"\u0E44\u0E1B\u0E2B\u0E22\u0E31\u0E07", ph:"pai yǎng", note:"หยัง = อะไร (what). ไปหยัง = 'sino? san?' — laging tanong sa probinsya."},
+  {id:"i07", cat:"isaan", en:"What do you want?", tl:"Anong gusto mo?", th:"\u0E40\u0E2D\u0E32\u0E2B\u0E22\u0E31\u0E07", ph:"ao yǎng", note:"เอา (ao) = kumuha/gusto. Sa palengke: เอาหยัง = ano kukunin mo?"},
+  {id:"i08", cat:"isaan", en:"Yes / correct", tl:"Oo / Tama", th:"\u0E41\u0E21\u0E48\u0E19", ph:"mɛ̂ɛn", note:"แม่น (mɛ̂ɛn) = ใช่ (châi) sa Isaan. 'Ma-en' — parang 'tama!'"},
+  {id:"i09", cat:"isaan", en:"Thank you", tl:"Salamat", th:"\u0E21\u0E31\u0E01\u0E04\u0E38\u0E13", ph:"mak khun", note:"Isaan version ng ขอบคุณ. โอดเดี๋ยว (od deeyao) din = 'salamat ha'."},
+  {id:"i10", cat:"isaan", en:"A little", tl:"Kaunti", th:"\u0E2B\u0E19\u0E48\u0E2D\u0E22", ph:"nòi", note:"หน่อย (nòi) din sa Thai, pero sa Isaan หน่อย = 'gusto ko ito!' (kin khoeng nòi!)."},
+  {id:"i11", cat:"isaan", en:"Sentence ender (ha/noh)", tl:"'ah' / 'ha' sa dulo", th:"\u0E40\u0E14\u0E49\u0E2D", ph:"də̂ə", note:"เดอ (də̂ə) = parang 'noh' sa dulo ng pangungusap. Kin khâo bɔ̀ də̂ə = 'kumain ka na ha!'"},
+  {id:"i12", cat:"isaan", en:"Isaan (Northeast Thailand)", tl:"Isaan / Rehiyon ng Hilagang-Silangan", th:"\u0E2D\u0E35\u0E2A\u0E32\u0E19", ph:"ii-sǎan", note:"อีสาน = mula sa ล้าน (100,000)! — isang daang libong... biro lang: Sanskrit 'isāna' = hilagang-silangan. 1/3 ng Thailand ang nagsasalita nito."}
 ];
 
 function allPhrases(){
