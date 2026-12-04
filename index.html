@@ -1252,6 +1252,10 @@
     </div>
     <input type="file" id="dictFileInput" accept=".json,application/json" style="display:none">
 
+    <div class="section-label" data-i18n="offlinePackTitle">&#128230; Complete offline download</div>
+    <button class="btn btn-ghost btn-sm" id="offlinePackBtn" style="width:100%"><span data-i18n="offlinePackBtn">Download all app files for offline use</span></button>
+    <p class="muted" id="offlinePackStatus" style="margin-top:4px;font-size:.72rem"></p>
+
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="poly-chip" data-g="male"><span data-i18n="chipMale">&#9794; Khrap (lalaki)</span></button>
@@ -1493,10 +1497,15 @@ const CATS = [
   {id:"transport",  label:"Transport",             icon:"ic_cat_transport"},
   {id:"shopping",   label:"Shopping & Bargaining", icon:"ic_cat_shop"},
   {id:"dating",     label:"Dating & Social",       icon:"ic_cat_dating"},
+  {id:"play",       label:"Play & Games",          icon:"ic_cat_play"},
+  {id:"market",      label:"Night Market",          icon:"ic_cat_market"},
+  {id:"temple",      label:"Temples & Culture",     icon:"ic_cat_temple"},
+  {id:"gym",         label:"Gym & Fitness",         icon:"ic_cat_gym"},
   {id:"emergency",  label:"Emergencies",           icon:"ic_cat_emergency"},
   {id:"basics",     label:"Basic Words",           icon:"ic_cat_basics"},
   {id:"numbers",    label:"Numbers & Money",       icon:"ic_cat_numbers"},
   {id:"time",       label:"Time & Days",           icon:"ic_cat_time"},
+  {id:"isaan",     label:"Isaan Dialect",        icon:"ic_cat_isaan"},
   {id:"saved",      label:"My Saved",              icon:"ic_cat_saved"}
 ];
 
@@ -1530,6 +1539,19 @@ const PHRASES = [
   {id:"f12", cat:"food", en:"I am full", tl:"Busog na ako", th:"อิ่มแล้ว", ph:"ìm láew", note:"อิ่มแล้วครับ/ค่ะ said with a smile politely declines more food."},
   {id:"f13", cat:"food", en:"Can I have this to go?", tl:"Pwede bang pa-takeout?", th:"ห่อกลับบ้าน", ph:"hòr glàp bâan", note:"Literally 'wrap to take home' — street-food style takeout."},
 
+  /* --- 7-Eleven & Convenience Store --- */
+  {id:"f14", cat:"food", en:"Can you heat this up?", tl:"Pwede niyo po ba itong i-init?", th:"ช่วยอุ่นให้หน่อยได้ไหม", ph:"ch\u00fbay \u00f9n h\u00e2i n\u00f2i d\u00e2i m\u01cei", note:"Sa 7-Eleven, iinitin ng staff ang pagkain mo sa microwave - libre!"},
+  {id:"f15", cat:"food", en:"Do you have \u2026?", tl:"May \u2026 po ba kayo?", th:"มี … ไหม", ph:"mii \u2026 m\u01cei", note:"I-slip ang item sa gitna: มีนมไหม (mii nom m\u01cei) = may gatas po?"},
+  {id:"f16", cat:"food", en:"I'll eat here / take away", tl:"Dito ako kakain / Take away po", th:"กินที่นี่ / เอากลับบ้าน", ph:"gin th\u00eei-n\u00eei / ao gl\u00e0p b\u00e2an", note:"Kapag tinanong ka sa counter ng 7-Eleven o food court."},
+  {id:"f17", cat:"food", en:"No plastic bag, please", tl:"Wala nang plastik po", th:"ไม่เอาถุงครับ/ค่ะ", ph:"m\u00e2i ao th\u01d0ng khr\u00e1p/kh\u00e2", note:"May bayad na ang plastic sa Thailand (2\u20137 baht) - magdala ng eco bag!"},
+  {id:"f18", cat:"food", en:"Do you accept PromptPay/QR?", tl:"Tumatanggap ba kayo ng QR payment?", th:"รับพร้อมเพย์ไหม", ph:"r\u00e1p phr\u0254\u0301\u0254m-pheey m\u01cei", note:"PromptPay = QR payment ng Thailand, parang GCash. Lahat ng 7-Eleven tumatanggap."},
+  {id:"f19", cat:"food", en:"Where is the ATM?", tl:"Nasaan ang ATM?", th:"ตู้เอทีเออมอยู่ที่ไหน", ph:"dt\u00fbu ee-thii-ee-am y\u00f9u th\u00eei-n\u01cei", note:"Maraming 7-Eleven ang may katabi o kalapit na ATM."},
+  {id:"f20", cat:"food", en:"A bag of ice, please", tl:"Isang supot ng yelo po", th:"ขอน้ำแข็งถุงหนึ่ง", ph:"kh\u01ceo n\u00e1am-kh\u025b\u030cng th\u01d0ng n\u00f9eng", note:"Ice bag sa 7-Eleven - beach trip essential!"},
+  {id:"f21", cat:"food", en:"Just looking, thank you", tl:"Titingnan lang po, salamat", th:"ดูๆ ก่อนครับ/ค่ะ", ph:"duu duu g\u0254\u0300n khr\u00e1p/kh\u00e2", note:"Sabihin ito kapag sinusunod ka ng staff sa loob."},
+  {id:"f22", cat:"food", en:"Where are the instant noodles?", tl:"Nasaan ang mga instant noodles?", th:"บะหมี่สำเร็จรูปอยู่ที่ไหน", ph:"b\u00e0-m\u00eei s\u01cem-r\u00e8t-r\u00fbup y\u00f9u th\u00eei-n\u01cei", note:"May hot water station sa loob ng 7-Eleven - doon mo ilalaga!"},
+  {id:"f23", cat:"food", en:"This one is expired", tl:"Expired na po ito", th:"อันนี้หมดอายุแล้ว", ph:"an-n\u00eei m\u00f2t aa-y\u00fa l\u025b\u0301\u025bo", note:"m\u00f2t aa-y\u00fa = expired. I-check ang date sa pack - importante sa gatas at sandwich!"},
+  {id:"f24", cat:"food", en:"Can I have a receipt?", tl:"Pwede pong humingi ng resibo?", th:"ขอใบเสร็จได้ไหม", ph:"kh\u01ceo bai-sr\u00e8t d\u00e2i m\u01cei", note:"ใบเสร็จ (bai-sr\u00e8t) = resibo."},
+
   /* --- Transport --- */
   {id:"t01", cat:"transport", en:"Please stop here", tl:"Dito lang po", th:"จอดตรงนี้", ph:"jòrt trang-níi", note:"Say this to taxi/motorbike drivers. ตรงนี้ (trang-níi) = dito."},
   {id:"t02", cat:"transport", en:"How much to go to…?", tl:"Magkano papuntang…?", th:"ไป… ราคาเท่าไหร่", ph:"bpai … raa-khaa thào-rài", note:"Insert the place in the middle: ไปสุขุมวิท (bpai Sú-khum-vít)."},
@@ -1543,6 +1565,72 @@ const PHRASES = [
   {id:"t10", cat:"transport", en:"Can you call a Grab for me?", tl:"Pwede mo ba akong tawagan ng Grab?", th:"เรียกแกร็บให้หน่อย", ph:"riak græp hâi nòi", note:"Grab is the main ride-hailing app in Thailand."},
   {id:"t11", cat:"transport", en:"Is this seat taken?", tl:"May tao po ba dito?", th:"ที่นั่งนี้มีคนไหม", ph:"thîi nâng níi mii khon mǎi", note:"Useful on the BTS/MRT."},
   {id:"t12", cat:"transport", en:"Two people, going to…", tl:"Dalawang tao, papuntang…", th:"สองคน ไป…", ph:"sǒrng khon bpai …", note:"คน (khon) = person/tao counter."},
+  {id:"t13", cat:"transport", en:"Which line goes to Siam?", tl:"Anong line papuntang Siam?", th:"ไปสยามขึ้นสายไหม", ph:"bpai s\u00e0-y\u01ceam kh\u00fben s\u01ceai m\u01cei", note:"สาย (s\u01ceai) = line. BTS may dalawang linya: Sukhumvit at Silom."},
+  {id:"t14", cat:"transport", en:"How many stops to \u2026?", tl:"Ilang istasyon papuntang \u2026?", th:"ไป … กี่สถานี", ph:"bpai \u2026 g\u00eci s\u00e0-th\u01ceaa-nii", note:"สถานี (s\u00e0-th\u01ceaa-nii) = station/istasyon."},
+  {id:"t15", cat:"transport", en:"One single-journey ticket, please", tl:"Isang ticket po (isang biyahe)", th:"ขอตั๋วไปที่เดียวหนึ่งใบครับ/ค่ะ", ph:"kh\u01ceo t\u01d0a bpai th\u00eei-diao n\u00f9eng bai", note:"MRT = coin tokens, BTS = paper ticket. May rechargeable Rabbit card din."},
+  {id:"t16", cat:"transport", en:"Where is exit number \u2026?", tl:"Nasaan ang exit number \u2026?", th:"ทางออกที่ … อยู่ที่ไหน", ph:"thaang-\u00f2\u00f2k th\u00eei \u2026 y\u00f9u th\u00eei-n\u01cei", note:"ทางออก (thaang-\u00f2\u00f2k) = exit/labasan. Malalaki ang MRT/BTS station - sa exit number kayo magkita!"},
+  {id:"t17", cat:"transport", en:"Where can I top up my card?", tl:"Saan pwedeng mag-top up ng card?", th:"เติมบัตรที่ไหน", ph:"dt\u0259\u0259m b\u00e0t th\u00eei-n\u01cei", note:"Rabbit card (BTS) ay puwedeng i-top up sa machine o kahit sa 7-Eleven!"},
+  {id:"t18", cat:"transport", en:"Traffic is bad - take the expressway", tl:"Traffic po - sa expressway tayo", th:"รถติด ขึ้นทางด่วนนะครับ", ph:"r\u00f3t-t\u00ect kh\u00fben thaang-d\u00f9an n\u00e1-khr\u00e1p", note:"รถติด (r\u00f3t-t\u00ect) = traffic jam. Toll ay ~50\u201380 baht, ikaw ang bahala."},
+  {id:"t19", cat:"transport", en:"I'll pay the toll", tl:"Ako po ang magbabayad ng toll", th:"ค่าทางด่วนผมจ่ายครับ", ph:"kh\u00e2a thaang-d\u00f9an ph\u01d2m j\u00e0ai khr\u00e1p", note:"Babae: ดิษันจ่ายค่ะ (d\u00ec-ch\u01cen j\u00e0ai kh\u00e2). Madalas tanungin ka: ทางด่วนไหม (expressway po?)."},
+  {id:"t20", cat:"transport", en:"I pinned the location in the app", tl:"Naka-pin na po sa app ang location", th:"ปักหมุดไว้ในแอปแล้ว", ph:"p\u00e0k-m\u00f9t w\u00e1i nai aep l\u025b\u0301\u025eo", note:"Sabihin ito sa Grab driver kapag hinahanap ka - i-show ang map!"},
+  {id:"t21", cat:"transport", en:"Please wait, I'm coming", tl:"Hintay lang po, papunta na ako", th:"รอแป็บนึงนะครับ", ph:"r\u0254\u0301\u0254 bp\u025b\u0301\u025bp n\u0275ng n\u00e1-khr\u00e1p", note:"Kapag tumawag ang Grab driver - sabihin ito tapos bilisan mo!"},
+  {id:"t22", cat:"transport", en:"Can you stop at a 7-Eleven?", tl:"Pwede pong dumaan sa 7-Eleven?", th:"จอดเวเว่สักแห่งได้ไหม", ph:"j\u0254\u0300t w\u00eae-w\u00eae s\u00e0k h\u025b\u0300ng d\u00e2i m\u01cei", note:"เวเว่ส (w\u00eae-w\u00eae) = nickname ng mga Thai sa 7-Eleven - parang sari-sari store nila, nasa lahat ng kanto!"},
+
+  /* --- Play & Games --- */
+  {id:"p01", cat:"play", en:"Let's play!", tl:"Laro tayo!", th:"มาเล่นกัน!", ph:"maa l\u00ean gan!", note:"เล่น (l\u00ean) = maglaro. Pang-barkada talaga!"},
+  {id:"p02", cat:"play", en:"Can I join?", tl:"Pwede ba akong sumali?", th:"ขอร่วมวงได้ไหม", ph:"kh\u01ceo r\u00fbam wong d\u00e2i m\u01cei", note:"ร่วมวง = sumali sa grupo. Magalang na paraan ng pagsali sa laro!"},
+  {id:"p03", cat:"play", en:"Do you want to play a game?", tl:"Gusto mo bang maglaro ng game?", th:"เล่นเกมกันไหม", ph:"l\u00ean geem gan m\u01cei", note:"เกม (geem) = game, galing sa English."},
+  {id:"p04", cat:"play", en:"My turn", tl:"Ako na / Turn ko na", th:"ถึงตาฉันแล้ว", ph:"th\u01d0ng-dtaa ch\u00e1n l\u025b\u0301\u025eo", note:"ถึงตา (th\u01d0ng-dtaa) = turn mo na. Babae: ถึงตาฉันแล้วค่ะ."},
+  {id:"p05", cat:"play", en:"You go first", tl:"Ikaw muna", th:"คุณก่อน", ph:"khun g\u0254\u0300n", note:"ก่อน (g\u0254\u0300n) = muna/una. Magalang din ito sa pila at buffet!"},
+  {id:"p06", cat:"play", en:"One more time!", tl:"Isa pa!", th:"อีกครั้ง!", ph:"\u00eck khr\u00e1ng!", note:"อีกครั้ง = ulit. Gamitin din sa pag-order: ขออีกครั้ง = isa pa po."},
+  {id:"p07", cat:"play", en:"You win! / I win!", tl:"Panalo ka! / Panalo ako!", th:"คุณชนะแล้ว / ฉันชนะแล้ว", ph:"khun ch\u00e1-n\u00e1 l\u025b\u0301\u025eo / ch\u00e1n ch\u00e1-n\u00e1 l\u025b\u0301\u025eo", note:"ชนะ (ch\u00e1-n\u00e1) = manalo/pagkapanalo."},
+  {id:"p08", cat:"play", en:"Play again?", tl:"Laro ulit tayo?", th:"เล่นอีกไหม", ph:"l\u00ean \u00eck m\u01cei", note:"Perfect sa board games at card games!"},
+  {id:"p09", cat:"play", en:"Do you play football?", tl:"Naglalaro ka ba ng football?", th:"เล่นฟุตบอลไหม", ph:"l\u00ean f\u00fat-b\u0254\u0254n m\u01cei", note:"Ang badminton (แบด / b\u00e0aet) ang sobrang sikat sa Thailand - may court sa bawat barangay!"},
+  {id:"p10", cat:"play", en:"Where can I play badminton?", tl:"Saan pwedeng maglaro ng badminton?", th:"หาสนามแบดที่ไหนได้บ้าง", ph:"h\u01cea s\u00e0-n\u01ceam b\u00e0aet th\u00eei-n\u01cei d\u00e2i b\u00e2ang", note:"สนาม (s\u00e0-n\u01ceam) = court/pitch. Rent per hour lang - mura!"},
+  {id:"p11", cat:"play", en:"That was fun!", tl:"Ang saya!", th:"สนุกมาก!", ph:"s\u00e0-n\u00f9k m\u00e2ak!", note:"สนุก (s\u00e0-n\u00f9k) = masaya - paboritong salita ng mga Thai!"},
+  {id:"p12", cat:"play", en:"Where is the internet café?", tl:"Nasaan ang internet café?", th:"ร้านเน็ตอยู่ที่ไหน", ph:"r\u00e1an n\u00e8t y\u00f9u th\u00eei-n\u01cei", note:"Sikat pa rin ang gaming shops sa Thailand!"},
+
+  /* --- Night Market --- */
+  {id:"m01", cat:"market", en:"Where is the night market?", tl:"Nasaan ang night market?", th:"\u0e15\u0e25\u0e32\u0e14\u0e01\u0e25\u0e32\u0e07\u0e04\u0e37\u0e19\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"dt\u00e0-l\u00e0at glaang-kh\u0275\u0275n y\u00f9u th\u00eei-n\u01cei", note:"\u0e15\u0e25\u0e32\u0e14\u0e01\u0e25\u0e32\u0e07\u0e04\u0e37\u0e19 (dt\u00e0-l\u00e0at glaang-kh\u0275\u0275n) = night market. Bukas mga 5pm hanggang hatinggabi!"},
+  {id:"m02", cat:"market", en:"What time does the market open?", tl:"Anong oras nagbubukas ang palengke?", th:"\u0e15\u0e25\u0e32\u0e14\u0e40\u0e1b\u0e34\u0e14\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07", ph:"dt\u00e0-l\u00e0at p\u0259\u0300\u0259t g\u00eci moong", note:"\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07 (g\u00eci moong) = anong oras (oras-format nila ay 24h)."},
+  {id:"m03", cat:"market", en:"What time does it close?", tl:"Anong oras nagsasara?", th:"\u0e1b\u0e34\u0e14\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07", ph:"p\u00ect g\u00eci moong", note:"\u0e1b\u0e34\u0e14 (p\u00ect) = sarado - pareho ng 'open/closed' signs."},
+  {id:"m04", cat:"market", en:"Two for how much?", tl:"Dalawa, magkano?", th:"\u0e2a\u0e2d\u0e07\u0e2d\u0e31\u0e19\u0e23\u0e32\u0e04\u0e32\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48", ph:"s\u01d4\u0289ng an raa-khaa th\u00e0o-r\u00e0i", note:"Classic tawad move - palaging may discount ang dalawa!"},
+  {id:"m05", cat:"market", en:"Can you go a little lower?", tl:"Konting tawad pa po?", th:"\u0e25\u0e14\u0e44\u0e14\u0e49\u0e2d\u0e35\u0e01\u0e44\u0e2b\u0e21", ph:"l\u00f3t d\u00e2i \u00e8ek m\u01cei", note:"Round 2 ng tawad! Gamitin pagkatapos ng \u0e25\u0e14\u0e2b\u0e19\u0e48\u0e2d\u0e22\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21 (unang tawad)."},
+  {id:"m06", cat:"market", en:"Is this handmade?", tl:"Gawa po ba ito sa kamay?", th:"\u0e17\u0e33\u0e21\u0e37\u0e2d\u0e44\u0e2b\u0e21", ph:"tham-m\u0275\u0302\u0275 m\u01cei", note:"\u0e17\u0e33\u0e21\u0e37\u0e2d (tham-m\u0275\u0302\u0275) = gawa-kamay. Maganda itanong sa handicrafts!"},
+  {id:"m07", cat:"market", en:"Can you wrap it as a gift?", tl:"Pwede po ba ipang-gift wrap?", th:"\u0e02\u0e2d\u0e2b\u0e48\u0e2d\u0e02\u0e2d\u0e07\u0e02\u0e27\u0e31\u0e0d\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21", ph:"kh\u01ceo h\u00f2r kh\u0254\u030c\u0254ng-khwan d\u00e2i m\u01cei", note:"\u0e02\u0e2d\u0e07\u0e02\u0e27\u0e31\u0e0d (kh\u0254\u030c\u0254ng-khwan) = regalo/pasalubong."},
+  {id:"m08", cat:"market", en:"I'll take that one", tl:"Kunin ko po yung iyan", th:"\u0e40\u0e2d\u0e32\u0e15\u0e31\u0e27\u0e19\u0e31\u0e49\u0e19\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30", ph:"ao t\u0275\u0302a n\u00e1n khr\u00e1p/kh\u00e2", note:"\u0e15\u0e31\u0e27 (t\u0275\u0302a) = counter para sa damit. I-point lang kung saan!"},
+  {id:"m09", cat:"market", en:"Is the food fresh?", tl:"Sariwa po ba ito?", th:"\u0e2a\u0e14\u0e44\u0e2b\u0e21", ph:"s\u00f2t m\u01cei", note:"\u0e2a\u0e14 (s\u00f2t) = sariwa. Importante sa seafood stalls!"},
+  {id:"m10", cat:"market", en:"I'll come back tomorrow", tl:"Babalik po ako bukas", th:"\u0e1e\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49\u0e21\u0e32\u0e43\u0e2b\u0e21\u0e48\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30", ph:"phr\u00fbrng-n\u00edii maa m\u00e0i khr\u00e1p/kh\u00e2", note:"Secret weapon sa tawad - umalis ka nang dahan-dahan, baka habulin ka ng mas murang presyo!"},
+  {id:"m11", cat:"market", en:"Only slightly spicy, please", tl:"Konting anghang lang po", th:"\u0e40\u0e1c\u0e47\u0e14\u0e19\u0e34\u0e14\u0e2b\u0e19\u0e48\u0e2d\u0e22\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30", ph:"ph\u00e8t n\u00ect n\u00f2i khr\u00e1p/kh\u00e2", note:"Warning: 'konting anghang' ng mga Thai = sobrang anghang na! Sabihin pa rin ito."},
+  {id:"m12", cat:"market", en:"Can I taste it?", tl:"Pwede ko po bang tikman?", th:"\u0e0a\u0e34\u0e21\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21", ph:"chim d\u00e2i m\u01cei", note:"\u0e0a\u0e34\u0e21 (chim) = tikim. Laging OK sa fruit at food stalls!"},
+
+  /* --- Temples & Culture --- */
+  {id:"c01", cat:"temple", en:"Where is the nearest temple?", tl:"Nasaan ang pinakamalapit na temple?", th:"\u0e27\u0e31\u0e14\u0e17\u0e35\u0e48\u0e43\u0e01\u0e25\u0e49\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"w\u00e1t th\u00eei gl\u00e2i th\u00eei-s\u00f9t y\u00f9u th\u00eei-n\u01cei", note:"\u0e27\u0e31\u0e14 (w\u00e1t) = temple. May w\u00e1t sa bawat kanto - literal!"},
+  {id:"c02", cat:"temple", en:"Is it open to tourists?", tl:"Pwede po bang pumasok ang turista?", th:"\u0e40\u0e1b\u0e34\u0e14\u0e43\u0e2b\u0e49\u0e19\u0e31\u0e01\u0e17\u0e48\u0e2d\u0e07\u0e40\u0e17\u0e35\u0e48\u0e22\u0e27\u0e40\u0e02\u0e49\u0e32\u0e44\u0e2b\u0e21", ph:"p\u0259\u0300\u0259t h\u00e2i n\u00e1k-th\u0254\u030c\u0254ng-th\u00eeao kh\u00e2o m\u01cei", note:"\u0e19\u0e31\u0e01\u0e17\u0e48\u0e2d\u0e07\u0e40\u0e17\u0e35\u0e48\u0e22\u0e27 (n\u00e1k-th\u0254\u030c\u0254ng-th\u00eeao) = turista."},
+  {id:"c03", cat:"temple", en:"How much is the entrance fee?", tl:"Magkano po ang entrance?", th:"\u0e04\u0e48\u0e32\u0e40\u0e02\u0e49\u0e32\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48", ph:"kh\u00e2a kh\u00e2o th\u00e0o-r\u00e0i", note:"Maraming temples ay FREE - may bayad lang ang sikat tulad ng Wat Pho (200 baht)."},
+  {id:"c04", cat:"temple", en:"Can I take photos inside?", tl:"Pwede po ba mag-picture sa loob?", th:"\u0e16\u0e48\u0e32\u0e22\u0e23\u0e39\u0e1b\u0e02\u0e49\u0e32\u0e07\u0e43\u0e19\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21", ph:"th\u00e0ai r\u00fbup kh\u00e2ang-nai d\u00e2i m\u01cei", note:"Laging itanong muna - bawal sa ilang ubosong!"},
+  {id:"c05", cat:"temple", en:"Where can I borrow a sarong?", tl:"Saan pwedeng humiram ng sarong?", th:"\u0e22\u0e37\u0e21\u0e42\u0e2a\u0e23\u0e48\u0e07\u0e44\u0e14\u0e49\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"y\u0275\u0302\u0275m s\u00f4-r\u00f2ng d\u00e2i th\u00eei-n\u01cei", note:"Bawal ang shorts at sleeveless sa temples - may libreng sarong rental sa entrance!"},
+  {id:"c06", cat:"temple", en:"Where do we take off our shoes?", tl:"Saan po magtatanggal ng sapatos?", th:"\u0e16\u0e2d\u0e14\u0e23\u0e2d\u0e07\u0e40\u0e17\u0e49\u0e32\u0e15\u0e23\u0e07\u0e44\u0e2b\u0e19", ph:"th\u0254\u0300t r\u0254\u0254ng-th\u00e1ao trang-n\u01cei", note:"Palaging hubarin ang sapatos bago pumasok sa temple hall - parang paglalagay ng tsinelas sa bahay natin!"},
+  {id:"c07", cat:"temple", en:"Is there a dress code?", tl:"May dress code po ba?", th:"\u0e21\u0e35\u0e01\u0e0e\u0e01\u0e32\u0e23\u0e41\u0e15\u0e48\u0e07\u0e15\u0e31\u0e27\u0e44\u0e2b\u0e21", ph:"mii g\u00f3t gaan-t\u025b\u0300\u025bng-tua m\u01cei", note:"Rule: takpan ang balikat at tuhod. Parang simbahan natin noong bata tayo!"},
+  {id:"c08", cat:"temple", en:"What time does the museum open?", tl:"Anong oras nagbubukas ang museo?", th:"\u0e1e\u0e34\u0e1e\u0e34\u0e18\u0e20\u0e31\u0e13\u0e11\u0e4c\u0e40\u0e1b\u0e34\u0e14\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07", ph:"ph\u00ed-ph\u00edt-th\u00e1-phan p\u0259\u0300\u0259t g\u00eci moong", note:"\u0e1e\u0e34\u0e1e\u0e34\u0e18\u0e20\u0e31\u0e13\u0e11\u0e4c (ph\u00ed-ph\u00edt-th\u00e1-phan) = museo."},
+  {id:"c09", cat:"temple", en:"How much for a student ticket?", tl:"Magkano ang student ticket?", th:"\u0e1a\u0e31\u0e15\u0e23\u0e19\u0e31\u0e01\u0e40\u0e23\u0e35\u0e22\u0e19\u0e23\u0e32\u0e04\u0e32\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48", ph:"b\u00e0t n\u00e1k-rian raa-khaa th\u00e0o-r\u00e0i", note:"\u0e19\u0e31\u0e01\u0e40\u0e23\u0e35\u0e22\u0e19 (n\u00e1k-rian) = student. Dalhin ang school ID - may discount!"},
+  {id:"c10", cat:"temple", en:"How do I get to Wat Pho?", tl:"Paano po pumunta sa Wat Pho?", th:"\u0e44\u0e1b\u0e27\u0e31\u0e14\u0e42\u0e1e\u0e18\u0e34\u0e4c\u0e22\u0e31\u0e07\u0e44\u0e07", ph:"bpai w\u00e1t-phoo yang-ngai", note:"\u0e22\u0e31\u0e07\u0e44\u0e07 (yang-ngai) = paano. I-swap ang pangalan ng ibang place!"},
+  {id:"c11", cat:"temple", en:"Where is the Reclining Buddha?", tl:"Nasaan ang Reclining Buddha?", th:"\u0e1e\u0e23\u0e30\u0e19\u0e2d\u0e19\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"phr\u00e1-n\u0254\u0254n y\u00f9u th\u00eei-n\u01cei", note:"\u0e1e\u0e23\u0e30\u0e19\u0e2d\u0e19 (phr\u00e1-n\u0254\u0254n) = nakahilig na Buddha - 46 metros ang nasa Wat Pho!"},
+  {id:"c12", cat:"temple", en:"It's very beautiful!", tl:"Ang ganda po!", th:"\u0e2a\u0e27\u0e22\u0e07\u0e32\u0e21\u0e21\u0e32\u0e01", ph:"s\u01d0ay-ngaam m\u00e2ak", note:"\u0e2a\u0e27\u0e22 (s\u01d0ay) = maganda. Sabihin ito sa mga monks - natutuwa sila!"},
+
+  /* --- Gym & Fitness --- */
+  {id:"k01", cat:"gym", en:"Where is the nearest gym?", tl:"Nasaan ang pinakamalapit na gym?", th:"\u0e22\u0e34\u0e21\u0e17\u0e35\u0e48\u0e43\u0e01\u0e25\u0e49\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"yim th\u00eei gl\u00e2i th\u00eei-s\u00f9t y\u00f9u th\u00eei-n\u01cei", note:"\u0e22\u0e34\u0e21 (yim) = gym, galing sa English."},
+  {id:"k02", cat:"gym", en:"How much is a day pass?", tl:"Magkano ang day pass?", th:"\u0e23\u0e32\u0e04\u0e32\u0e23\u0e32\u0e22\u0e27\u0e31\u0e19\u0e40\u0e17\u0e48\u0e32\u0e44\u0e2b\u0e23\u0e48", ph:"raa-khaa raai-wan th\u00e0o-r\u00e0i", note:"\u0e23\u0e32\u0e22\u0e27\u0e31\u0e19 (raai-wan) = per day. Tipikal: 100\u2013300 baht."},
+  {id:"k03", cat:"gym", en:"Do you have a monthly membership?", tl:"May monthly membership po ba?", th:"\u0e21\u0e35\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19\u0e44\u0e2b\u0e21", ph:"mii raai-d\u0275\u0275an m\u01cei", note:"\u0e23\u0e32\u0e22\u0e40\u0e14\u0e37\u0e2d\u0e19 (raai-d\u0275\u0275an) = buwanan - mas mura kung matagal ka!"},
+  {id:"k04", cat:"gym", en:"Is there a swimming pool?", tl:"May swimming pool po ba?", th:"\u0e21\u0e35\u0e2a\u0e23\u0e30\u0e27\u0e48\u0e32\u0e22\u0e19\u0e49\u0e33\u0e44\u0e2b\u0e21", ph:"mii s\u00e0-r\u00e0 w\u00e2ai-n\u00e1am m\u01cei", note:"\u0e2a\u0e23\u0e30\u0e27\u0e48\u0e32\u0e22\u0e19\u0e49\u0e33 (s\u00e0-r\u00e0 w\u00e2ai-n\u00e1am) = swimming pool."},
+  {id:"k05", cat:"gym", en:"What time does the gym open?", tl:"Anong oras nagbubukas ang gym?", th:"\u0e22\u0e34\u0e21\u0e40\u0e1b\u0e34\u0e14\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07", ph:"yim p\u0259\u0300\u0259t g\u00eci moong", note:"Maraming gym sa Thailand ay 24 hours!"},
+  {id:"k06", cat:"gym", en:"Do you have a personal trainer?", tl:"May personal trainer po ba?", th:"\u0e21\u0e35\u0e40\u0e17\u0e23\u0e19\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e44\u0e2b\u0e21", ph:"mii treen-n\u0259\u0302\u0259 m\u01cei", note:"\u0e40\u0e17\u0e23\u0e19\u0e40\u0e19\u0e2d\u0e23\u0e4c (treen-n\u0259\u0302\u0259) = trainer."},
+  {id:"k07", cat:"gym", en:"Where are the treadmills?", tl:"Nasaan ang mga treadmill?", th:"\u0e25\u0e39\u0e48\u0e27\u0e34\u0e48\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"l\u00fbu w\u00eeng y\u00f9u th\u00eei-n\u01cei", note:"\u0e25\u0e39\u0e48\u0e27\u0e34\u0e48\u0e07 (l\u00fbu w\u00eeng) = treadmill, literal na 'takbuhang patakbuhin'."},
+  {id:"k08", cat:"gym", en:"Can I pay per visit?", tl:"Pwede po bayad per visit?", th:"\u0e08\u0e48\u0e32\u0e22\u0e23\u0e32\u0e22\u0e04\u0e23\u0e31\u0e49\u0e07\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21", ph:"j\u00e0ai raai khr\u00e1ng d\u00e2i m\u01cei", note:"Perfect kung turista ka lang - walang membership needed!"},
+  {id:"k09", cat:"gym", en:"Do you have yoga classes?", tl:"May yoga class po ba?", th:"\u0e21\u0e35\u0e04\u0e25\u0e32\u0e2a\u0e42\u0e22\u0e04\u0e30\u0e44\u0e2b\u0e21", ph:"mii khlaat yoo-k\u00e1 m\u01cei", note:"\u0e04\u0e25\u0e32\u0e2a (khlaat) = class, galing sa English."},
+  {id:"k10", cat:"gym", en:"Is the pool open now?", tl:"Bukas po ba ang pool ngayon?", th:"\u0e2a\u0e23\u0e30\u0e40\u0e1b\u0e34\u0e14\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e44\u0e2b\u0e21", ph:"s\u00e0-r\u00e0 p\u0259\u0300\u0259t t\u0254\u0254n-n\u00edii m\u01cei", note:"\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49 (t\u0254\u0254n-n\u00edii) = ngayon."},
+  {id:"k11", cat:"gym", en:"Can I have a towel?", tl:"Pwede po bang humingi ng tuwalya?", th:"\u0e02\u0e2d\u0e1c\u0e49\u0e32\u0e40\u0e0a\u0e47\u0e14\u0e15\u0e31\u0e27\u0e2b\u0e19\u0e48\u0e2d\u0e22", ph:"kh\u01ceo ph\u00e2a-ch\u00e9t-tua n\u00f2i", note:"\u0e1c\u0e49\u0e32\u0e40\u0e0a\u0e47\u0e14\u0e15\u0e31\u0e27 (ph\u00e2a-ch\u00e9t-tua) = tuwalya, literal na 'pamunas ng katawan'."},
+  {id:"k12", cat:"gym", en:"Where is the locker room?", tl:"Nasaan ang locker room?", th:"\u0e2b\u0e49\u0e2d\u0e07\u0e25\u0e47\u0e2d\u0e01\u0e40\u0e01\u0e2d\u0e23\u0e4c\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", ph:"h\u0254\u0302\u0254ng l\u0254\u0301k-g\u0259\u0302\u0259 y\u00f9u th\u00eei-n\u01cei", note:"\u0e2b\u0e49\u0e2d\u0e07 (h\u0254\u0302\u0254ng) = kwarto/room."},
 
   /* --- Shopping & Bargaining --- */
   {id:"s01", cat:"shopping", en:"How much is this?", tl:"Magkano po ito?", th:"ราคาเท่าไหร่", ph:"raa-khaa thào-rài", note:"Or just เท่าไหร่ (thào-rài) while pointing."},
@@ -2522,7 +2610,61 @@ const MORE_PHRASES = [
   {id:"w205", cat:"greetings", en:"Congratulations!", tl:"Congrats!", th:"ยินดีด้วย!", ph:"yin-dii dûay!", note:""},
   {id:"w206", cat:"greetings", en:"Happy Birthday", tl:"Maligayang kaarawan", th:"สุขสันต์วันเกิด", ph:"sùk-sǎn wan-gəət", note:""},
   {id:"w207", cat:"greetings", en:"Good luck", tl:"Good luck", th:"ขอให้โชคดี", ph:"khɔ̌ɔ hâi chôok dii", note:""},
-  {id:"w208", cat:"greetings", en:"No worries / It's okay", tl:"Walang anuman / Okay lang", th:"ไม่เป็นไร", ph:"mâi pen rai", note:"Paboritong salita ng mga Thai — chill lang!"}
+  {id:"w208", cat:"greetings", en:"No worries / It's okay", tl:"Walang anuman / Okay lang", th:"ไม่เป็นไร", ph:"mâi pen rai", note:"Paboritong salita ng mga Thai — chill lang!"},
+  /* --- Counting & Big Numbers --- */
+  {id:"n01", cat:"numbers", en:"How many?", tl:"Ilang? / Magkano?", th:"\u0E01\u0E35\u0E48", ph:"gìi", note:"Gamitin bago ang bilang o presyo. กี่บาท = magkano?"},
+  {id:"n02", cat:"numbers", en:"To count", tl:"Bumilang / Magbilang", th:"\u0E19\u0E31\u0E1A", ph:"náp", note:"Kapag nagbilang: หนึ่ง สอง สาม (nʉ̀ng sɔ̌ɔng sǎam)."},
+  {id:"n03", cat:"numbers", en:"Number / digit", tl:"Numero / bilang", th:"\u0E40\u0E25\u0E02", ph:"lêek", note:"เลขโทรศัพท์ = cell number. Sa palengke: เลขที่ (lêek thîi) = number #."},
+  {id:"n04", cat:"numbers", en:"Thirty", tl:"Tatlumpu", th:"\u0E2A\u0E32\u0E21\u0E2A\u0E34\u0E1A", ph:"sǎam sìp", note:"Pattern: numero + สิบ (sìp). 3+10 = 30, parang 'tatlo-pu'."},
+  {id:"n05", cat:"numbers", en:"Forty", tl:"Apatnapu", th:"\u0E2A\u0E35\u0E48\u0E2A\u0E34\u0E1A", ph:"sìi sìp", note:"4 + 10 = 40. Pariho lang ng pattern hanggang 90."},
+  {id:"n06", cat:"numbers", en:"Sixty", tl:"Animnapu", th:"\u0E2B\u0E01\u0E2A\u0E34\u0E1A", ph:"hòk sìp", note:"6 + 10 = 60."},
+  {id:"n07", cat:"numbers", en:"Seventy", tl:"Pitumpu", th:"\u0E40\u0E08\u0E47\u0E14\u0E2A\u0E34\u0E1A", ph:"jèt sìp", note:"7 + 10 = 70."},
+  {id:"n08", cat:"numbers", en:"Eighty", tl:"Walumpu", th:"\u0E41\u0E1B\u0E14\u0E2A\u0E34\u0E1A", ph:"pɛ̀ɛt sìp", note:"8 + 10 = 80."},
+  {id:"n09", cat:"numbers", en:"Ninety", tl:"Siyamnapu", th:"\u0E40\u0E01\u0E49\u0E32\u0E2A\u0E34\u0E1A", ph:"gâo sìp", note:"9 + 10 = 90."},
+  {id:"n10", cat:"numbers", en:"Two hundred", tl:"Dalawandaan", th:"\u0E2A\u0E2D\u0E07\u0E23\u0E49\u0E2D\u0E22", ph:"sɔ̌ɔng rɔ́ɔi", note:"ร้อย (rɔ́ɔi) = 100. ห้าร้อย = 500."},
+  {id:"n11", cat:"numbers", en:"Five hundred", tl:"Limandaan", th:"\u0E2B\u0E49\u0E32\u0E23\u0E49\u0E2D\u0E22", ph:"hâa rɔ́ɔi", note:"Bayad sa 7-11 o promo price, madalas ห้าร้อย."},
+  {id:"n12", cat:"numbers", en:"100,000 (saen)", tl:"Isang daang libo", th:"\u0E41\u0E2A\u0E19", ph:"sǎaen", note:"แสน = 100,000. Pang-Georgia ng Thai: suweldo, lupa, kotse."},
+  {id:"n13", cat:"numbers", en:"One million", tl:"Isang milyon", th:"\u0E25\u0E49\u0E32\u0E19", ph:"láan", note:"ล้าน = 1,000,000. Kaya 'Isaan' = อีสาน, 'sisenta't-siyam na libo'... joking! Ibig sabihin: hilagang-silangang Thailand."},
+  {id:"n14", cat:"numbers", en:"Twenty-one", tl:"Dalawampu't-isa", th:"\u0E22\u0E35\u0E48\u0E2A\u0E34\u0E1A\u0E40\u0E2D\u0E47\u0E14", ph:"yîi sìp èt", note:"20+1: hindi สองสิบหนึ่ง, kundi ยี่สิบเอ็ด. Special talaga ang 21!"},
+  {id:"n15", cat:"numbers", en:"Count one to ten", tl:"Bumilang isa hanggang sampu", th:"\u0E19\u0E31\u0E1A\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E16\u0E36\u0E07\u0E2A\u0E34\u0E1A", ph:"náp nʉ̀ng thʉ̌ŋ sìp", note:"Practice sentence: นับ + bilang. Subukan mo sa tutor!"},
+  /* --- Week, Month, Year --- */
+  {id:"y01", cat:"time", en:"Week", tl:"Linggo (isang linggo)", th:"\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C", ph:"sàp-daa", note:"อาทิตย์ (aa-thít) din. สองสัปดาห์ = 2 linggo."},
+  {id:"y02", cat:"time", en:"Next week", tl:"Susunod na linggo", th:"\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C\u0E2B\u0E19\u0E49\u0E32", ph:"sàp-daa nâa", note:"หน้า (nâa) = 'next' sa panahon: เดือนหน้า = next month, ปีหน้า = next year."},
+  {id:"y03", cat:"time", en:"Month", tl:"Buwan", th:"\u0E40\u0E14\u0E37\u0E2D\u0E19", ph:"dʉan", note:"Iisa ang เดือน = buwan (sky) at buwan (calendar). Parang Tagalog din!"},
+  {id:"y04", cat:"time", en:"Year", tl:"Taon", th:"\u0E1B\u0E35", ph:"pii", note:"ปีใหม่ = Bagong Taon. Thai New Year = Songkran (Abril 13-15)."},
+  {id:"y05", cat:"time", en:"Last year", tl:"Nakaraang taon", th:"\u0E1B\u0E35\u0E17\u0E35\u0E48\u0E41\u0E25\u0E49\u0E27", ph:"pii thîi lɛ́ɛo", note:"ที่แล้ว (thîi lɛ́ɛo) = 'the past'. เดือนที่แล้ว = last month."},
+  {id:"y06", cat:"time", en:"Every day", tl:"Araw-araw", th:"\u0E17\u0E38\u0E01\u0E27\u0E31\u0E19", ph:"thúk wan", note:"ทุก (thúk) = 'every': ทุกวัน, ทุกสัปดาห์ (every week), ทุกเดือน (every month)."},
+  {id:"y07", cat:"time", en:"What date today?", tl:"Anong petsa ngayon?", th:"\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48\u0E40\u0E17\u0E48\u0E32\u0E44\u0E2B\u0E23\u0E48", ph:"wan-níi wan-thîi thào-rài", note:"วันที่ (wan-thîi) = petsa. Sagot: วันที่ + numero."},
+  {id:"y08", cat:"time", en:"This month", tl:"Ngayong buwan", th:"\u0E40\u0E14\u0E37\u0E2D\u0E19\u0E19\u0E35\u0E49", ph:"dʉan níi", note:"นี้ (níi) = 'this': วันนี้ today, สัปดาห์นี้ this week."},
+  {id:"y09", cat:"time", en:"How many days?", tl:"Ilang araw?", th:"\u0E01\u0E35\u0E48\u0E27\u0E31\u0E19", ph:"gìi wan", note:"Para sa booking o bakasyon: กี่วัน = ilang araw?"},
+  {id:"y10", cat:"time", en:"Weekend", tl:"Weekend / Sabado-Linggo", th:"\u0E2A\u0E38\u0E14\u0E2A\u0E31\u0E1B\u0E14\u0E32\u0E2B\u0E4C", ph:"sùt sàp-daa", note:"สุด (sùt) = 'end'. Sa Thailand, Sabado-Linggo din ang weekend."},
+  {id:"y11", cat:"time", en:"Buddhist year (B.E.)", tl:"Taon ng Buddha", th:"\u0E1E.\u0E28. (\u0E1E\u0E38\u0E17\u0E18\u0E28\u0E31\u0E01\u0E23\u0E32\u0E0A)", ph:"phɔ́ɔ sɔ̌ɔ (phút-thá-sàk-gà-râat)", note:"Gregorian + 543 = Thai Buddhist year! 2025 = พ.ศ. 2568."},
+  /* --- 12 Months --- */
+  {id:"mo01", cat:"time", en:"January", tl:"Enero", th:"\u0E21\u0E01\u0E23\u0E32\u0E04\u0E21", ph:"mok-gà-raa-kom", note:"Lahat ng buwan Thai: hiram sa Sanskrit, mahaba! Tandaan ang dulo: คม (-kom) = 31 araw."},
+  {id:"mo02", cat:"time", en:"February", tl:"Pebrero", th:"\u0E01\u0E38\u0E21\u0E20\u0E32\u0E1E\u0E31\u0E19\u0E18\u0E4C", ph:"kum-paa-pan", note:"Dulo พันธ์ (-pan) = Pebrero lang (28/29 araw)."},
+  {id:"mo03", cat:"time", en:"March", tl:"Marso", th:"\u0E21\u0E35\u0E19\u0E32\u0E04\u0E21", ph:"mii-naa-kom", note:"คม (-kom) = 31 araw."},
+  {id:"mo04", cat:"time", en:"April", tl:"Abril", th:"\u0E40\u0E21\u0E29\u0E32\u0E22\u0E19", ph:"mee-sǎa-yon", note:"Dulo ยน (-yon) = 30 araw. Songkran month!"},
+  {id:"mo05", cat:"time", en:"May", tl:"Mayo", th:"\u0E1E\u0E24\u0E29\u0E20\u0E32\u0E04\u0E21", ph:"prʉ́t-sà-paa-kom", note:"คม = 31 araw. Mahirap bigkasin — sabihin 'May' lang, maiintindihan din."},
+  {id:"mo06", cat:"time", en:"June", tl:"Hunyo", th:"\u0E21\u0E34\u0E16\u0E38\u0E19\u0E32\u0E22\u0E19", ph:"mí-thù-naa-yon", note:"ยน = 30 araw."},
+  {id:"mo07", cat:"time", en:"July", tl:"Hulyo", th:"\u0E01\u0E23\u0E01\u0E0E\u0E32\u0E04\u0E21", ph:"gɔ̀-rà-gà-daa-kom", note:"คม = 31 araw. Khao Phansa (Buddhist Lent) starts here."},
+  {id:"mo08", cat:"time", en:"August", tl:"Agosto", th:"\u0E2A\u0E34\u0E07\u0E2B\u0E32\u0E04\u0E21", ph:"sǐng-hǎa-kom", note:"คม = 31 araw. Birthday ng Queen Mother (Aug 12) = Mother's Day sa Thailand."},
+  {id:"mo09", cat:"time", en:"September", tl:"Setyembre", th:"\u0E01\u0E31\u0E19\u0E22\u0E32\u0E22\u0E19", ph:"gan-yaa-yon", note:"ยน = 30 araw."},
+  {id:"mo10", cat:"time", en:"October", tl:"Oktubre", th:"\u0E15\u0E38\u0E25\u0E32\u0E04\u0E21", ph:"tu-laa-kom", note:"คม = 31 araw. End of Buddhist Lent + pha khao laeng festival."},
+  {id:"mo11", cat:"time", en:"November", tl:"Nobyembre", th:"\u0E1E\u0E24\u0E28\u0E08\u0E34\u0E01\u0E32\u0E22\u0E19", ph:"prʉ́t-sà-jì-gaa-yon", note:"ยน = 30 araw. Loy Krathong month!"},
+  {id:"mo12", cat:"time", en:"December", tl:"Disyembre", th:"\u0E18\u0E31\u0E19\u0E27\u0E32\u0E04\u0E21", ph:"tan-waa-kom", note:"คม = 31 araw. Birthday ng King (Dec 5) = Father's Day sa Thailand."},
+  /* --- Isaan Dialect --- */
+  {id:"i01", cat:"isaan", en:"Have you eaten?", tl:"Kumain ka na ba?", th:"\u0E01\u0E34\u0E19\u0E02\u0E49\u0E32\u0E27\u0E1A\u0E48", ph:"kin khâo bɔ̀", note:"Isaan version ng กินข้าวรือยัง. บ่ (bɔ̀) = 'ba?' na tanong. Pinakasikat na Isaan greeting!"},
+  {id:"i02", cat:"isaan", en:"Are you well?", tl:"Kumusta ka?", th:"\u0E2A\u0E1A\u0E32\u0E22\u0E14\u0E35\u0E1A\u0E48", ph:"sà-baai dii bɔ̀", note:"Same sa Thai สบายดีไหม pero บ่ ang dulo, hindi ไหม."},
+  {id:"i03", cat:"isaan", en:"Delicious!", tl:"Masarap!", th:"\u0E41\u0E0B\u0E1A", ph:"sɛ̂ɛp", note:"แซบ = 'seap' — parang saRARAP! Famous sa som tam at larb ng Isaan."},
+  {id:"i04", cat:"isaan", en:"No / not", tl:"Hindi", th:"\u0E1A\u0E48", ph:"bɔ̀", note:"บ่ (bɔ̀) = ไม่ (mâi) sa Isaan. บ่เอา = 'hindi ko kailangan'."},
+  {id:"i05", cat:"isaan", en:"It's nothing / no worries", tl:"Walang anuman", th:"\u0E1A\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E22\u0E31\u0E07", ph:"bɔ̀ pen yǎng", note:"Isaan version ng ไม่เป็นไร! หยัง (yǎng) = 'ano' (what)."},
+  {id:"i06", cat:"isaan", en:"Where are you going?", tl:"Saan ka pupunta?", th:"\u0E44\u0E1B\u0E2B\u0E22\u0E31\u0E07", ph:"pai yǎng", note:"หยัง = อะไร (what). ไปหยัง = 'sino? san?' — laging tanong sa probinsya."},
+  {id:"i07", cat:"isaan", en:"What do you want?", tl:"Anong gusto mo?", th:"\u0E40\u0E2D\u0E32\u0E2B\u0E22\u0E31\u0E07", ph:"ao yǎng", note:"เอา (ao) = kumuha/gusto. Sa palengke: เอาหยัง = ano kukunin mo?"},
+  {id:"i08", cat:"isaan", en:"Yes / correct", tl:"Oo / Tama", th:"\u0E41\u0E21\u0E48\u0E19", ph:"mɛ̂ɛn", note:"แม่น (mɛ̂ɛn) = ใช่ (châi) sa Isaan. 'Ma-en' — parang 'tama!'"},
+  {id:"i09", cat:"isaan", en:"Thank you", tl:"Salamat", th:"\u0E21\u0E31\u0E01\u0E04\u0E38\u0E13", ph:"mak khun", note:"Isaan version ng ขอบคุณ. โอดเดี๋ยว (od deeyao) din = 'salamat ha'."},
+  {id:"i10", cat:"isaan", en:"A little", tl:"Kaunti", th:"\u0E2B\u0E19\u0E48\u0E2D\u0E22", ph:"nòi", note:"หน่อย (nòi) din sa Thai, pero sa Isaan หน่อย = 'gusto ko ito!' (kin khoeng nòi!)."},
+  {id:"i11", cat:"isaan", en:"Sentence ender (ha/noh)", tl:"'ah' / 'ha' sa dulo", th:"\u0E40\u0E14\u0E49\u0E2D", ph:"də̂ə", note:"เดอ (də̂ə) = parang 'noh' sa dulo ng pangungusap. Kin khâo bɔ̀ də̂ə = 'kumain ka na ha!'"},
+  {id:"i12", cat:"isaan", en:"Isaan (Northeast Thailand)", tl:"Isaan / Rehiyon ng Hilagang-Silangan", th:"\u0E2D\u0E35\u0E2A\u0E32\u0E19", ph:"ii-sǎan", note:"อีสาน = mula sa ล้าน (100,000)! — isang daang libong... biro lang: Sanskrit 'isāna' = hilagang-silangan. 1/3 ng Thailand ang nagsasalita nito."}
 ];
 
 function allPhrases(){
@@ -6685,6 +6827,9 @@ const I18N = {
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
     audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    offlinePackTitle: "\uD83D\uDCE6 Kumpletong offline download",
+    offlinePackBtn: "I-download lahat ng app files para offline",
+
     dictPackTitle: "📚 Offline dictionary pack",
     dictPackDesc: "I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.",
     dictImportBtn: "Import dictionary (.json)",
@@ -6837,6 +6982,9 @@ const I18N = {
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
     audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    offlinePackTitle: "\uD83D\uDCE6 Complete offline download",
+    offlinePackBtn: "Download all app files for offline use",
+
     dictPackTitle: "📚 Offline dictionary pack",
     dictPackDesc: "Import a larger dictionary (.json) — offline translation works even without internet. Format: list of {th, en, tl, ph, note}.",
     dictImportBtn: "Import dictionary (.json)",
@@ -7039,6 +7187,8 @@ const I18N = {
     cvFlip: "พลิก", cvClear: "ล้าง", cvExit: "ออก",
     voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
     testTtsBtn: "\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
+    offlinePackTitle: "\uD83D\uDCE6 \u0e14\u0e32\u0e27\u0e19\u0e4c\u0e42\u0e2b\u0e25\u0e14\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14",
+    offlinePackBtn: "\u0e14\u0e32\u0e27\u0e19\u0e4c\u0e42\u0e2b\u0e25\u0e14\u0e44\u0e1f\u0e25\u0e4c\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c",
     ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
     voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
     voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
@@ -7323,6 +7473,45 @@ if(audioPackBtn){
     sfxSuccess();
     audioPackRunning = false;
   });
+}
+
+let offlinePackRunning = false;
+const offlinePackBtn = document.getElementById("offlinePackBtn");
+if(offlinePackBtn){
+  offlinePackBtn.addEventListener("click", async ()=>{
+    if(offlinePackRunning) return;
+    sfxClick();
+    if(!("serviceWorker" in navigator)){ toast("Walang service worker sa browser na ito."); return; }
+    if(navigator.onLine === false){ toast("Offline ka ngayon \u2014 kailangan ng internet para i-download ang files."); sfxError(); return; }
+    try{
+      const reg = await navigator.serviceWorker.getRegistration();
+      const target = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+      if(!target){ toast("Hindi pa handa ang offline engine \u2014 i-refresh ang page tapos subukan ulit."); sfxError(); return; }
+      offlinePackRunning = true;
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Nagda-download\u2026";
+      target.postMessage({ type: "JTT_PRECACHE_SHELL" });
+      setTimeout(()=>{ if(offlinePackRunning){ offlinePackRunning = false; if(st) st.textContent = "Natapos o hindi sumagot ang service worker \u2014 i-refresh at tingnan ulit."; } }, 120000);
+    }catch(err){
+      offlinePackRunning = false;
+      toast("Hindi ma-start ang download: " + (err.message || err));
+      sfxError();
+    }
+  });
+  if(navigator.serviceWorker && navigator.serviceWorker.addEventListener){
+  navigator.serviceWorker.addEventListener("message", (ev)=>{
+    const d = ev.data || {};
+    if(d.type === "JTT_PRECACHE_PROGRESS"){
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Nagda-download: " + d.done + " / " + d.total + " files\u2026";
+    } else if(d.type === "JTT_PRECACHE_DONE"){
+      offlinePackRunning = false;
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Tapos! " + d.ok + "/" + d.total + " files naka-cache \u2014 pwede nang gamitin nang offline \uD83D\uDCE6" + (d.fail ? " (" + d.fail + " files skip)" : "");
+      sfxSuccess();
+    }
+  });
+  }
 }
 
 const dictFileInput = document.getElementById("dictFileInput");
