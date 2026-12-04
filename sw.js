@@ -1,7 +1,7 @@
 /* Juan to Thai — service worker
    Network-first for HTML/JS/JSON (fresh updates when online, cache fallback offline).
    Cache-first for icons and images. Translation APIs are never cached. */
-const CACHE_NAME = "juan-to-thai-v50";
+const CACHE_NAME = "juan-to-thai-v51";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,6 +48,77 @@ const APP_SHELL = [
   "./assets/ui/buttons/pill_active.png",
   "./assets/ui/buttons/btn_primary_modern.png",
   "./assets/ui/buttons/btn_secondary_modern.png"
+,
+  "./assets/ui/icons/badge_auto.svg",
+  "./assets/ui/icons/badge_en.svg",
+  "./assets/ui/icons/badge_th.svg",
+  "./assets/ui/icons/badge_tl.svg",
+  "./assets/ui/icons/ic_bolt.svg",
+  "./assets/ui/icons/ic_bookmark.svg",
+  "./assets/ui/icons/ic_brain.svg",
+  "./assets/ui/icons/ic_bridge.svg",
+  "./assets/ui/icons/ic_camera.svg",
+  "./assets/ui/icons/ic_casual.svg",
+  "./assets/ui/icons/ic_cat_basics.svg",
+  "./assets/ui/icons/ic_cat_dating.svg",
+  "./assets/ui/icons/ic_cat_emergency.svg",
+  "./assets/ui/icons/ic_cat_food.svg",
+  "./assets/ui/icons/ic_cat_greet.svg",
+  "./assets/ui/icons/ic_cat_gym.svg",
+  "./assets/ui/icons/ic_cat_isaan.svg",
+  "./assets/ui/icons/ic_cat_market.svg",
+  "./assets/ui/icons/ic_cat_numbers.svg",
+  "./assets/ui/icons/ic_cat_play.svg",
+  "./assets/ui/icons/ic_cat_saved.svg",
+  "./assets/ui/icons/ic_cat_shop.svg",
+  "./assets/ui/icons/ic_cat_temple.svg",
+  "./assets/ui/icons/ic_cat_time.svg",
+  "./assets/ui/icons/ic_cat_transport.svg",
+  "./assets/ui/icons/ic_check.svg",
+  "./assets/ui/icons/ic_close.svg",
+  "./assets/ui/icons/ic_coin.svg",
+  "./assets/ui/icons/ic_copy.svg",
+  "./assets/ui/icons/ic_deck.svg",
+  "./assets/ui/icons/ic_exit.svg",
+  "./assets/ui/icons/ic_export.svg",
+  "./assets/ui/icons/ic_eye.svg",
+  "./assets/ui/icons/ic_eye_off.svg",
+  "./assets/ui/icons/ic_female.svg",
+  "./assets/ui/icons/ic_flame.svg",
+  "./assets/ui/icons/ic_globe.svg",
+  "./assets/ui/icons/ic_headphones.svg",
+  "./assets/ui/icons/ic_heart.svg",
+  "./assets/ui/icons/ic_info.svg",
+  "./assets/ui/icons/ic_install.svg",
+  "./assets/ui/icons/ic_learn.svg",
+  "./assets/ui/icons/ic_male.svg",
+  "./assets/ui/icons/ic_mic.svg",
+  "./assets/ui/icons/ic_music.svg",
+  "./assets/ui/icons/ic_palette.svg",
+  "./assets/ui/icons/ic_pen.svg",
+  "./assets/ui/icons/ic_phone.svg",
+  "./assets/ui/icons/ic_play.svg",
+  "./assets/ui/icons/ic_puzzle.svg",
+  "./assets/ui/icons/ic_refresh.svg",
+  "./assets/ui/icons/ic_roleplay.svg",
+  "./assets/ui/icons/ic_search.svg",
+  "./assets/ui/icons/ic_settings.svg",
+  "./assets/ui/icons/ic_signout.svg",
+  "./assets/ui/icons/ic_slow.svg",
+  "./assets/ui/icons/ic_sparkle.svg",
+  "./assets/ui/icons/ic_speaker.svg",
+  "./assets/ui/icons/ic_star.svg",
+  "./assets/ui/icons/ic_swap.svg",
+  "./assets/ui/icons/ic_talk.svg",
+  "./assets/ui/icons/ic_target.svg",
+  "./assets/ui/icons/ic_tools.svg",
+  "./assets/ui/icons/ic_trash.svg",
+  "./assets/ui/icons/ic_trophy.svg",
+  "./assets/ui/icons/ic_tutor.svg",
+  "./assets/ui/icons/ic_undo.svg",
+  "./assets/ui/icons/ic_upload.svg",
+  "./assets/ui/icons/ic_user.svg",
+  "./assets/ui/icons/ic_x.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -60,6 +131,26 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data && event.data.type === "JTT_PRECACHE_SHELL"){
+    const reply = (msg) => { try{ event.source.postMessage(msg); }catch(_){ } };
+    event.waitUntil(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        let ok = 0, fail = 0;
+        for(let i = 0; i < APP_SHELL.length; i++){
+          const u = APP_SHELL[i];
+          try{
+            const r = await fetch(u, { credentials: "same-origin", cache: "reload" });
+            if(r && (r.ok || r.type === "opaque")){ await cache.put(u, r); ok++; }
+            else fail++;
+          }catch(_){ fail++; }
+          if(i % 8 === 0 || i === APP_SHELL.length - 1){
+            reply({ type: "JTT_PRECACHE_PROGRESS", done: i + 1, total: APP_SHELL.length, ok: ok, fail: fail });
+          }
+        }
+        reply({ type: "JTT_PRECACHE_DONE", ok: ok, fail: fail, total: APP_SHELL.length });
+      })
+    );
+  }
   if (event.data && event.data.type === "JTT_REMINDER_PREFS"){
     event.waitUntil(jttReminderIdbSet("prefs", event.data.prefs || null));
   }

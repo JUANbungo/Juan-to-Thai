@@ -1252,6 +1252,10 @@
     </div>
     <input type="file" id="dictFileInput" accept=".json,application/json" style="display:none">
 
+    <div class="section-label" data-i18n="offlinePackTitle">&#128230; Complete offline download</div>
+    <button class="btn btn-ghost btn-sm" id="offlinePackBtn" style="width:100%"><span data-i18n="offlinePackBtn">Download all app files for offline use</span></button>
+    <p class="muted" id="offlinePackStatus" style="margin-top:4px;font-size:.72rem"></p>
+
     <div class="section-label" data-i18n="genderLabel">Speaker gender</div>
     <div id="genderSeg" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="poly-chip" data-g="male"><span data-i18n="chipMale">&#9794; Khrap (lalaki)</span></button>
@@ -6823,6 +6827,9 @@ const I18N = {
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
     audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    offlinePackTitle: "\uD83D\uDCE6 Kumpletong offline download",
+    offlinePackBtn: "I-download lahat ng app files para offline",
+
     dictPackTitle: "📚 Offline dictionary pack",
     dictPackDesc: "I-import ang mas malaking diksyunaryo (.json) — gagana ang offline translation kahit walang internet. Format: list ng {th, en, tl, ph, note}.",
     dictImportBtn: "Import dictionary (.json)",
@@ -6975,6 +6982,9 @@ const I18N = {
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
     audioPackBtn: "Pre-cache phrasebook audio (offline pack)",
+    offlinePackTitle: "\uD83D\uDCE6 Complete offline download",
+    offlinePackBtn: "Download all app files for offline use",
+
     dictPackTitle: "📚 Offline dictionary pack",
     dictPackDesc: "Import a larger dictionary (.json) — offline translation works even without internet. Format: list of {th, en, tl, ph, note}.",
     dictImportBtn: "Import dictionary (.json)",
@@ -7177,6 +7187,8 @@ const I18N = {
     cvFlip: "พลิก", cvClear: "ล้าง", cvExit: "ออก",
     voiceAutoPickNote: "\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e2b\u0e0d\u0e34\u0e07\u0e44\u0e17\u0e22\u0e43\u0e2b\u0e49\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34 \u0e16\u0e49\u0e32\u0e22\u0e31\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1c\u0e39\u0e49\u0e0a\u0e32\u0e22 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48",
     testTtsBtn: "\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07 AI (Mali)",
+    offlinePackTitle: "\uD83D\uDCE6 \u0e14\u0e32\u0e27\u0e19\u0e4c\u0e42\u0e2b\u0e25\u0e14\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14",
+    offlinePackBtn: "\u0e14\u0e32\u0e27\u0e19\u0e4c\u0e42\u0e2b\u0e25\u0e14\u0e44\u0e1f\u0e25\u0e4c\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c",
     ttsVoicePh: "ElevenLabs Voice ID (ไ\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u2014 \u0e08\u0e32\u0e01 Voice Lab)",
     voiceLabNote1: "\u0e1f\u0e23\u0e35: \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e17\u0e35\u0e48",
     voiceLabNote2: "\u2192 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19 My Voices \u2192 \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Voice ID \u0e21\u0e32\u0e43\u0e2a\u0e48\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48. \u0e40\u0e27\u0e49\u0e19\u0e27\u0e48\u0e32\u0e07 = \u0e04\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 (Mali).",
@@ -7461,6 +7473,45 @@ if(audioPackBtn){
     sfxSuccess();
     audioPackRunning = false;
   });
+}
+
+let offlinePackRunning = false;
+const offlinePackBtn = document.getElementById("offlinePackBtn");
+if(offlinePackBtn){
+  offlinePackBtn.addEventListener("click", async ()=>{
+    if(offlinePackRunning) return;
+    sfxClick();
+    if(!("serviceWorker" in navigator)){ toast("Walang service worker sa browser na ito."); return; }
+    if(navigator.onLine === false){ toast("Offline ka ngayon \u2014 kailangan ng internet para i-download ang files."); sfxError(); return; }
+    try{
+      const reg = await navigator.serviceWorker.getRegistration();
+      const target = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+      if(!target){ toast("Hindi pa handa ang offline engine \u2014 i-refresh ang page tapos subukan ulit."); sfxError(); return; }
+      offlinePackRunning = true;
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Nagda-download\u2026";
+      target.postMessage({ type: "JTT_PRECACHE_SHELL" });
+      setTimeout(()=>{ if(offlinePackRunning){ offlinePackRunning = false; if(st) st.textContent = "Natapos o hindi sumagot ang service worker \u2014 i-refresh at tingnan ulit."; } }, 120000);
+    }catch(err){
+      offlinePackRunning = false;
+      toast("Hindi ma-start ang download: " + (err.message || err));
+      sfxError();
+    }
+  });
+  if(navigator.serviceWorker && navigator.serviceWorker.addEventListener){
+  navigator.serviceWorker.addEventListener("message", (ev)=>{
+    const d = ev.data || {};
+    if(d.type === "JTT_PRECACHE_PROGRESS"){
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Nagda-download: " + d.done + " / " + d.total + " files\u2026";
+    } else if(d.type === "JTT_PRECACHE_DONE"){
+      offlinePackRunning = false;
+      const st = document.getElementById("offlinePackStatus");
+      if(st) st.textContent = "Tapos! " + d.ok + "/" + d.total + " files naka-cache \u2014 pwede nang gamitin nang offline \uD83D\uDCE6" + (d.fail ? " (" + d.fail + " files skip)" : "");
+      sfxSuccess();
+    }
+  });
+  }
 }
 
 const dictFileInput = document.getElementById("dictFileInput");
