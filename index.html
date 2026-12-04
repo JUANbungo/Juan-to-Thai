@@ -1493,6 +1493,7 @@ const CATS = [
   {id:"transport",  label:"Transport",             icon:"ic_cat_transport"},
   {id:"shopping",   label:"Shopping & Bargaining", icon:"ic_cat_shop"},
   {id:"dating",     label:"Dating & Social",       icon:"ic_cat_dating"},
+  {id:"play",       label:"Play & Games",          icon:"ic_cat_play"},
   {id:"emergency",  label:"Emergencies",           icon:"ic_cat_emergency"},
   {id:"basics",     label:"Basic Words",           icon:"ic_cat_basics"},
   {id:"numbers",    label:"Numbers & Money",       icon:"ic_cat_numbers"},
@@ -1530,6 +1531,19 @@ const PHRASES = [
   {id:"f12", cat:"food", en:"I am full", tl:"Busog na ako", th:"อิ่มแล้ว", ph:"ìm láew", note:"อิ่มแล้วครับ/ค่ะ said with a smile politely declines more food."},
   {id:"f13", cat:"food", en:"Can I have this to go?", tl:"Pwede bang pa-takeout?", th:"ห่อกลับบ้าน", ph:"hòr glàp bâan", note:"Literally 'wrap to take home' — street-food style takeout."},
 
+  /* --- 7-Eleven & Convenience Store --- */
+  {id:"f14", cat:"food", en:"Can you heat this up?", tl:"Pwede niyo po ba itong i-init?", th:"ช่วยอุ่นให้หน่อยได้ไหม", ph:"ch\u00fbay \u00f9n h\u00e2i n\u00f2i d\u00e2i m\u01cei", note:"Sa 7-Eleven, iinitin ng staff ang pagkain mo sa microwave - libre!"},
+  {id:"f15", cat:"food", en:"Do you have \u2026?", tl:"May \u2026 po ba kayo?", th:"มี … ไหม", ph:"mii \u2026 m\u01cei", note:"I-slip ang item sa gitna: มีนมไหม (mii nom m\u01cei) = may gatas po?"},
+  {id:"f16", cat:"food", en:"I'll eat here / take away", tl:"Dito ako kakain / Take away po", th:"กินที่นี่ / เอากลับบ้าน", ph:"gin th\u00eei-n\u00eei / ao gl\u00e0p b\u00e2an", note:"Kapag tinanong ka sa counter ng 7-Eleven o food court."},
+  {id:"f17", cat:"food", en:"No plastic bag, please", tl:"Wala nang plastik po", th:"ไม่เอาถุงครับ/ค่ะ", ph:"m\u00e2i ao th\u01d0ng khr\u00e1p/kh\u00e2", note:"May bayad na ang plastic sa Thailand (2\u20137 baht) - magdala ng eco bag!"},
+  {id:"f18", cat:"food", en:"Do you accept PromptPay/QR?", tl:"Tumatanggap ba kayo ng QR payment?", th:"รับพร้อมเพย์ไหม", ph:"r\u00e1p phr\u0254\u0301\u0254m-pheey m\u01cei", note:"PromptPay = QR payment ng Thailand, parang GCash. Lahat ng 7-Eleven tumatanggap."},
+  {id:"f19", cat:"food", en:"Where is the ATM?", tl:"Nasaan ang ATM?", th:"ตู้เอทีเออมอยู่ที่ไหน", ph:"dt\u00fbu ee-thii-ee-am y\u00f9u th\u00eei-n\u01cei", note:"Maraming 7-Eleven ang may katabi o kalapit na ATM."},
+  {id:"f20", cat:"food", en:"A bag of ice, please", tl:"Isang supot ng yelo po", th:"ขอน้ำแข็งถุงหนึ่ง", ph:"kh\u01ceo n\u00e1am-kh\u025b\u030cng th\u01d0ng n\u00f9eng", note:"Ice bag sa 7-Eleven - beach trip essential!"},
+  {id:"f21", cat:"food", en:"Just looking, thank you", tl:"Titingnan lang po, salamat", th:"ดูๆ ก่อนครับ/ค่ะ", ph:"duu duu g\u0254\u0300n khr\u00e1p/kh\u00e2", note:"Sabihin ito kapag sinusunod ka ng staff sa loob."},
+  {id:"f22", cat:"food", en:"Where are the instant noodles?", tl:"Nasaan ang mga instant noodles?", th:"บะหมี่สำเร็จรูปอยู่ที่ไหน", ph:"b\u00e0-m\u00eei s\u01cem-r\u00e8t-r\u00fbup y\u00f9u th\u00eei-n\u01cei", note:"May hot water station sa loob ng 7-Eleven - doon mo ilalaga!"},
+  {id:"f23", cat:"food", en:"This one is expired", tl:"Expired na po ito", th:"อันนี้หมดอายุแล้ว", ph:"an-n\u00eei m\u00f2t aa-y\u00fa l\u025b\u0301\u025bo", note:"m\u00f2t aa-y\u00fa = expired. I-check ang date sa pack - importante sa gatas at sandwich!"},
+  {id:"f24", cat:"food", en:"Can I have a receipt?", tl:"Pwede pong humingi ng resibo?", th:"ขอใบเสร็จได้ไหม", ph:"kh\u01ceo bai-sr\u00e8t d\u00e2i m\u01cei", note:"ใบเสร็จ (bai-sr\u00e8t) = resibo."},
+
   /* --- Transport --- */
   {id:"t01", cat:"transport", en:"Please stop here", tl:"Dito lang po", th:"จอดตรงนี้", ph:"jòrt trang-níi", note:"Say this to taxi/motorbike drivers. ตรงนี้ (trang-níi) = dito."},
   {id:"t02", cat:"transport", en:"How much to go to…?", tl:"Magkano papuntang…?", th:"ไป… ราคาเท่าไหร่", ph:"bpai … raa-khaa thào-rài", note:"Insert the place in the middle: ไปสุขุมวิท (bpai Sú-khum-vít)."},
@@ -1543,6 +1557,30 @@ const PHRASES = [
   {id:"t10", cat:"transport", en:"Can you call a Grab for me?", tl:"Pwede mo ba akong tawagan ng Grab?", th:"เรียกแกร็บให้หน่อย", ph:"riak græp hâi nòi", note:"Grab is the main ride-hailing app in Thailand."},
   {id:"t11", cat:"transport", en:"Is this seat taken?", tl:"May tao po ba dito?", th:"ที่นั่งนี้มีคนไหม", ph:"thîi nâng níi mii khon mǎi", note:"Useful on the BTS/MRT."},
   {id:"t12", cat:"transport", en:"Two people, going to…", tl:"Dalawang tao, papuntang…", th:"สองคน ไป…", ph:"sǒrng khon bpai …", note:"คน (khon) = person/tao counter."},
+  {id:"t13", cat:"transport", en:"Which line goes to Siam?", tl:"Anong line papuntang Siam?", th:"ไปสยามขึ้นสายไหม", ph:"bpai s\u00e0-y\u01ceam kh\u00fben s\u01ceai m\u01cei", note:"สาย (s\u01ceai) = line. BTS may dalawang linya: Sukhumvit at Silom."},
+  {id:"t14", cat:"transport", en:"How many stops to \u2026?", tl:"Ilang istasyon papuntang \u2026?", th:"ไป … กี่สถานี", ph:"bpai \u2026 g\u00eci s\u00e0-th\u01ceaa-nii", note:"สถานี (s\u00e0-th\u01ceaa-nii) = station/istasyon."},
+  {id:"t15", cat:"transport", en:"One single-journey ticket, please", tl:"Isang ticket po (isang biyahe)", th:"ขอตั๋วไปที่เดียวหนึ่งใบครับ/ค่ะ", ph:"kh\u01ceo t\u01d0a bpai th\u00eei-diao n\u00f9eng bai", note:"MRT = coin tokens, BTS = paper ticket. May rechargeable Rabbit card din."},
+  {id:"t16", cat:"transport", en:"Where is exit number \u2026?", tl:"Nasaan ang exit number \u2026?", th:"ทางออกที่ … อยู่ที่ไหน", ph:"thaang-\u00f2\u00f2k th\u00eei \u2026 y\u00f9u th\u00eei-n\u01cei", note:"ทางออก (thaang-\u00f2\u00f2k) = exit/labasan. Malalaki ang MRT/BTS station - sa exit number kayo magkita!"},
+  {id:"t17", cat:"transport", en:"Where can I top up my card?", tl:"Saan pwedeng mag-top up ng card?", th:"เติมบัตรที่ไหน", ph:"dt\u0259\u0259m b\u00e0t th\u00eei-n\u01cei", note:"Rabbit card (BTS) ay puwedeng i-top up sa machine o kahit sa 7-Eleven!"},
+  {id:"t18", cat:"transport", en:"Traffic is bad - take the expressway", tl:"Traffic po - sa expressway tayo", th:"รถติด ขึ้นทางด่วนนะครับ", ph:"r\u00f3t-t\u00ect kh\u00fben thaang-d\u00f9an n\u00e1-khr\u00e1p", note:"รถติด (r\u00f3t-t\u00ect) = traffic jam. Toll ay ~50\u201380 baht, ikaw ang bahala."},
+  {id:"t19", cat:"transport", en:"I'll pay the toll", tl:"Ako po ang magbabayad ng toll", th:"ค่าทางด่วนผมจ่ายครับ", ph:"kh\u00e2a thaang-d\u00f9an ph\u01d2m j\u00e0ai khr\u00e1p", note:"Babae: ดิษันจ่ายค่ะ (d\u00ec-ch\u01cen j\u00e0ai kh\u00e2). Madalas tanungin ka: ทางด่วนไหม (expressway po?)."},
+  {id:"t20", cat:"transport", en:"I pinned the location in the app", tl:"Naka-pin na po sa app ang location", th:"ปักหมุดไว้ในแอปแล้ว", ph:"p\u00e0k-m\u00f9t w\u00e1i nai aep l\u025b\u0301\u025eo", note:"Sabihin ito sa Grab driver kapag hinahanap ka - i-show ang map!"},
+  {id:"t21", cat:"transport", en:"Please wait, I'm coming", tl:"Hintay lang po, papunta na ako", th:"รอแป็บนึงนะครับ", ph:"r\u0254\u0301\u0254 bp\u025b\u0301\u025bp n\u0275ng n\u00e1-khr\u00e1p", note:"Kapag tumawag ang Grab driver - sabihin ito tapos bilisan mo!"},
+  {id:"t22", cat:"transport", en:"Can you stop at a 7-Eleven?", tl:"Pwede pong dumaan sa 7-Eleven?", th:"จอดเวเว่สักแห่งได้ไหม", ph:"j\u0254\u0300t w\u00eae-w\u00eae s\u00e0k h\u025b\u0300ng d\u00e2i m\u01cei", note:"เวเว่ส (w\u00eae-w\u00eae) = nickname ng mga Thai sa 7-Eleven - parang sari-sari store nila, nasa lahat ng kanto!"},
+
+  /* --- Play & Games --- */
+  {id:"p01", cat:"play", en:"Let's play!", tl:"Laro tayo!", th:"มาเล่นกัน!", ph:"maa l\u00ean gan!", note:"เล่น (l\u00ean) = maglaro. Pang-barkada talaga!"},
+  {id:"p02", cat:"play", en:"Can I join?", tl:"Pwede ba akong sumali?", th:"ขอร่วมวงได้ไหม", ph:"kh\u01ceo r\u00fbam wong d\u00e2i m\u01cei", note:"ร่วมวง = sumali sa grupo. Magalang na paraan ng pagsali sa laro!"},
+  {id:"p03", cat:"play", en:"Do you want to play a game?", tl:"Gusto mo bang maglaro ng game?", th:"เล่นเกมกันไหม", ph:"l\u00ean geem gan m\u01cei", note:"เกม (geem) = game, galing sa English."},
+  {id:"p04", cat:"play", en:"My turn", tl:"Ako na / Turn ko na", th:"ถึงตาฉันแล้ว", ph:"th\u01d0ng-dtaa ch\u00e1n l\u025b\u0301\u025eo", note:"ถึงตา (th\u01d0ng-dtaa) = turn mo na. Babae: ถึงตาฉันแล้วค่ะ."},
+  {id:"p05", cat:"play", en:"You go first", tl:"Ikaw muna", th:"คุณก่อน", ph:"khun g\u0254\u0300n", note:"ก่อน (g\u0254\u0300n) = muna/una. Magalang din ito sa pila at buffet!"},
+  {id:"p06", cat:"play", en:"One more time!", tl:"Isa pa!", th:"อีกครั้ง!", ph:"\u00eck khr\u00e1ng!", note:"อีกครั้ง = ulit. Gamitin din sa pag-order: ขออีกครั้ง = isa pa po."},
+  {id:"p07", cat:"play", en:"You win! / I win!", tl:"Panalo ka! / Panalo ako!", th:"คุณชนะแล้ว / ฉันชนะแล้ว", ph:"khun ch\u00e1-n\u00e1 l\u025b\u0301\u025eo / ch\u00e1n ch\u00e1-n\u00e1 l\u025b\u0301\u025eo", note:"ชนะ (ch\u00e1-n\u00e1) = manalo/pagkapanalo."},
+  {id:"p08", cat:"play", en:"Play again?", tl:"Laro ulit tayo?", th:"เล่นอีกไหม", ph:"l\u00ean \u00eck m\u01cei", note:"Perfect sa board games at card games!"},
+  {id:"p09", cat:"play", en:"Do you play football?", tl:"Naglalaro ka ba ng football?", th:"เล่นฟุตบอลไหม", ph:"l\u00ean f\u00fat-b\u0254\u0254n m\u01cei", note:"Ang badminton (แบด / b\u00e0aet) ang sobrang sikat sa Thailand - may court sa bawat barangay!"},
+  {id:"p10", cat:"play", en:"Where can I play badminton?", tl:"Saan pwedeng maglaro ng badminton?", th:"หาสนามแบดที่ไหนได้บ้าง", ph:"h\u01cea s\u00e0-n\u01ceam b\u00e0aet th\u00eei-n\u01cei d\u00e2i b\u00e2ang", note:"สนาม (s\u00e0-n\u01ceam) = court/pitch. Rent per hour lang - mura!"},
+  {id:"p11", cat:"play", en:"That was fun!", tl:"Ang saya!", th:"สนุกมาก!", ph:"s\u00e0-n\u00f9k m\u00e2ak!", note:"สนุก (s\u00e0-n\u00f9k) = masaya - paboritong salita ng mga Thai!"},
+  {id:"p12", cat:"play", en:"Where is the internet café?", tl:"Nasaan ang internet café?", th:"ร้านเน็ตอยู่ที่ไหน", ph:"r\u00e1an n\u00e8t y\u00f9u th\u00eei-n\u01cei", note:"Sikat pa rin ang gaming shops sa Thailand!"},
 
   /* --- Shopping & Bargaining --- */
   {id:"s01", cat:"shopping", en:"How much is this?", tl:"Magkano po ito?", th:"ราคาเท่าไหร่", ph:"raa-khaa thào-rài", note:"Or just เท่าไหร่ (thào-rài) while pointing."},
