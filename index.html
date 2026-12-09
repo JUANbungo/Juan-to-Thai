@@ -20,6 +20,7 @@
 <title>Juan to Thai — Learn Thai</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://juan-to-thai-api.datudaisy11.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -351,6 +352,25 @@
     position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;
     font-size:.78rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);
   }
+  /* --- Quick-try sample chips + clear input --- */
+  .chip-sample{border:1.5px dashed var(--line);border-radius:999px;background:var(--surface-warm,transparent)}
+  .chip-sample:hover{border-color:var(--gold);color:var(--gold)}
+  .clear-in{min-width:30px;text-align:center}
+  /* --- TTS playing equalizer (GPU transform only) --- */
+  .tts-eq{display:none;align-items:flex-end;gap:2px;height:14px}
+  .tts-eq.on{display:inline-flex}
+  .tts-eq i{width:3px;height:14px;border-radius:2px;background:var(--primary);transform:scaleY(.35);transform-origin:bottom}
+  .tts-eq.on i{animation:eqb .7s ease-in-out infinite}
+  .tts-eq.on i:nth-child(2){animation-delay:.12s}
+  .tts-eq.on i:nth-child(3){animation-delay:.24s}
+  .tts-eq.on i:nth-child(4){animation-delay:.36s}
+  @keyframes eqb{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){.tts-eq.on i{animation:none;transform:scaleY(.6)}}
+  /* --- shutter flash (filter only) --- */
+  @keyframes shutter{0%{filter:brightness(1)}30%{filter:brightness(1.55)}100%{filter:brightness(1)}}
+  .flash-anim{animation:shutter .32s ease}
+  /* --- full-frame viewfinder toggle --- */
+  .scan-viewport.full .scan-frame{inset:0;border-radius:0;border-color:transparent;box-shadow:none}
   /* --- Context-Aware Camera Scan (Gemini Vision) --- */
   .scan-laser{
     position:absolute;left:6%;right:6%;height:3px;border-radius:3px;top:14%;z-index:3;
@@ -766,9 +786,18 @@
       </div>
 
       <textarea id="srcInput" placeholder="I-type ang gusto mong i-translate… e.g. Magkano po ito?" data-i18n-ph="inputPh" maxlength="500"></textarea>
+      <div id="sampleChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="chip-btn chip-sample" data-say="Magkano ito?">Magkano ito?</button>
+        <button class="chip-btn chip-sample" data-say="Masarap ang pagkain">Masarap ang pagkain</button>
+        <button class="chip-btn chip-sample" data-say="Nasaan ang banyo?">Nasaan ang banyo?</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px;gap:10px">
-        <span class="muted" id="charCount">0 / 500</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;min-width:0">
+          <span class="muted" id="charCount">0 / 500</span>
+          <button class="chip-btn clear-in" id="clearSrcBtn" aria-label="Clear input" title="Clear" style="display:none">✕</button>
+        </span>
         <label class="live-tgl" id="liveTglWrap"><input type="checkbox" id="liveTgl"><span data-i18n="liveAuto">Auto-translate</span></label>
+        <span class="tts-eq" id="ttsEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="muted" data-i18n="ctrlEnter">Ctrl + Enter to translate</span>
       </div>
       <button class="btn btn-primary jtt-btn-primary" id="translateBtn" data-i18n="translate">Translate</button>
@@ -960,6 +989,13 @@
         <button data-mode="label"><span data-i18n="scanModeLabel2">🧴 Label</span></button>
       </div>
       <p class="muted" style="font-size:.74rem;margin:2px 0 0" data-i18n="scanModeNote">Auto = kahit anong image. Menu = pagkain/allergens. Sign = rules/directions. Label = produkto/paggamit.</p>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <div class="seg" id="frameSeg" style="flex:1">
+          <button data-frame="box" class="on"><span>🎯 Focus Box</span></button>
+          <button data-frame="full"><span>⛶ Full Frame</span></button>
+        </div>
+        <button class="chip-btn" id="torchBtn" style="display:none" aria-label="Flashlight" title="Flashlight">🔦</button>
+      </div>
       <button class="btn btn-primary" id="captureBtn" style="margin-top:9px" disabled><img src="./assets/ui/icons/ic_search.svg" alt="" class="ui-ico"><span data-i18n="scanBtn">Scan text</span></button>
       <div class="progress-bar" id="scanProgressWrap" style="display:none;margin-top:12px"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="muted" id="scanStatus" style="margin-top:8px"></div>
@@ -1227,6 +1263,7 @@
       <input type="range" id="volumeSlider" min="0" max="100" step="5" value="100" style="flex:1" aria-label="Sound volume">
       <span id="volumeVal" class="muted" style="font-size:.75rem;width:36px;text-align:right">100%</span>
     </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin:2px 0 8px"><input type="checkbox" id="sfxToggle" checked> <span data-i18n="sfxToggle">Button &amp; game sounds (SFX)</span></label>
 
     <div id="voiceAdvanced" style="display:none">
     <div class="section-label"><span data-i18n="voiceLabel">Speaker voice</span> <span class="muted">(Thai audio)</span></div>
@@ -1736,7 +1773,14 @@ function jttVol(){
     return Math.max(0, Math.min(100, v)) / 100;
   }catch(_){ return 1; }
 }
+function buzz(ms){
+  /* subtle haptics - safe no-op sa desktop (walang navigator.vibrate) */
+  try{ if(navigator.vibrate) navigator.vibrate(ms || 15); }catch(_){}
+}
+let sfxMuted = false;
+try{ sfxMuted = localStorage.getItem("jt_sfx_mute") === "1"; }catch(_){}
 function tone(freq, start, dur, type, peak){
+  if(sfxMuted) return;
   const ctx = audioCtx();
   if(!ctx) return;
   const t0 = ctx.currentTime + start;
@@ -2880,6 +2924,8 @@ const translateBtn = document.getElementById("translateBtn");
 
 srcInput.addEventListener("input", ()=>{
   document.getElementById("charCount").textContent = srcInput.value.length + " / 500";
+  const cb = document.getElementById("clearSrcBtn");
+  if(cb) cb.style.display = srcInput.value.length ? "" : "none";
 });
 
 /* ============================================================
@@ -2942,6 +2988,47 @@ function renderLiveResult(res, text, from, to){
   catch(_){ }
 }
 srcInput.addEventListener("input", transPrefetchSchedule);
+
+/* --- quick-try sample chips + clear (X) button --- */
+document.querySelectorAll("#sampleChips .chip-sample").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    sfxClick(); buzz(15);
+    srcInput.value = b.dataset.say;
+    srcInput.dispatchEvent(new Event("input"));
+    doTranslate(true);
+  });
+});
+function clearSrcInput(){
+  srcInput.value = "";
+  document.getElementById("charCount").textContent = "0 / 500";
+  document.getElementById("clearSrcBtn").style.display = "none";
+  srcInput.focus();
+}
+document.getElementById("clearSrcBtn").addEventListener("click", ()=>{ sfxClick(); clearSrcInput(); });
+
+/* --- keyboard: Enter = translate, Space = replay Thai, Esc = close modals --- */
+srcInput.addEventListener("keydown", e=>{
+  if(e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey){ e.preventDefault(); doTranslate(true); }
+});
+document.addEventListener("keydown", e=>{
+  const t = e.target;
+  const tag = (t && t.tagName || "").toLowerCase();
+  const typing = tag === "input" || tag === "textarea" || tag === "select" || !!(t && t.isContentEditable);
+  if(e.key === "Escape"){
+    let closed = false;
+    document.querySelectorAll(".modal.show").forEach(m=>{ m.classList.remove("show"); closed = true; });
+    const sheet = document.getElementById("moreSheet");
+    if(sheet && sheet.classList.contains("show")){ sheet.classList.remove("show"); closed = true; }
+    if(closed) buzz(10);
+    return;
+  }
+  if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if((e.key === " " || e.code === "Space") &&
+     document.getElementById("view-translate").classList.contains("active") &&
+     state.lastResult && state.lastResult.primary && state.lastResult.primary.text){
+    e.preventDefault(); buzz(10); speak(state.lastResult.primary.text, 1.0, "th-TH");
+  }
+});
 tgtSel.addEventListener("change", transPrefetchSchedule);
 srcSel.addEventListener("change", transPrefetchSchedule);
 document.addEventListener("keydown", e=>{
@@ -3301,13 +3388,24 @@ function toastTtsFail(){
   ttsFailToasted = true;
   toast(TL("tVoiceFallback"));
 }
+let ttsLastUrl = "", ttsLastAt = 0;
+function ttsEqShow(on){
+  const eq = document.getElementById("ttsEq");
+  if(eq) eq.classList.toggle("on", !!on);
+}
 function playTtsBlob(url, rate){
+  if(url === ttsLastUrl && Date.now() - ttsLastAt < 800) return; /* duplicate tap guard */
+  ttsLastUrl = url; ttsLastAt = Date.now();
   try{ if(ttsAudioEl){ ttsAudioEl.pause(); } }catch(_){}
   if("speechSynthesis" in window) speechSynthesis.cancel();
   ttsAudioEl = new Audio(url);
   ttsAudioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1));
   ttsAudioEl.volume = jttVol();
-  ttsAudioEl.play().catch(()=>{});
+  ttsAudioEl.onplay = () => ttsEqShow(true);
+  ttsAudioEl.onended = () => ttsEqShow(false);
+  ttsAudioEl.onpause = () => ttsEqShow(false);
+  ttsAudioEl.onerror = () => ttsEqShow(false);
+  ttsAudioEl.play().catch(()=>{ ttsEqShow(false); });
 }
 function speakLocal(text, rate, lang, romanFallback){
   if(!("speechSynthesis" in window)){
@@ -3526,7 +3624,7 @@ function renderFlashDeck(){
 function flipCard(){
   if(!deck.length) return;
   flipped = !flipped;
-  sfxFlip();
+  sfxFlip(); buzz(12);
   const el = document.getElementById("flashCard");
   if(el) el.classList.toggle("flipped", flipped);
 }
@@ -3693,6 +3791,7 @@ function renderQuizQ(){
   wrap.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.qi, 10), b)));
 }
 function answerQuiz(i, btn){
+  buzz(15);
   const opts = quiz.currentOpts;
   const chosen = opts[i];
   const correct = chosen.id === quiz.q.id;
@@ -3813,6 +3912,16 @@ document.getElementById("settingsExitRow").addEventListener("click", ()=>{
   upd();
   vs.addEventListener("input", () => { try{ localStorage.setItem("jt_volume", vs.value); }catch(_){} upd(); });
   vs.addEventListener("change", () => sfxClick());
+})();
+(function(){
+  const st = document.getElementById("sfxToggle");
+  if(!st) return;
+  st.checked = !sfxMuted;
+  st.addEventListener("change", () => {
+    sfxMuted = !st.checked;
+    try{ localStorage.setItem("jt_sfx_mute", sfxMuted ? "1" : "0"); }catch(_){}
+    if(!sfxMuted) sfxPop();
+  });
 })();
 settingsModal.addEventListener("click", e=>{
   if(e.target === settingsModal) settingsModal.classList.remove("show");
@@ -4074,6 +4183,7 @@ async function startCamera(){
     scanVideo.srcObject = camStream;
     await scanVideo.play();
     camOn(true);
+    setupTorch();
     setScanStatus("");
     sfxPop();
   }catch(err){
@@ -4091,6 +4201,49 @@ document.getElementById("camFlipBtn").addEventListener("click", ()=>{
   camFacing = camFacing === "environment" ? "user" : "environment";
   sfxClick();
   if(camStream) startCamera();
+});
+let torchOn = false;
+async function setupTorch(){
+  torchOn = false;
+  const btn = document.getElementById("torchBtn");
+  if(!btn) return;
+  btn.style.display = "none";
+  try{
+    if(!camStream) return;
+    const track = camStream.getVideoTracks()[0];
+    const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+    if(caps && caps.torch) btn.style.display = "";
+  }catch(_){}
+}
+document.getElementById("torchBtn").addEventListener("click", async ()=>{
+  try{
+    const track = camStream && camStream.getVideoTracks()[0];
+    if(!track) return;
+    torchOn = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+    toast(torchOn ? "Flashlight ON 🔦" : "Flashlight OFF");
+    sfxClick(); buzz(10);
+  }catch(_){ toast("Hindi suportado ang flashlight sa camera na ito."); }
+});
+scanVideo.addEventListener("click", async ()=>{
+  /* tap-to-focus kapag sinusuportahan ng hardware */
+  if(!camStream) return;
+  try{
+    const track = camStream.getVideoTracks()[0];
+    const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+    if(!caps || !caps.focusMode) return;
+    const mode = caps.focusMode.indexOf("single-shot") >= 0 ? "single-shot"
+      : (caps.focusMode.indexOf("continuous") >= 0 ? "continuous" : null);
+    if(mode) await track.applyConstraints({ advanced: [{ focusMode: mode }] });
+  }catch(_){}
+});
+document.getElementById("frameSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-frame]");
+  if(!b) return;
+  sfxClick();
+  const full = b.dataset.frame === "full";
+  document.getElementById("scanViewport").classList.toggle("full", full);
+  document.querySelectorAll("#frameSeg button").forEach(x=>x.classList.toggle("on", x === b));
 });
 document.getElementById("captureBtn").addEventListener("click", scanImage);
 
@@ -4153,8 +4306,10 @@ async function scanImage(){
     toast(TL("tOpenCamera"));
     return;
   }
-  sfxClick();
-  const inset = 0.12;
+  sfxClick(); buzz(15);
+  const capBtn = document.getElementById("captureBtn");
+  if(capBtn){ capBtn.classList.remove("flash-anim"); void capBtn.offsetWidth; capBtn.classList.add("flash-anim"); setTimeout(()=>capBtn.classList.remove("flash-anim"), 340); }
+  const inset = document.getElementById("scanViewport").classList.contains("full") ? 0 : 0.12;
   const sx = Math.round(scanVideo.videoWidth * inset);
   const sy = Math.round(scanVideo.videoHeight * inset);
   const sw = scanVideo.videoWidth - sx * 2;
@@ -4183,7 +4338,8 @@ const SCAN_VISION_SCHEMA = {
           pinoy_phonetics: { type: "STRING" },
           translation_tl: { type: "STRING" },
           translation_en: { type: "STRING" },
-          context_note: { type: "STRING" }
+          context_note: { type: "STRING" },
+          price_thb: { type: "STRING" }
         },
         required: ["original_text", "translation_tl", "translation_en"]
       }
@@ -4198,6 +4354,7 @@ function scanModePrompt(mode){
     "For every important phrase, produce one entry with the original text, its romanization, a natural Tagalog translation (translation_tl), a natural English translation (translation_en), and pinoy_phonetics (how a Filipino would naturally pronounce it). " +
     "Write each context_note in natural conversational Tagalog (add English in parentheses for key terms when helpful). " +
     "Return up to 8 key entries, most important first. " +
+    "If a price in Thai Baht is visible for an item, set price_thb to the exact price with the \u0e3f symbol (e.g. \"50\u0e3f\"); otherwise use an empty string. " +
     "If the image is blurry, unreadable, or has no text at all, set item_type to \"unreadable\", return an empty entries array, and explain in summary what went wrong (mas malapit, mas magandang ilaw, o walang text).";
   const per = {
     auto: "The user selected AUTO mode: auto-detect what the image is (menu, street sign, product label, poster, storefront, etc.), set item_type accordingly, and make each context_note the single most helpful cultural or practical tip for a Filipino traveler.",
@@ -4216,13 +4373,16 @@ function analyzeScanCanvas(canvas){
     toast(TL("offlineToast"));
     return;
   }
-  const maxDim = 1024;
+  const maxDim = 1280; /* longest edge 1280px - maliit ang upload, malinaw pa rin ang tone marks */
   const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(canvas.width * scale));
   c.height = Math.max(1, Math.round(canvas.height * scale));
-  c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
-  const dataUrl = c.toDataURL("image/jpeg", 0.75);
+  const cctx = c.getContext("2d");
+  try{ cctx.filter = "contrast(1.15) saturate(1.05)"; }catch(_){}
+  cctx.drawImage(canvas, 0, 0, c.width, c.height);
+  try{ cctx.filter = "none"; }catch(_){}
+  const dataUrl = c.toDataURL("image/jpeg", 0.82);
   const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
   visionAnalyze(b64, dataUrl);
 }
@@ -4323,6 +4483,7 @@ function renderVisionOutput(data, dataUrl){
     const tl = e.translation_tl || "";
     const en = e.translation_en || "";
     const note = e.context_note || "";
+    const price = e.price_thb || "";
     const localTrans = scanTarget === "en_US" ? en : (tl || en);
     html += '<div class="vision-entry">' +
       '<div class="ve-thai">' + esc(th) + '</div>' +
@@ -4335,6 +4496,9 @@ function renderVisionOutput(data, dataUrl){
       if(en) html += '<div class="ve-trans">' + esc(en) + '</div>';
     } else if(tl){
       html += '<div class="ve-trans">' + esc(tl) + '</div>';
+    }
+    if(price){
+      html += '<div class="ve-trans"><span class="ve-lang">Price</span>' + esc(price) + '</div>';
     }
     if(note){
       html += '<div class="p-note">' + uiIcon("ic_sparkle", "ui-ico-sm") + ' ' + esc(note) + '</div>';
@@ -6285,6 +6449,7 @@ function renderClozeQ(){
   setTimeout(()=>speak(item.q.th, 0.85), 250);
 }
 function answerCloze(i, btn){
+  buzz(15);
   const item = quiz.questions[quiz.idx];
   const ok = item.opts[i] === item.answer;
   document.querySelectorAll("#quizOpts .opt-btn").forEach(b=>{
@@ -7019,6 +7184,7 @@ const I18N = {
     phDone: "Na-update ang profile photo",
     phBadFile: "Hindi valid na image file",
     searchTitle: "Hanapin sa app", searchPh: "Salita, parirala, history, favorites…", searchNone: "Walang tugma.", gsPhrases: "Phrasebook at Dictionary", gsHistory: "History ng pagsasalin", gsFaves: "Mga favorite", gsSaved: "Mga naka-save na salin", volLabel: "Lakas ng tunog",
+    sfxToggle: "Button & game sounds (SFX)",
     genderLabel: "Kasarian ng speaker", learnPrefs: "Kagustuhan sa pag-aaral",
     hideRoman: "itago ang romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -7176,6 +7342,7 @@ const I18N = {
     phDone: "Profile photo updated",
     phBadFile: "Invalid image file",
     searchTitle: "Search the app", searchPh: "Words, phrases, history, favorites…", searchNone: "No matches.", gsPhrases: "Phrasebook & Dictionary", gsHistory: "Translation history", gsFaves: "Favorites", gsSaved: "Saved translations", volLabel: "Sound volume",
+    sfxToggle: "Button & game sounds (SFX)",
     genderLabel: "Speaker gender", learnPrefs: "Learning preferences",
     hideRoman: "Hide romanization (advanced practice)",
     pinoyPhon: "Pinoy Phonetics guide",
@@ -7308,6 +7475,7 @@ const I18N = {
     phDone: "\u0E2D\u0E31\u0E1B\u0E40\u0E14\u0E15\u0E23\u0E39\u0E1B\u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C\u0E41\u0E25\u0E49\u0E27",
     phBadFile: "\u0E44\u0E1F\u0E25\u0E4C\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07",
     searchTitle: "\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E43\u0E19\u0E41\u0E2D\u0E1B", searchPh: "\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C \u0E27\u0E25\u0E35 \u0E1B\u0E23\u0E30\u0E27\u0E31\u0E15\u0E34 \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14\u2026", searchNone: "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E1C\u0E25\u0E25\u0E31\u0E1E\u0E17\u0E4C", gsPhrases: "\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E27\u0E25\u0E35\u0E41\u0E25\u0E30\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C", gsHistory: "\u0E1B\u0E23\u0E30\u0E27\u0E31\u0E15\u0E34\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25", gsFaves: "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E42\u0E1B\u0E23\u0E14", gsSaved: "\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E17\u0E35\u0E48\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E44\u0E27\u0E49", volLabel: "\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07",
+    sfxToggle: "\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e1b\u0e38\u0e48\u0e21\u0e41\u0e25\u0e30\u0e40\u0e01\u0e21 (SFX)",
     genderLabel: "เพศของผู้พูด", learnPrefs: "การตั้งค่าการเรียน",
     hideRoman: "ซ่อนคำอ่านภาษาไทย",
     pinoyPhon: "คำอ่านแบบฟิลิปินส์",
@@ -8045,7 +8213,7 @@ function renderAcct(){
     '<div class="section-label">' + esc(L.friendsLb) + '</div>' +
     '<div class="acct-addrow"><input id="friendCodeInput" placeholder="' + esc(L.addFriendPh) + '" autocomplete="off" maxlength="10">' +
       '<button class="chip-btn" id="addFriendBtn">' + esc(L.addFriendBtn) + '</button></div>' +
-    '<div id="lbList" class="lb-list"><p class="muted" style="text-align:center;padding:10px">' + esc(L.lbLoading) + '</p></div>' +
+    '<div id="lbList" class="lb-list"><div class="busy-skeleton" style="height:16px;margin:12px auto"></div><div class="busy-skeleton" style="height:16px;width:70%;margin:10px auto"></div><div class="busy-skeleton" style="height:16px;width:55%;margin:10px auto"></div></div>' +
     '<button class="btn btn-ghost" id="signOutBtn" style="width:100%;margin-top:10px">' + uiIcon("ic_signout") + '<span>' + esc(L.signOut) + '</span></button>';
 }
 
