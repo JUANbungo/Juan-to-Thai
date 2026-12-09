@@ -7710,10 +7710,12 @@ if(testTtsBtn){
 }
 
 let audioPackRunning = false;
+let audioPackCancel = false;
 const audioPackBtn = document.getElementById("audioPackBtn");
 if(audioPackBtn){
+  const packLabel = () => audioPackBtn.querySelector("span") || audioPackBtn;
   audioPackBtn.addEventListener("click", async ()=>{
-    if(audioPackRunning) return;
+    if(audioPackRunning){ audioPackCancel = true; return; }
     sfxClick();
     const items = [];
     const seen = new Set();
@@ -7733,40 +7735,60 @@ if(audioPackBtn){
       });
     }catch(_){ }
     if(!items.length){ toast("Walang mai-cache na phrases."); return; }
-    const estChars = items.reduce((a, t)=>a + t.length, 0);
-    if(!window.confirm("I-dodownload ang audio ng " + items.length + " phrases/words (phrasebook + dictionary + NPC \u2014 \u2248" + estChars + " ElevenLabs chars/credits). Tuloy?")) return;
+    if(!window.confirm("I-dodownload ang audio ng " + items.length + " phrases/words (phrasebook + dictionary + NPC). Libre ito — kapag naubos ang ElevenLabs credits, automatic na ang libreng Google TTS ang gamit. Pwedeng i-cancel kahit kailan at naka-save ang na-cache na. Tuloy?")) return;
     audioPackRunning = true;
+    audioPackCancel = false;
     const status = document.getElementById("audioPackStatus");
+    const oldLabel = (packLabel().textContent || "").trim();
+    packLabel().textContent = "\u23F3 Cancel download\u2026";
     const voiceId = getTtsVoiceId();
-    let ok = 0;
+    let ok = 0, fail = 0;
+    const srcs = new Set();
     for(let i = 0; i < items.length; i++){
+      if(audioPackCancel){ status.textContent = "Na-cancel — " + ok + "/" + items.length + " ang naka-save. I-click ulit para ituloy."; packLabel().textContent = oldLabel; audioPackRunning = false; return; }
       if(navigator.onLine === false){
         status.textContent = "Offline — naitigil. (" + ok + "/" + items.length + " naka-cache)";
+        packLabel().textContent = oldLabel;
         audioPackRunning = false;
         return;
       }
       try{
         const b = await window.jttTtsCache.get(items[i], voiceId);
         if(!b){
-          const r = await fetchT(API_PROXY_URL + "/tts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: items[i], voice_id: voiceId || undefined })
-          }, 20000);
-          if(r.ok){ await window.jttTtsCache.put(items[i], voiceId, await r.blob()); ok++; }
-          else if(r.status === 401 || r.status === 402 || r.status === 403){
-            status.textContent = "ElevenLabs quota/permission (" + r.status + ") — naka-cache ang " + ok + "/" + items.length + ".";
-            sfxError();
-            audioPackRunning = false;
-            return;
+          let done = false;
+          for(let att = 0; att < 3 && !done; att++){
+            try{
+              const r = await fetchT(API_PROXY_URL + "/tts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: items[i], voice_id: voiceId || undefined })
+              }, 20000);
+              if(r.ok){
+                try{ const s = r.headers.get("X-TTS-Source"); if(s) srcs.add(s); }catch(_){ }
+                await window.jttTtsCache.put(items[i], voiceId, await r.blob());
+                ok++; done = true;
+              }
+              else if(r.status === 401 || r.status === 402 || r.status === 403){
+                status.textContent = "Quota/permission (" + r.status + ") — naka-cache ang " + ok + "/" + items.length + ". I-click ulit mamaya para ituloy.";
+                sfxError();
+                packLabel().textContent = oldLabel;
+                audioPackRunning = false;
+                return;
+              }
+              else if(r.status === 429 || r.status >= 500){ await new Promise(res=>setTimeout(res, 600 * (att + 1))); }
+              else break;
+            }catch(_){ await new Promise(res=>setTimeout(res, 600 * (att + 1))); }
           }
+          if(!done) fail++;
         } else { ok++; }
-      }catch(_){ }
-      status.textContent = "Nai-cache: " + (i + 1) + " / " + items.length + "\u2026";
+      }catch(_){ fail++; }
+      status.textContent = "Nai-cache: " + (i + 1) + " / " + items.length + " (" + Math.round((i + 1) * 100 / items.length) + "%)\u2026";
       await new Promise(res=>setTimeout(res, 200));
     }
-    status.textContent = "Tapos! " + ok + "/" + items.length + " naka-cache — offline audio pack ready \ud83c\udfa7";
-    sfxSuccess();
+    const srcNote = srcs.size ? " [" + Array.from(srcs).join(" + ") + "]" : "";
+    status.textContent = "Tapos! " + ok + "/" + items.length + " naka-cache" + (fail ? " (" + fail + " nabigo — i-click ulit para kunin)" : "") + srcNote + " — offline audio pack ready \ud83c\udfa7";
+    (fail ? sfxError : sfxSuccess)();
+    packLabel().textContent = oldLabel;
     audioPackRunning = false;
   });
 }
