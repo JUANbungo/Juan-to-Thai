@@ -721,20 +721,20 @@
     </div>
 
     <div class="card">
-      <h2 data-i18n="postTitle">Post mo ang araw mo</h2>
-      <div id="postLocked" class="muted" style="display:none;text-align:center;padding:10px 0" data-i18n="postLocked">Mag-quiz ka muna ngayong araw para makapag-post!</div>
+      <h2 data-i18n="postTitle">📝 Notes mo — mga natutunan mong Thai</h2>
+      <div id="postLocked" class="muted" style="display:none;text-align:center;padding:10px 0" data-i18n="postLocked">Mag-quiz ka muna ngayong araw para makapag-note!</div>
       <div id="postComposer">
-        <textarea id="postText" rows="3" maxlength="500" data-i18n-ph="postPlaceholder" placeholder="I-share ang natutunan mo ngayon… (text lang, walang picture/video)"></textarea>
+        <textarea id="postText" rows="3" maxlength="500" data-i18n-ph="postPlaceholder" placeholder="Isulat ang natutunan mong Thai ngayon — para madaling balikan… (text lang, walang picture/video)"></textarea>
         <div style="display:flex;gap:8px;margin-top:9px;align-items:center">
           <button class="btn btn-ghost" id="postRecBtn" style="flex:0 0 auto"><img src="./assets/ui/icons/ic_mic.svg" alt="" class="ui-ico"><span data-i18n="postRecord">Voice</span></button>
           <span class="muted" id="postVoiceState" style="flex:1;font-size:.78rem"></span>
         </div>
-        <button class="btn btn-primary jtt-btn-primary" id="postSendBtn" style="margin-top:9px" data-i18n="postBtn">Post</button>
+        <button class="btn btn-primary jtt-btn-primary" id="postSendBtn" style="margin-top:9px" data-i18n="postBtn">I-save ang note</button>
       </div>
     </div>
 
     <div class="card">
-      <h2 data-i18n="postFeedTitle" id="postFeedTitle">Mga post mo</h2>
+      <h2 data-i18n="postFeedTitle" id="postFeedTitle">📝 Mga Notes mo</h2>
       <div id="postFeed"></div>
     </div>
   </section>
@@ -6897,14 +6897,14 @@ const I18N = {
     homeTitle: "Home",
     homeSub: "Stats mo ngayong araw",
     statXpToday: "XP Ngayon",
-    dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-post!",
-    dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-post.",
-    postTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    dailyDone: "Tapos na ang daily mo ngayon — pwede ka nang mag-note!",
+    dailyNotDone: "Wala ka pang daily ngayon — mag-quiz o mag-aral para makapag-note.",
+    postTitle: "📝 Notes mo — mga natutunan mong Thai (naka-save sa device mo)",
     lessonDone: "Natapos mo ang Lesson {n}!",
     lessonMarkDone: "✓ Mark as complete",
     lessonDoneBtn: "Tapos na",
     feedTitle: "Feed ng barkada (posts ng friends mo)",
-    feedGuestTitle: "Personal Journal mo ito (naka-save sa device mo)",
+    feedGuestTitle: "📝 Notes mo — mga natutunan mong Thai (naka-save sa device mo)",
     feedCloudOff: "Mag-sign in para makita ang posts ng friends mo at makapag-share.",
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
@@ -6919,14 +6919,14 @@ const I18N = {
     streakReminderOn: "Naka-on ang reminder — may notification ka kapag di ka pa nag-aaral.",
     streakReminderDenied: "Naka-block ang notifications — i-enable sa browser settings.",
     streakReminderUnsupported: "Hindi supported ang notifications sa browser na ito.",
-    postLocked: "Mag-quiz o mag-aral muna ngayong araw para makapag-post. Text at voice lang — bawal ang picture at video.",
-    postPlaceholder: "I-share ang natutunan mo ngayon… (text lang, walang picture/video)",
+    postLocked: "Mag-quiz ka muna ngayong araw para makapag-note!",
+    postPlaceholder: "Isulat ang natutunan mong Thai ngayon — para madaling balikan… (text lang, walang picture/video)",
     postRecord: "Voice",
-    postBtn: "Post",
-    postFeedTitle: "Mga post mo",
-    postNoPosts: "Wala ka pang post — ang mga post dito ay naka-save lang sa phone mo.",
+    postBtn: "I-save ang note",
+    postFeedTitle: "📝 Mga Notes mo",
+    postNoPosts: "Wala ka pang note — dito mase-save ang mga natutunan mong Thai para madaling tandaan.",
     postPlay: "Pakinggan",
-    postDeleted: "Nabura ang post",
+    postDeleted: "Nabura ang note",
     postNeedText: "Isulat muna o mag-record ng voice",
     postVoiceTooBig: "Masyadong mahaba ang voice — 1 minute max",
     postVoiceReady: "Naka-record na ang voice — kasama sa post mo",
@@ -7052,14 +7052,14 @@ const I18N = {
     homeTitle: "Home",
     homeSub: "Your stats today",
     statXpToday: "XP Today",
-    dailyDone: "Daily done — you can post now!",
-    dailyNotDone: "No daily yet today — study or take a quiz to unlock posting.",
-    postTitle: "Your personal journal (saved on this device)",
+    dailyDone: "Daily done for today — you can write a note now!",
+    dailyNotDone: "No daily yet today — do a quiz or study first to write a note.",
+    postTitle: "📝 Your Notes — Thai you've learned (saved on this device)",
     lessonDone: "You finished Lesson {n}!",
     lessonMarkDone: "✓ Mark as complete",
     lessonDoneBtn: "Done",
     feedTitle: "Friends feed (posts from your friends)",
-    feedGuestTitle: "Your personal journal (saved on this device)",
+    feedGuestTitle: "📝 Your Notes — Thai you've learned (saved on this device)",
     feedCloudOff: "Sign in to see your friends' posts and share your own.",
     streakReminder: "🔥 Daily Streak Reminder",
     audioPackTitle: "🎧 Offline audio pack",
@@ -7074,14 +7074,14 @@ const I18N = {
     streakReminderOn: "Reminder on — you'll get a notification when you haven't studied yet.",
     streakReminderDenied: "Notifications are blocked — enable them in browser settings.",
     streakReminderUnsupported: "Notifications aren't supported in this browser.",
-    postLocked: "Complete today's daily first to post. Text and voice only — no pictures or videos.",
-    postPlaceholder: "Share what you learned today… (text only, no pictures/videos)",
+    postLocked: "Finish today's daily first to write a note!",
+    postPlaceholder: "Write down the Thai you learned today — easy to review here… (text only, no pictures/videos)",
     postRecord: "Voice",
-    postBtn: "Post",
-    postFeedTitle: "Your posts",
-    postNoPosts: "No posts yet — posts are saved only on this device.",
+    postBtn: "Save note",
+    postFeedTitle: "📝 Your Notes",
+    postNoPosts: "No notes yet — your Thai learnings will be saved here so you can review them anytime.",
     postPlay: "Play",
-    postDeleted: "Post deleted",
+    postDeleted: "Note deleted",
     postNeedText: "Write something or record a voice first",
     postVoiceTooBig: "Voice too long — 1 minute max",
     postVoiceReady: "Voice recorded — it will be included",
@@ -7200,17 +7200,18 @@ const I18N = {
     homeTitle: "หน้าแรก",
     homeSub: "สถิติของคุณวันนี้",
     statXpToday: "XP วันนี้",
-    dailyDone: "ทำภารกิจวันนี้แล้ว — โพสต์ได้เลย!",
-    dailyNotDone: "ยังไม่ได้ทำภารกิจวันนี้ — เรียนหรือทำแบบทดสอบก่อนถึงจะโพสต์ได้",
-    postTitle: "\u0E2A\u0E21\u0E38\u0E14\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07)",
-    postLocked: "ทำภารกิจประจำวันให้เสร็จก่อนจึงจะโพสต์ได้ ได้แค่ข้อความและเสียงเท่านั้น — ห้ามรูปภาพและวิดีโอ",
-    postPlaceholder: "แชร์สิ่งที่คุณเรียนรู้วันนี้… (ข้อความเท่านั้น ห้ามรูป/วิดีโอ)",
+    dailyDone: "\u0e17\u0e33\u0e20\u0e32\u0e23\u0e01\u0e34\u0e08\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49\u0e41\u0e25\u0e49\u0e27 \u2014 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e42\u0e19\u0e49\u0e15\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22!",
+    dailyNotDone: "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e17\u0e33\u0e20\u0e32\u0e23\u0e01\u0e34\u0e08\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49 \u2014 \u0e40\u0e23\u0e35\u0e22\u0e19\u0e2b\u0e23\u0e37\u0e2d\u0e17\u0e33\u0e41\u0e1a\u0e1a\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e01\u0e48\u0e2d\u0e19\u0e16\u0e36\u0e07\u0e08\u0e30\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e42\u0e19\u0e49\u0e15\u0e44\u0e14\u0e49",
+    postTitle: "\ud83d\udcdd \u0e42\u0e19\u0e49\u0e15\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u2014 \u0e44\u0e17\u0e22\u0e17\u0e35\u0e48\u0e40\u0e23\u0e35\u0e22\u0e19\u0e23\u0e39\u0e49\u0e41\u0e25\u0e49\u0e27 (\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07)",
+    feedGuestTitle: "\ud83d\udcdd \u0e42\u0e19\u0e49\u0e15\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u2014 \u0e44\u0e17\u0e22\u0e17\u0e35\u0e48\u0e40\u0e23\u0e35\u0e22\u0e19\u0e23\u0e39\u0e49\u0e41\u0e25\u0e49\u0e27 (\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07)",
+    postLocked: "\u0e17\u0e33\u0e20\u0e32\u0e23\u0e01\u0e34\u0e08\u0e1b\u0e23\u0e30\u0e08\u0e33\u0e27\u0e31\u0e19\u0e43\u0e2b\u0e49\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e01\u0e48\u0e2d\u0e19\u0e16\u0e36\u0e07\u0e08\u0e30\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e42\u0e19\u0e49\u0e15\u0e44\u0e14\u0e49!",
+    postPlaceholder: "\u0e08\u0e14\u0e44\u0e17\u0e22\u0e17\u0e35\u0e48\u0e40\u0e23\u0e35\u0e22\u0e19\u0e23\u0e39\u0e49\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49 \u2014 \u0e17\u0e1a\u0e17\u0e27\u0e19\u0e07\u0e48\u0e32\u0e22\u0e43\u0e19\u0e20\u0e32\u0e22\u0e2b\u0e25\u0e31\u0e07\u2026 (\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19 \u0e2b\u0e49\u0e32\u0e21\u0e23\u0e39\u0e1b/\u0e27\u0e34\u0e14\u0e35\u0e42\u0e2d)",
     postRecord: "เสียง",
-    postBtn: "โพสต์",
-    postFeedTitle: "โพสต์ของคุณ",
-    postNoPosts: "ยังไม่มีโพสต์ — โพสต์จะถูกบันทึกไว้ในเครื่องนี้เท่านั้น",
+    postBtn: "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e42\u0e19\u0e49\u0e15",
+    postFeedTitle: "\ud83d\udcdd \u0e42\u0e19\u0e49\u0e15\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13",
+    postNoPosts: "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e42\u0e19\u0e49\u0e15 \u2014 \u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e40\u0e23\u0e35\u0e22\u0e19\u0e08\u0e30\u0e16\u0e39\u0e01\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e17\u0e1a\u0e17\u0e27\u0e19\u0e44\u0e14\u0e49\u0e15\u0e25\u0e2d\u0e14",
     postPlay: "เล่น",
-    postDeleted: "ลบโพสต์แล้ว",
+    postDeleted: "\u0e25\u0e1a\u0e42\u0e19\u0e49\u0e15\u0e41\u0e25\u0e49\u0e27",
     postNeedText: "พิมพ์ข้อความหรืออัดเสียงก่อน",
     postVoiceTooBig: "เสียงยาวเกินไป — สูงสุด 1 นาที",
     postVoiceReady: "อัดเสียงแล้ว — จะแนบไปกับโพสต์",
