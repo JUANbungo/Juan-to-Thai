@@ -52,7 +52,7 @@
     ".title{font-weight:800;color:#ffe9a8;line-height:1.2}",
     ".text{line-height:1.35;color:#f4e9f4}",
     ".th{font-family:'Noto Sans Thai',sans-serif;line-height:1.5}",
-    ".btn{display:inline-block;background:#f6b63f;color:#2a1c2e;font-weight:800;border-radius:999px;white-space:nowrap}",
+    ".btn{display:inline-block;background:#f6b63f;color:#2a1c2e;font-weight:800;border-radius:999px;white-space:nowrap;text-decoration:none}",
     ".tag{position:absolute;left:6px;top:6px;z-index:2;font-size:9px;font-weight:800;letter-spacing:.6px;color:#fff;background:rgba(0,0,0,.6);border-radius:4px;padding:2px 5px;pointer-events:none}",
     ".x{position:absolute;right:4px;top:4px;z-index:3;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:26px;cursor:pointer}",
     ".dots{position:absolute;z-index:2;display:flex;gap:2px}",
@@ -140,7 +140,7 @@
       var copy = el("div", "copy");
       copy.appendChild(pair("title", s.title));
       copy.appendChild(pair("text", s.text));
-      copy.appendChild(el("span", "btn", BADGE));
+      var cta = el("a", "btn", BADGE); cta.href = "./juanbuddy.html"; copy.appendChild(cta);
       a.appendChild(pic); a.appendChild(copy);
       box.appendChild(a);
       var d = el("button", "dot");
