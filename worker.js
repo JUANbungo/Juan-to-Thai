@@ -133,40 +133,86 @@ async function azure(request, env) {
   return json({ translation });
 }
 
-/* ---------------- /tts — ElevenLabs AI voice (default: Mali) ----------------
-   Body: { text, voice_id? }  →  audio/mpeg stream */
-async function tts(request, env) {
-  if (!env.ELEVENLABS_API_KEY) {
-    return json({ error: "ELEVENLABS_API_KEY is not set on the worker — Thai audio will use the browser voice" }, 503);
+/* ---------------- /tts — ElevenLabs AI voice + FREE Google fallback ----------------
+   Body: { text, voice_id? }  ->  audio/mpeg stream
+   Order: ElevenLabs (if key + voice configured) -> Google Translate TTS (free, no key, no quota).
+   The X-TTS-Source response header tells the client which engine produced the audio,
+   so the offline audio pack can finish even when the ElevenLabs free quota runs out. */
+const GOOGLE_TTS_MAX = 190; /* translate_tts hard limit is 200 chars */
+
+async function googleTts(text) {
+  const chunks = [];
+  let rest = text;
+  while (rest.length) {
+    if (rest.length <= GOOGLE_TTS_MAX) { chunks.push(rest); break; }
+    let cut = rest.lastIndexOf(" ", GOOGLE_TTS_MAX);
+    if (cut < 50) cut = GOOGLE_TTS_MAX;
+    chunks.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trimStart();
   }
+  const buffers = [];
+  for (const c of chunks) {
+    const u = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q=" + encodeURIComponent(c);
+    const r = await fetch(u, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "Referer": "https://translate.google.com/",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error("google tts " + r.status);
+    buffers.push(await r.arrayBuffer());
+    if (chunks.length > 1) await new Promise((res) => setTimeout(res, 150));
+  }
+  const total = buffers.reduce((a, b) => a + b.byteLength, 0);
+  const merged = new Uint8Array(total);
+  let off = 0;
+  for (const b of buffers) { merged.set(new Uint8Array(b), off); off += b.byteLength; }
+  return merged;
+}
+
+async function tts(request, env) {
   let req;
   try { req = await request.json(); } catch (_) { return json({ error: "invalid JSON" }, 400); }
   const text = String(req && req.text || "").slice(0, 2000);
-  const voiceId = String((req && req.voice_id) || env.ELEVENLABS_VOICE_ID || "").trim();
   if (!text) return json({ error: "text is required" }, 400);
-  if (!voiceId) return json({ error: "voice_id is required (or set ELEVENLABS_VOICE_ID on the worker)" }, 400);
+  const voiceId = String((req && req.voice_id) || env.ELEVENLABS_VOICE_ID || "").trim();
 
-  const upstream = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId), {
-    method: "POST",
-    headers: {
-      "xi-api-key": env.ELEVENLABS_API_KEY,
-      "Content-Type": "application/json",
-      "Accept": "audio/mpeg",
-    },
-    body: JSON.stringify({
-      text,
-      model_id: "eleven_multilingual_v2",
-      voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-    }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!upstream.ok) {
-    let detail = "";
-    try { const j = await upstream.json(); detail = (j.detail && (j.detail.message || j.detail.status)) || ""; } catch (_) {}
-    return json({ error: "tts upstream " + upstream.status + (detail ? ": " + detail : "") }, 502);
+  /* 1) ElevenLabs AI voice (only when key + voice are configured) */
+  if (env.ELEVENLABS_API_KEY && voiceId) {
+    try {
+      const upstream = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId), {
+        method: "POST",
+        headers: {
+          "xi-api-key": env.ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg",
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (upstream.ok) {
+        return new Response(upstream.body, {
+          status: 200,
+          headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400", ...CORS, "X-TTS-Source": "elevenlabs" },
+        });
+      }
+      /* quota_exceeded (401/402), rate limit (429), or any other error -> fall through to Google */
+    } catch (_) { /* fall through to Google */ }
   }
-  return new Response(upstream.body, {
-    status: 200,
-    headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400", ...CORS },
-  });
+
+  /* 2) Free fallback: Google Translate TTS (no key, no quota) */
+  try {
+    const mp3 = await googleTts(text);
+    return new Response(mp3, {
+      status: 200,
+      headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400", ...CORS, "X-TTS-Source": "google" },
+    });
+  } catch (err) {
+    return json({ error: "tts failed: " + (err && err.message || err) }, 502);
+  }
 }
