@@ -1444,6 +1444,7 @@
 <script src="./data/npc.js"></script>
 <script src="./data/extras.js"></script>
 <script src="./data/dictionary.js"></script>
+<script src="./assets/jb-ads.js?v=8.42"></script>
 <script src="./assets/ui/js/ui_icons.js?v=8.41"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1917,14 +1918,21 @@ async function geminiTranslate(text, from, to){
       }
     }
   };
-  let res;
-  try{
-    res = await fetchT(API_PROXY_URL + "/gemini", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }, 15000);
-  }catch(_){ const e = new Error("network"); e.kind = "network"; throw e; }
+  /* auto-retry: Google minsan nagbabato ng 429/500/503 ("model overloaded") */
+  let res = null;
+  for(let attempt = 0; attempt < 3; attempt++){
+    try{
+      res = await fetchT(API_PROXY_URL + "/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }, 15000);
+    }catch(_){ res = null; }
+    if(res && res.ok) break;
+    if(res && res.status !== 429 && res.status !== 500 && res.status !== 502 && res.status !== 503) break;
+    if(attempt < 2) await new Promise(r => setTimeout(r, attempt === 0 ? 1200 : 2500));
+  }
+  if(!res){ const e = new Error("network"); e.kind = "network"; throw e; }
   if(res.status === 400 || res.status === 401 || res.status === 403){
     let detail = "";
     try{ const j = await res.json(); detail = (j.error && j.error.message) || ""; }catch(_){}
@@ -5002,12 +5010,21 @@ async function tutorSend(userText){
     }
   };
   try{
-    const res = await fetch(API_PROXY_URL + "/gemini", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    if(!res.ok){ const e = new Error("Gemini error " + res.status); throw e; }
+    /* auto-retry: Google minsan nagbabato ng 429/500/503 ("model overloaded") */
+    let res = null;
+    for(let attempt = 0; attempt < 3; attempt++){
+      try{
+        res = await fetch(API_PROXY_URL + "/gemini", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+      }catch(_){ res = null; }
+      if(res && res.ok) break;
+      if(res && res.status !== 429 && res.status !== 500 && res.status !== 502 && res.status !== 503) break;
+      if(attempt < 2) await new Promise(r => setTimeout(r, attempt === 0 ? 1200 : 2500));
+    }
+    if(!res || !res.ok){ const e = new Error("Gemini error " + (res ? res.status : "network")); throw e; }
     const json = await res.json();
     let raw = "";
     try{ raw = json.candidates[0].content.parts[0].text || ""; }catch(_){}
