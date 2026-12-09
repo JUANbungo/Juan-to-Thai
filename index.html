@@ -5617,6 +5617,16 @@ function blobToDataUrl(blob){
     fr.readAsDataURL(blob);
   });
 }
+const HOME_VOICE_MAX = 570000; /* base64 of this stays under the 800000-char Firestore rules limit */
+function homeVoicePreview(url){
+  const vs = document.getElementById("postVoiceState");
+  if(vs) vs.innerHTML = '<audio controls preload="none" style="width:100%;max-width:280px;height:32px;vertical-align:middle" src="' + esc(url) + '"></audio>';
+}
+function homeVoiceClear(){
+  homePendingVoice = null;
+  const vs = document.getElementById("postVoiceState");
+  if(vs){ vs.innerHTML = ""; vs.textContent = ""; }
+}
 function homeRecStop(){
   try{ if(homeRec && homeRec.state === "recording") homeRec.stop(); }catch(e){}
   if(homeRecTimer){ clearTimeout(homeRecTimer); homeRecTimer = null; }
@@ -5633,25 +5643,31 @@ function toggleHomeRec(){
     homeRec.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
       if(homeRecBtn) homeRecBtn.classList.remove("listening");
+      if(homeRecTimer){ clearInterval(homeRecTimer); homeRecTimer = null; }
       const blob = new Blob(homeRecChunks, { type: homeRecChunks[0] && homeRecChunks[0].type ? homeRecChunks[0].type : "audio/webm" });
-      if(blob.size > 700000){
-        homePendingVoice = null;
+      if(blob.size > HOME_VOICE_MAX){
+        homeVoiceClear();
         toast(TL("postVoiceTooBig"));
       } else {
         blobToDataUrl(blob).then(url => {
           homePendingVoice = url;
-          const vs = document.getElementById("postVoiceState");
-          if(vs) vs.textContent = TL("postVoiceReady");
+          homeVoicePreview(url);
           sfxPop();
         }).catch(()=>{});
       }
       homeRec = null;
     };
     homeRec.start();
-    if(homeRecBtn){
-      homeRecBtn.classList.add("listening");
-      homeRecTimer = setTimeout(() => homeRecStop(), 60000);
-    }
+    if(homeRecBtn) homeRecBtn.classList.add("listening");
+    const t0 = Date.now();
+    const tick = () => {
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      const vs = document.getElementById("postVoiceState");
+      if(vs) vs.textContent = TL("postRecording").replace("%s", Math.floor(sec/60) + ":" + String(sec % 60).padStart(2, "0"));
+    };
+    tick();
+    homeRecTimer = setInterval(tick, 500);
+    setTimeout(() => homeRecStop(), 60000);
   }).catch(() => { toast(TL("tMicDenied")); });
 }
 function feedCloudOn(){ return jttCloudOk && jttUser && jttProfile && !jttProfile.offline; }
@@ -5757,20 +5773,26 @@ function submitHomePost(){
     };
     jttDb.collection("posts").add(payload).then(() => {
       if(ta) ta.value = "";
-      homePendingVoice = null;
-      const vs = document.getElementById("postVoiceState");
-      if(vs) vs.textContent = "";
+      homeVoiceClear();
       toast(TL("postPosted"));
-    }).catch(() => { toast(TL("postVoiceTooBig")); });
+    }).catch(() => {
+      /* cloud write failed (rules/quota/offline) - keep the note on-device instead of losing it */
+      const list = postsLoad();
+      list.unshift({ id: Date.now(), ts: Date.now(), text: text, voice: homePendingVoice || null });
+      if(postsSave(list.slice(0, HOME_POSTS_MAX))){
+        if(ta) ta.value = "";
+        homeVoiceClear();
+        toast(TL("postSaveFail"));
+        renderPostFeed();
+      }
+    });
     return;
   }
   const list = postsLoad();
   list.unshift({ id: Date.now(), ts: Date.now(), text: text, voice: homePendingVoice || null });
   if(postsSave(list.slice(0, HOME_POSTS_MAX))){
     if(ta) ta.value = "";
-    homePendingVoice = null;
-    const vs = document.getElementById("postVoiceState");
-    if(vs) vs.textContent = "";
+    homeVoiceClear();
     toast(TL("postPosted"));
     renderPostFeed();
   }
@@ -6930,6 +6952,8 @@ const I18N = {
     postNeedText: "Isulat muna o mag-record ng voice",
     postVoiceTooBig: "Masyadong mahaba ang voice — 1 minute max",
     postVoiceReady: "Naka-record na ang voice — kasama sa post mo",
+    postRecording: "Nagre-record\u2026 %s",
+    postSaveFail: "Hindi naka-save sa cloud \u2014 naka-save na lang sa device mo ang note",
     postPosted: "Na-post na!",
     scanBtn: "I-capture",
     uploadPhoto: "Pumili ng larawan",
@@ -7085,6 +7109,8 @@ const I18N = {
     postNeedText: "Write something or record a voice first",
     postVoiceTooBig: "Voice too long — 1 minute max",
     postVoiceReady: "Voice recorded — it will be included",
+    postRecording: "Recording\u2026 %s",
+    postSaveFail: "Cloud save failed \u2014 your note was saved on this device instead",
     postPosted: "Posted!",
     scanBtn: "Capture",
     uploadPhoto: "Upload photo",
@@ -7215,6 +7241,8 @@ const I18N = {
     postNeedText: "พิมพ์ข้อความหรืออัดเสียงก่อน",
     postVoiceTooBig: "เสียงยาวเกินไป — สูงสุด 1 นาที",
     postVoiceReady: "อัดเสียงแล้ว — จะแนบไปกับโพสต์",
+    postRecording: "\u0e01\u0e33\u0e25\u0e31\u0e07\u0e2d\u0e31\u0e14\u2026 %s",
+    postSaveFail: "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e1a\u0e19\u0e04\u0e25\u0e32\u0e27\u0e14\u0e4c\u0e44\u0e21\u0e48\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08 \u2014 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e41\u0e25\u0e49\u0e27",
     postPosted: "โพสต์แล้ว!",
     scanBtn: "\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B",
     uploadPhoto: "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B\u0E20\u0E32\u0E1E",
