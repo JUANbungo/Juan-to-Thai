@@ -1743,6 +1743,24 @@ function fetchT(url, opts, ms){
   return fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })).finally(function(){ clearTimeout(t); });
 }
 const API_PROXY_URL = "https://juan-to-thai-api.datudaisy11.workers.dev";
+
+// ===== TEST BUILD FLAG =====
+// TEST VERSION MUNA: Google sign-in, Tutor, at "Your Notes" ay naka-hide.
+// Naka-intact pa rin ang Firebase/database — walang tinanggal na code o data.
+// Para ibalik lahat balang araw: gawing false lang ito tapos i-deploy ulit.
+const TEST_BUILD = true;
+(function testBuildHide(){
+  if(!TEST_BUILD) return;
+  const hideId = function(id){ const el = document.getElementById(id); if(el) el.style.display = "none"; };
+  hideId("welcomeAuthBtn");   // Google button sa welcome screen
+  hideId("lockGoogleBtn");    // Google button sa locked-feature modal
+  const mvTutor = document.querySelector('button[data-mv="tutor"]'); // Tutor tile sa More menu
+  if(mvTutor) mvTutor.style.display = "none";
+  const composer = document.getElementById("postComposer");   // Notes composer card
+  if(composer && composer.closest(".card")) composer.closest(".card").style.display = "none";
+  const feed = document.getElementById("postFeed");           // "Mga Notes mo" feed card
+  if(feed && feed.closest(".card")) feed.closest(".card").style.display = "none";
+})();
 const SHORT_LANG = { tl_PH:"tl", en_US:"en", th_TH:"th", auto:"auto" };
 
 function persistFaves(){ localStorage.setItem(LS.faves, JSON.stringify([...state.faves])); }
@@ -3741,7 +3759,7 @@ function quizPool(){
 }
 function startQuiz(type){
   sfxClick();
-  if((type === "marathon" || type === "marathon_rev") && jttLocked()){ openLockModal(); return; }
+  if((type === "marathon" || type === "marathon_rev") && !TEST_BUILD && jttLocked()){ openLockModal(); return; }
   if(type === "scramble") return startScramble();
   if(type === "marathon") return startMarathon();
   if(type === "marathon_rev") return startMarathon("rev");
@@ -7540,6 +7558,7 @@ if(typeof MutationObserver !== "undefined" && document.body){
 jttA11ySweep();
 
 function goToView(target){
+  if(target === "tutor" && TEST_BUILD){ sfxClick(); toast("Tutor — babalik soon sa full version!"); return; }
   if(target === "tutor" && jttLocked()){ sfxClick(); openLockModal(); return; }
   if(target === "more"){
     sfxClick();
@@ -7923,6 +7942,7 @@ function closeAcctModal(){
 
 let jttSigningIn = false;
 async function jttSignIn(){
+  if(TEST_BUILD){ toast("Test version muna — naka-off ang Google sign-in."); return; }
   if(!jttCloudOk){ toast("Cloud sign-in is not available right now — check your internet"); return; }
   if(jttSigningIn) return;
   jttSigningIn = true;
@@ -8195,7 +8215,7 @@ function renderAcct(){
   if(!jttUser){
     box.innerHTML =
       '<p class="muted" style="text-align:center;margin-bottom:14px">' + esc(L.guestMsg) + '</p>' +
-      '<button class="btn btn-primary" id="guestSignInBtn" style="width:100%">' + uiIcon("ic_user") + '<span>' + esc(L.continueGoogle) + '</span></button>' +
+      (TEST_BUILD ? '' : '<button class="btn btn-primary" id="guestSignInBtn" style="width:100%">' + uiIcon("ic_user") + '<span>' + esc(L.continueGoogle) + '</span></button>') +
       '<button class="btn btn-ghost btn-sm" id="acctEmailToggleBtn" style="width:100%;margin-top:8px"><span>' + esc(L.emBtn) + '</span></button>' +
       '<div id="acctEmailForm" data-mode="register" style="display:none;margin-top:9px">' +
         '<input id="acctEmName" type="text" autocomplete="name" maxlength="30" placeholder="' + esc(L.emName) + '" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.85rem;margin-bottom:7px">' +
